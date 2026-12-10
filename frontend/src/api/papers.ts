@@ -3,7 +3,7 @@
  * 关键约定（架构设计 §8.7 / §10）：所有组卷写操作**由后端返回整卷**，
  * 前端**不做乐观累加**——每次操作后以返回的 `paper` 为准（或失效重取）。
  */
-import { api, buildQuery } from './client'
+import { api, buildQuery, type RequestOptions } from './client'
 import type { Paper, PaperRevisionResult } from './types'
 
 export interface PaperCreateBody {
@@ -47,8 +47,8 @@ export function createPaper(body: PaperCreateBody): Promise<Paper> {
 }
 
 /** ``GET /api/papers/{id}``：整卷（元数据 + 大题 + 条目 + 概览）。 */
-export function getPaper(id: number): Promise<Paper> {
-  return api.get<Paper>(`/api/papers/${id}`)
+export function getPaper(id: number, options?: RequestOptions): Promise<Paper> {
+  return api.get<Paper>(`/api/papers/${id}`, options)
 }
 
 /** ``PATCH /api/papers/{id}``：改试卷元数据。 */
@@ -67,8 +67,8 @@ export function deletePaper(
 }
 
 /** ``POST /api/papers/{id}/questions``：加题（返回整卷）。 */
-export function addQuestions(id: number, body: AddQuestionsBody): Promise<Paper> {
-  return api.post<Paper>(`/api/papers/${id}/questions`, body)
+export function addQuestions(id: number, body: AddQuestionsBody, options?: RequestOptions): Promise<Paper> {
+  return api.post<Paper>(`/api/papers/${id}/questions`, body, options)
 }
 
 /** ``DELETE /api/papers/{id}/questions/{item_id}``：移除条目（返回整卷）。 */
@@ -128,10 +128,10 @@ export function deleteSection(
 /** ``POST /api/papers/{id}/refresh-snapshots``：按卷刷新快照（不隐式全库）。 */
 export function refreshSnapshots(
   paperId: number,
+  force = false,
 ): Promise<{ refreshed: number; skipped_version_changed: number }> {
   return api.post<{ refreshed: number; skipped_version_changed: number }>(
-    `/api/papers/${paperId}/refresh-snapshots`,
-    {},
+    `/api/papers/${paperId}/refresh-snapshots${force ? '?force=true' : ''}`,
   )
 }
 

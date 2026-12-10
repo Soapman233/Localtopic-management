@@ -55,6 +55,8 @@ export function setUnauthorizedHandler(fn: (() => void) | null): void {
 }
 
 export interface RequestOptions {
+  /** 影响后续写入决策时，仅接受标准业务信封和约定的成功 HTTP 状态。 */
+  envelopeStatus?: number
   timeoutMs?: number
   signal?: AbortSignal
   headers?: Record<string, string>
@@ -87,7 +89,9 @@ async function request<T>(
     },
     signal: options.signal ?? controller.signal,
   }
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    init.body = body
+  } else if (body !== undefined) {
     init.headers = { ...init.headers, 'Content-Type': 'application/json' }
     init.body = JSON.stringify(body)
   }
@@ -106,7 +110,7 @@ async function request<T>(
       null,
     )
   } finally {
-    window.clearTimeout(timer)
+    if (options.envelopeStatus === undefined) window.clearTimeout(timer)
   }
 
   // 会话失效（401）→ 通知 AuthProvider 清除本地会话并跳登录页。
@@ -121,7 +125,12 @@ async function request<T>(
     if (authToken) onUnauthorized?.()
   }
 
-  const text = await resp.text()
+  let text: string
+  try {
+    text = await resp.text()
+  } finally {
+    window.clearTimeout(timer)
+  }
   // try/catch 两条路径都会赋值，初值 `= null` 是死赋值（no-useless-assignment），故不写初值。
   let envelope: ApiEnvelope<T> | null
   try {
@@ -130,6 +139,13 @@ async function request<T>(
     envelope = null
   }
 
+  if (options.envelopeStatus !== undefined && (
+    !envelope || typeof envelope.code !== 'number' || typeof envelope.message !== 'string' ||
+    !('data' in envelope) || (envelope.code === 0 && resp.status !== options.envelopeStatus)
+  )) {
+    // 此时不能用 HTTP 状态合成业务错误码，例如代理返回的 HTTP 400 不等于后端 40000。
+    throw new ApiError('未能读取有效的服务响应。', 0, resp.status, null)
+  }
   if (envelope && typeof envelope.code === 'number') {
     if (envelope.code === 0) {
       return envelope.data

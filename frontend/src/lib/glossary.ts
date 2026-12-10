@@ -38,7 +38,7 @@ export const GLOSSARY = {
   lockedSnapshot: '本题在题库中已更新，本卷仍用加入时的版本',
 
   /** 快照锁定的动作按钮：把本卷引用的版本**更新到题库最新**（原「刷新」按钮复用）。 */
-  lockedSnapshotAction: '更新到最新',
+  lockedSnapshotAction: '采用题库新版本',
 
   /**
    * 「门禁已解锁（像素预览为当前内容）」的教师语言。

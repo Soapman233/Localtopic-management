@@ -62,8 +62,8 @@ describe('路由级代码分割：配置不变量', () => {
     expect(routePagesSrc).toContain("import('../pages/LoginPage')")
   })
 
-  it('默认落地页仍是 /builder（代码分割不得改变落地行为）', () => {
-    expect(routerSrc).toContain("export const DEFAULT_LANDING_PATH = '/builder'")
+  it('默认落地页是 /workbench（代码分割不得改变落地行为）', () => {
+    expect(routerSrc).toContain("export const DEFAULT_LANDING_PATH = '/workbench'")
   })
 })
 
@@ -158,7 +158,7 @@ describe('懒加载页面：加载态与外壳保持', () => {
     const status = await screen.findByRole('status')
     expect(status).toHaveTextContent('页面加载中…')
     // 关键：加载期间 App 外壳仍在——若 Suspense 放在 App 之外，侧栏会整体卸载。
-    expect(screen.getByText('组卷工作台')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '组卷工作台' })).toBeInTheDocument()
 
     // 放行懒加载 → 页面内容渲染，加载态随之消失。
     await act(async () => {

@@ -14,7 +14,6 @@
  */
 import type { ReactElement } from 'react'
 import { Box, Button, Card, CardActions, CardContent, Checkbox, Chip, Stack, Tooltip, Typography } from '@mui/material'
-import { tokens } from '../theme'
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
 import AddIcon from '@mui/icons-material/Add'
 import ArticleIcon from '@mui/icons-material/Article'
@@ -40,6 +39,9 @@ export interface QuestionCardProps {
   adding?: boolean
   /** P1-3：是否展示多选框（批量加题）。 */
   selectable?: boolean
+  /** 找题页可提供按 Tab 到达的就近操作入口。 */
+  selectionShortcut?: ReactElement
+  receiptShortcut?: ReactElement
   /** P1-3：当前是否被选中。 */
   selected?: boolean
   /** P1-3：勾选变化回调。 */
@@ -88,7 +90,7 @@ function resolveAnswerFlags(item: SearchItem): { hasAnswer?: boolean; hasAnalysi
   return { hasAnswer, hasAnalysis }
 }
 
-/** F10/T11：卡片 CTA 的「filled」观感（hover / 卡片选中态）。
+/** 行内「加入」只在按钮悬停时使用实心强调。
  *
  * 刻意**不**升级为 `contained` variant——批量条的「加入所选」必须保持为页面**唯一**的
  * contained 主按钮（规范 §4.2「一屏 ≤1 个主操作」）；这里用填充色表达强调即可。
@@ -107,6 +109,8 @@ export function QuestionCard({
   draggable,
   adding,
   selectable,
+  selectionShortcut,
+  receiptShortcut,
   selected,
   onSelectChange,
   addDisabledReason,
@@ -130,12 +134,21 @@ export function QuestionCard({
       style={style}
       variant="outlined"
       sx={{
-        mb: 1.5,
-        transition: 'box-shadow .15s, border-color .15s',
-        '&:hover': { boxShadow: tokens.cardHoverShadow, borderColor: 'primary.light' },
+        position: selectable ? 'relative' : undefined,
+        border: 0, borderRadius: 0,
+        '&:not(:first-child)': { borderTop: '1px solid', borderColor: 'divider' },
+        '&:first-child': { borderTopLeftRadius: 'var(--qb-surface-radius)', borderTopRightRadius: 'var(--qb-surface-radius)' },
+        '&:last-child': { borderBottomLeftRadius: 'var(--qb-surface-radius)', borderBottomRightRadius: 'var(--qb-surface-radius)' },
+        bgcolor: selected ? 'var(--qb-select)' : 'background.paper',
+        transition: 'background-color var(--qb-motion-fast)',
+        '&:hover, &:focus-within': { bgcolor: selected ? 'var(--qb-select)' : 'action.hover' },
       }}
     >
       <CardContent sx={{ pb: 1 }}>
+        <Typography variant="body1" sx={{ lineHeight: 1.7, mb: 1, display: '-webkit-box',
+          WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere' }}>
+          {previewText(item)}
+        </Typography>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ mb: 0.75 }} useFlexGap>
           {selectable && (
             <Checkbox
@@ -146,13 +159,14 @@ export function QuestionCard({
               sx={{ p: 0.25, mr: -0.5 }}
             />
           )}
+          {selectionShortcut}
           {draggable && (
             <Tooltip title="拖拽到右侧试卷即可加入">
               <DragIndicatorIcon
                 fontSize="small"
                 // P5-3 触达尺寸（SC 2.5.8）：20×20 的拖拽把手补 2px 透明内边距到 24×24。
                 // 用 `content-box` 让 padding 外扩命中区而**不放大图标本身**（视觉零变化）。
-                sx={{ color: 'text.disabled', cursor: 'grab', boxSizing: 'content-box', p: 0.25 }}
+                sx={{ color: 'text.secondary', cursor: 'grab', boxSizing: 'content-box', p: 0.25 }}
                 {...attributes}
                 {...listeners}
               />
@@ -177,18 +191,6 @@ export function QuestionCard({
           )}
         </Stack>
 
-        <Typography
-          variant="body2"
-          sx={{
-            lineHeight: 1.7,
-            display: '-webkit-box',
-            WebkitLineClamp: 3,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-          }}
-        >
-          {previewText(item)}
-        </Typography>
       </CardContent>
       <CardActions sx={{ px: 2, pb: 1.5, pt: 0, flexWrap: 'wrap', gap: 0.5 }}>
         {hasAnswer !== undefined && <AnswerBadge hasAnswer={hasAnswer} />}
@@ -219,7 +221,7 @@ export function QuestionCard({
         {onAdd &&
           // F10/T11 卡片 CTA 降权（最高频页面 /builder）：一屏曾有 8+ 个同权的蓝色 filled「加入」，
           // 把唯一主操作的视觉权重稀释掉（规范 §4.2「contained 一屏 ≤1」）。
-          // 默认降为 **outlined**（次级），仅在 **hover / 卡片选中** 时升为 filled 观感，
+          // 默认使用描边按钮，在按钮悬停时使用实心强调，
           // 使「加入」仍一眼可见但不再常驻抢占主层级。
           // ⚠️ 不做整卡点击——本卡是 dnd-kit 可拖拽节点，整卡点击会与拖拽加题冲突。
           hint(
@@ -227,14 +229,16 @@ export function QuestionCard({
               size="small"
               variant="outlined"
               startIcon={<AddIcon />}
-              onClick={() => onAdd(item)}
-              disabled={adding || !!addDisabledReason}
-              sx={selected ? CTA_FILLED : { '&:hover': CTA_FILLED }}
+              onClick={() => { if (!adding) onAdd(item) }}
+              aria-disabled={adding || undefined}
+              disabled={!!addDisabledReason}
+              sx={{ '&:hover': CTA_FILLED }}
             >
               加入
             </Button>,
             addDisabledReason,
           )}
+        {receiptShortcut}
         {onDetail && (
           <Button size="small" startIcon={<ArticleIcon />} onClick={() => onDetail(item)}>
             详情

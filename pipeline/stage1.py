@@ -15,7 +15,7 @@ Usage:
 """
 # ---------------------------------------------------------------------------
 # title: 阶段1 主管线
-# description: 串联扫描、公式转换与切分，把真实试卷 DOCX 批量转成结构化 JSON。
+# description: 按批次解析原卷并写入配对凭据，保留输入路径、留存路径、摘要及解析失败原因。
 # author: 待补充
 # version: 0.1.0
 # category: 阶段1-预处理
@@ -24,30 +24,36 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 import time
 import traceback
 from pathlib import Path
 
 from . import docx_scan, segment
+from . import source_batch as batch
 
 DEFAULT_OUT = Path("outputs/preprocess")
 
 
-def process_file(path: Path, out_dir: Path, timeout: float, verbose: bool):
+def process_file(path: Path, out_dir: Path, timeout: float, verbose: bool, *,
+                 filter_table_numeric: bool = False, original_path: Path | None = None):
     started = time.perf_counter()
     record = {"file": str(path), "name": path.name}
     try:
+        path = path.resolve()
+        sha = batch.file_hash(path)
         doc = docx_scan.scan(path, timeout=timeout)
-        seg = segment.segment(doc)
+        seg = segment.segment(doc, filter_table_numeric=filter_table_numeric)
 
         out_dir.mkdir(parents=True, exist_ok=True)
         stem = path.stem
-        scan_path = docx_scan.dump(doc, out_dir / f"{stem}.scan.json")
+        if batch.file_hash(path) != sha:
+            raise ValueError("解析期间原卷已改变，请重新处理")
+        receipt = dict(original_path=str((original_path or path).absolute()), source_sha256=sha)
+        scan_path = out_dir / f"{stem}.scan.json"
         seg_path = out_dir / f"{stem}.questions.json"
-        seg_path.write_text(json.dumps(segment.to_dict(seg, doc), ensure_ascii=False, indent=2),
-                            encoding="utf-8")
+        batch.write_json(scan_path, dict(docx_scan.to_dict(doc), **receipt))
+        batch.write_json(seg_path, dict(segment.to_dict(seg, doc), **receipt))
 
         review = [
             {"id": f.id, "kind": f.kind, "status": f.status, "progid": f.progid,
@@ -69,6 +75,7 @@ def process_file(path: Path, out_dir: Path, timeout: float, verbose: bool):
                   f"{record['seconds']:5.1f}s", flush=True)
     except Exception as e:
         record.update({"status": "ERROR", "error": str(e),
+                       "io_error": isinstance(e, OSError),
                        "traceback": traceback.format_exc()[-800:],
                        "seconds": round(time.perf_counter() - started, 2)})
         if verbose:
@@ -76,59 +83,47 @@ def process_file(path: Path, out_dir: Path, timeout: float, verbose: bool):
     return record
 
 
-def _is_temp_lock(path: Path) -> bool:
-    """Word/WPS create ~$name.docx lock files next to open documents - not real inputs."""
-    return path.name.startswith("~$")
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline.stage1",
                                  description="Stage 1 preprocessing: DOCX -> structured questions + LaTeX")
-    ap.add_argument("inputs", nargs="+", help="DOCX files or directories")
+    batch.add_options(ap)
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="output directory")
-    ap.add_argument("--limit", type=int, default=0, help="max files per input (0 = all)")
-    ap.add_argument("--timeout", type=float, default=10.0, help="per-chunk parser timeout (s)")
-    ap.add_argument("--filter-table-numeric", action="store_true",
-                    help="同时把表格里的纯数值行（如实验数据 0.30）从题目里剔除（默认关闭）")
-    ap.add_argument("--quiet", action="store_true")
-    args = ap.parse_args(argv)
-
-    # 阶段1 已知缺陷修复（阶段2）：表格纯数值行可选过滤，默认保持与既有产物一致。
-    segment.FILTER_TABLE_NUMERIC = bool(args.filter_table_numeric)
-
-    out_dir = Path(args.out)
-    targets: list[Path] = []
-    skipped_temp = 0
-    for raw in args.inputs:
-        p = Path(raw)
-        if p.is_dir():
-            found = sorted(x for x in p.rglob("*.docx") if not _is_temp_lock(x))
-            skipped_temp += sum(1 for x in p.rglob("*.docx") if _is_temp_lock(x))
-            targets.extend(found[: args.limit] if args.limit else found)
-        elif p.is_file():
-            if _is_temp_lock(p):
-                skipped_temp += 1
-            else:
-                targets.append(p)
-        else:
-            print(f"skip (not found): {p}", file=sys.stderr)
-    if skipped_temp:
-        print(f"skipped {skipped_temp} Office lock file(s) (~$...)")
-
+    args = batch.parse_options(ap, argv)
+    out_dir = Path(args.out).resolve()
+    targets = batch.targets(args.inputs, out_dir, args.limit)
     if not targets:
-        print("no .docx inputs found", file=sys.stderr)
+        print("没有可处理的 DOCX 原卷", file=sys.stderr)
         return 2
 
-    print(f"Stage 1: {len(targets)} file(s) -> {out_dir}")
+    try:
+        run = batch.SourceBatch(out_dir)
+    except OSError as exc:
+        print(f"无法创建预处理批次 {out_dir}：{exc}", file=sys.stderr)
+        return 1
     records = []
     t0 = time.perf_counter()
     for i, path in enumerate(targets, 1):
         if not args.quiet:
             print(f"[{i}/{len(targets)}] {path.name[:70]}", flush=True)
-        records.append(process_file(path, out_dir, args.timeout, verbose=not args.quiet))
+        record = {"file": str(path), "name": path.name, "original_path": str(path),
+                  "retained_path": None, "sha256": None}
+        try:
+            retained, sha = run.retain(path)
+            record.update(retained_path=str(retained), sha256=sha)
+            parsed = process_file(retained, run.pairs / str(i), args.timeout, not args.quiet,
+                                  filter_table_numeric=args.filter_table_numeric, original_path=path)
+            record.update(parsed, file=str(path))
+        except (OSError, ValueError) as exc:
+            record.update(status="ERROR", error=str(exc))
+        if record["status"] != "OK":
+            print(f"失败 {path}  {record['error']}。修正原卷后重跑本命令。", file=sys.stderr)
+        records.append(record)
 
     ok = [r for r in records if r["status"] == "OK"]
     summary = {
+        "batch_id": run.root.name, "batch_dir": str(run.pairs),
+        "options": {"filter_table_numeric": args.filter_table_numeric, "timeout": args.timeout,
+                    "limit": args.limit},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "files_total": len(records),
         "files_ok": len(ok),
@@ -141,9 +136,8 @@ def main(argv=None):
         "seconds": round(time.perf_counter() - t0, 2),
         "records": records,
     }
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
-                                           encoding="utf-8")
+    batch.write_json(run.root / "_summary.json", summary)
+    batch.write_json(out_dir / "_summary.json", summary)
 
     f_total = summary["formulas_total"]
     rate = round(summary["formulas_ok"] / f_total, 4) if f_total else None
@@ -154,8 +148,9 @@ def main(argv=None):
     print(f"need review    : {summary['formulas_need_review']}")
     print(f"images linked  : {summary['images_referenced']}")
     print(f"elapsed        : {summary['seconds']}s")
-    print(f"summary        : {out_dir / '_summary.json'}")
-    return 0
+    print(f"本批凭据       : {run.root / '_summary.json'}")
+    print(f"本批可导入目录 : {run.pairs}")
+    return 1 if summary["files_error"] else 0
 
 
 if __name__ == "__main__":

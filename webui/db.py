@@ -10,7 +10,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: webui 连接工厂
-# description: 读/写连接工厂（busy_timeout=5000）与应用级写锁；write_txn 单事务上下文。
+# description: SQLite 物理只读连接、请求级读视图与迁移检查，独立写连接及写事务锁。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -24,7 +24,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from . import config
+from bank import labels, paper
+
+from . import config, errors
 
 #: 应用级写锁（单机形态：串行化所有写操作，规避 SQLITE_BUSY）。
 WRITE_LOCK = threading.RLock()
@@ -36,7 +38,11 @@ def connect_read(db_path: str | Path | None = None) -> sqlite3.Connection:
     不建表、不迁移；调用方负责 ``close()``。
     """
     path = Path(db_path) if db_path is not None else config.get_db_path()
-    conn = sqlite3.connect(str(path), check_same_thread=False)
+    return _connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+
+
+def _connect(target: str, *, uri: bool = False) -> sqlite3.Connection:
+    conn = sqlite3.connect(target, uri=uri, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 5000")
@@ -49,7 +55,8 @@ def connect_write(db_path: str | Path | None = None) -> sqlite3.Connection:
     **注意**：本函数只创建连接，不获取 :data:`WRITE_LOCK`。若需串行化写入，
     请使用 :func:`write_txn`。
     """
-    return connect_read(db_path)
+    path = db_path if db_path is not None else config.get_db_path()
+    return _connect(str(path))
 
 
 @contextmanager
@@ -80,6 +87,10 @@ def read_conn(db_path: str | Path | None = None) -> Iterator[sqlite3.Connection]
     """读连接上下文：建连接 → 用 → 关连接（不提交）。"""
     conn = connect_read(db_path)
     try:
+        # 同一响应可含多次查询，列表统计、锁定版本和导出证据应共享一个读视图。
+        conn.execute("BEGIN")
+        if not labels.has_review_status_column(conn) or not paper.schema_ready(conn):
+            raise errors.schema_migration_required()
         yield conn
     finally:
         conn.close()

@@ -109,7 +109,7 @@ export default function PaperLibraryDrawer({ open, onClose, onSelectPaper }: Pap
       <Box sx={{ width: 320, p: 2 }}>
         <Toolbar variant="dense" />
         <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Typography id="paper-library-title" variant="subtitle1" component="h2">试卷管理</Typography>
+          <Typography id="paper-library-title" className="qb-section-title" variant="h6" component="h2">试卷管理</Typography>
           <Button onClick={onClose} disabled={busy} aria-label="关闭试卷管理">关闭</Button>
         </Stack>
         <Stack direction="row" spacing={1} sx={{ my: 1 }}>
@@ -124,7 +124,7 @@ export default function PaperLibraryDrawer({ open, onClose, onSelectPaper }: Pap
         {papersQ.isError && <ErrorState dense error={papersQ.error} title="加载失败" onRetry={() => papersQ.refetch()} />}
         <List dense>
           {papers.map(paper => <ListItem key={paper.id} disablePadding>
-            <ListItemButton selected={paper.id === currentPaperId} disabled={busy} onClick={() => onSelectPaper(paper.id)}>
+            <ListItemButton sx={{ minWidth: 0, overflowWrap: 'anywhere' }} selected={paper.id === currentPaperId} disabled={busy} onClick={() => onSelectPaper(paper.id)}>
               <ListItemText primary={paper.title} secondary={
                 (paper.item_count ?? 0) + ' 题 · ' + (paper.total_score ?? 0) + ' 分' +
                 ((paper.unscored_count ?? 0) > 0 ? ' · 未设分 ' + paper.unscored_count : '')} />

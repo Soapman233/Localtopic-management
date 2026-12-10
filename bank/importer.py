@@ -16,7 +16,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: JSON 导入器
-# description: 把阶段1 的结构化 JSON 幂等导入 SQLite，含版本管理与待复核入队。
+# description: 核验配对来源和同一份 DOCX 字节，按原路径提取元数据并原子导入题目及媒体。
 # author: 待补充
 # version: 0.1.0
 # category: 阶段2-题库
@@ -25,8 +25,12 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import os
+import re
 import time
+import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -79,52 +83,74 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S")
 
 
-def _sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+@dataclass(frozen=True)
+class SourceReceipt:
+    original_path: Path
+    path: Path
+    sha256: str
 
 
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def _receipt(qj: dict, scan: dict) -> SourceReceipt | None:
+    """区分双路径凭据、早期只有 SHA 的配对，以及无凭据历史包。"""
+    pair = (qj, scan)
+    modern = any("original_path" in part for part in pair)
+    if not modern and not any("source_sha256" in part for part in pair):
+        return None
+    receipts = []
+    for part in pair:
+        sha = part.get("source_sha256")
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise ValueError("配对来源凭据缺失或指纹无效")
+        paths = []
+        for key in ("original_path", "path") if modern else ("path",):
+            raw = part.get(key)
+            if not isinstance(raw, str) or not raw.strip() or (modern and not Path(raw).is_absolute()):
+                raise ValueError(f"来源凭据缺少有效路径 {key}")
+            paths.append(Path(os.path.abspath(raw)))
+        receipts.append(SourceReceipt(paths[0], paths[-1], sha))
+    if receipts[0] != receipts[1]:
+        raise ValueError("两份 JSON 的来源凭据不一致")
+    return receipts[0]
 
 
-def _source_sha256(source_path: str | None, qjson_path: Path) -> str:
-    """源文件指纹：优先对原始 DOCX 取 sha256；原文件缺失时退化为对 JSON 取 sha256。"""
-    if source_path:
-        p = Path(source_path)
-        if p.is_file():
-            return _sha256_file(p)
-    return _sha256_file(qjson_path)
-
-
-def _load_media_hashes(docx_path: str | None) -> dict[str, str]:
-    """从 DOCX 包内读取 ``word/media/*`` 的 sha256；原文件缺失时返回空表。"""
-    if not docx_path:
-        return {}
-    p = Path(docx_path)
-    if not p.is_file():
-        return {}
-    out: dict[str, str] = {}
+def read_docx_source(path: Path, expected_sha: str | None = None) -> tuple[str, dict[str, str]]:
+    """由同一份原卷字节校验来源、正文 XML 和包内媒体。"""
+    raw = path.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    if expected_sha is not None and expected_sha != sha:
+        raise ValueError(f"来源凭据与 DOCX 指纹不一致：{path}")
     try:
-        with zipfile.ZipFile(p) as z:
-            for name in z.namelist():
-                if name.startswith("word/media/") and not name.endswith("/"):
-                    out[name[len("word/"):]] = _sha256_bytes(z.read(name))
-    except Exception:
-        return {}
-    return out
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            document = ET.fromstring(archive.read("word/document.xml"))
+            if document.tag not in ("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}document",
+                                    "{http://purl.oclc.org/ooxml/wordprocessingml/main}document"):
+                raise ValueError("word/document.xml 缺少 Word 正文根元素")
+            hashes = {item.filename[len("word/"):]: hashlib.sha256(archive.read(item)).hexdigest()
+                      for item in archive.infolist() if item.filename.startswith("word/media/") and not item.is_dir()}
+    except Exception as exc:
+        raise ValueError(f"原卷 DOCX 正文或媒体无法读取：{path}（{exc}）") from exc
+    return sha, hashes
 
 
 def iter_question_files(path: str | Path) -> list[Path]:
-    """枚举待导入的 ``*.questions.json``（目录则递归）。"""
+    """枚举待导入题目 JSON，含新扫描件声明却缺失的配对件，以便报告单件失败。"""
     p = Path(path)
     if p.is_file():
         return [p]
     if p.is_dir():
-        return sorted(p.rglob("*.questions.json"))
+        questions = set(p.rglob("*.questions.json"))
+        for scan in p.rglob("*.scan.json"):
+            expected = scan.with_name(scan.name[:-len(".scan.json")] + ".questions.json")
+            if expected in questions:
+                continue
+            try:
+                data = json.loads(scan.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                questions.add(expected)
+                continue
+            if not isinstance(data, dict) or "source_sha256" in data or "original_path" in data:
+                questions.add(expected)
+        return sorted(questions)
     return []
 
 
@@ -243,7 +269,7 @@ def _write_children(conn, question_id: int, source_id: int, q: dict,
 # 单文件导入
 # --------------------------------------------------------------------------- #
 def import_file(conn, qjson_path: str | Path, *, skip_numeric_junk: bool = True,
-                verbose: bool = False) -> dict:
+                verbose: bool = False, expected_source: SourceReceipt | None = None) -> dict:
     """导入单个 ``<名>.questions.json``（连同同名 ``.scan.json``）。
 
     返回该文件的导入记录字典；异常会被捕获并记录，不向外抛出。
@@ -251,18 +277,28 @@ def import_file(conn, qjson_path: str | Path, *, skip_numeric_junk: bool = True,
     qjson_path = Path(qjson_path)
     record = {"file": str(qjson_path), "status": "OK"}
     try:
-        qj = json.loads(qjson_path.read_text(encoding="utf-8"))
+        question_bytes = qjson_path.read_bytes()
+        qj = json.loads(question_bytes.decode("utf-8"))
         scan_path = _scan_path_for(qjson_path)
         scan = json.loads(scan_path.read_text(encoding="utf-8")) if scan_path.is_file() else {}
-        source_path = qj.get("path") or scan.get("path")
-
-        sha = _source_sha256(source_path, qjson_path)
+        if not isinstance(qj, dict) or not isinstance(scan, dict):
+            raise ValueError("配对 JSON 顶层须为对象")
+        receipt = _receipt(qj, scan)
+        if expected_source is not None and (receipt != expected_source or "original_path" not in qj):
+            raise ValueError("解析来源与本批来源凭据不一致")
+        source_path = receipt.path if receipt else qj.get("path") or scan.get("path")
+        if receipt or (source_path and Path(source_path).exists()):
+            sha, media_hashes = read_docx_source(Path(source_path), receipt.sha256 if receipt else None)
+        else:
+            # 无指纹且原卷已丢失的历史数据，只能按 JSON 本身去重。
+            sha, media_hashes = hashlib.sha256(question_bytes).hexdigest(), {}
         row = conn.execute("SELECT id FROM source_files WHERE sha256 = ?", (sha,)).fetchone()
 
         head = qj.get("unassigned_before_first", []) or []
         title = head[0].strip() if head else ""
-        meta = _meta.extract(qjson_path.name[: -len(".questions.json")],
-                             title, " ".join(head), str(source_path or ""))
+        meta_path = receipt.original_path if receipt else source_path
+        name = receipt.original_path.stem if receipt else qjson_path.name[: -len(".questions.json")]
+        meta = _meta.extract(name, title, " ".join(head), str(meta_path or ""))
 
         if row is None:
             cur = conn.execute(
@@ -275,7 +311,6 @@ def import_file(conn, qjson_path: str | Path, *, skip_numeric_junk: bool = True,
         else:
             source_id = row["id"]
 
-        media_hashes = _load_media_hashes(source_path)
         scan_formulas = scan.get("formulas", {}) or {}
         formula_index = qj.get("formula_index", {}) or {}
         counters = _Counters()
@@ -364,6 +399,7 @@ def import_file(conn, qjson_path: str | Path, *, skip_numeric_junk: bool = True,
             "sha256": sha[:12],
             "meta": meta,
             "new": file_new, "updated": file_updated,
+            "stored_count": qcount,
             "skipped": file_skipped, "junk": file_junk,
             "formulas": counters.formulas,
             "images": counters.images,

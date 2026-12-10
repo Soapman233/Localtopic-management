@@ -4,7 +4,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: 元数据补全测试
-# description: 覆盖 enrich 的推断规则、迁移幂等、不覆盖、难度不猜与端到端补全；含覆盖率题目级口径回归（grade/textbook 分母为题目数）。
+# description: 验证元数据推断、幂等迁移、覆盖率、教师修订保留与备份核验。
 # author: 待补充
 # version: 0.1.0
 # category: 测试
@@ -276,11 +276,11 @@ class TestEnrichDb(unittest.TestCase):
 
     def test_verify_backup_structure_ok_when_rowcounts_differ(self):
         """真实迁移前备份：核心表非空、仅标签行数不同 -> 仍 ok=True。"""
-        _write_fixture(self.dir, "a", [_full_question()],
-                       source_path=str(self.dir / "a.docx"), formulas=_OK_FORMULA)
+        _write_fixture(self.dir, "物理", [_full_question()],
+                       source_path=str(self.dir / "物理.docx"), formulas=_OK_FORMULA)
         bimp.import_path(self.conn, self.dir, verbose=False)
         bak = be.backup_db(self.dir / "bank.db")
-        be.enrich(self.conn)                      # 主库新增标签，备份不含
+        self.assertGreater(be.enrich(self.conn)["knowledge"]["new_links"], 0)
         v = be.verify_backup(self.dir / "bank.db", bak)
         self.assertTrue(v["ok"])
         self.assertTrue(v["structure_ok"])

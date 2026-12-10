@@ -117,6 +117,7 @@ export interface Paper extends PaperMeta {
   items: PaperItem[]
   summary: PaperSummary
   /** 列表接口（``GET /api/papers``）附加字段。 */
+  stale_count?: number
   item_count?: number
   section_count?: number
   total_score?: number

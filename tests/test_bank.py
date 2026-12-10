@@ -4,7 +4,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: 题库测试
-# description: 覆盖导入幂等、章节筛选、中文关键词、待复核队列、题目版本与元数据提取；含 LIKE 通配符转义回归（%/_ 按字面匹配，不再命中全表）。
+# description: 验证可读原卷的版本历史与锁定、导入幂等、中文检索、通配符转义及元数据提取。
 # author: 待补充
 # version: 0.1.0
 # category: 测试
@@ -16,6 +16,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 from bank import db as bdb
 from bank import importer as bimp
@@ -277,10 +278,16 @@ class TestReviewQueue(BankTestBase):
 
 
 class TestVersioning(BankTestBase):
+    def setUp(self):
+        super().setUp()
+        self.source = self.dir / "paper.docx"
+        with ZipFile(self.source, "w") as archive:
+            archive.writestr("word/document.xml",
+                             '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>')
+
     def test_version_bump_and_history(self):
         # 真实源文件保持不变（sha 不变），只改 JSON 内容 -> 触发「更新 + 版本 +1」
-        src = self.dir / "paper.docx"
-        src.write_bytes(b"fake-docx-content-v1")
+        src = self.source
 
         write_fixture(self.dir, "paper", [q("1", "1．原始题干", start=0)],
                       source_path=str(src))
@@ -301,8 +308,7 @@ class TestVersioning(BankTestBase):
 
     def test_paper_snapshot_locks_version(self):
         """组卷快照：paper_questions 记录题目版本，可锁定历史版本。"""
-        src = self.dir / "paper.docx"
-        src.write_bytes(b"fake-docx-content-v1")
+        src = self.source
         write_fixture(self.dir, "paper", [q("1", "1．题干 v1", start=0)],
                       source_path=str(src))
         bimp.import_path(self.conn, self.dir / "paper.questions.json", verbose=False)

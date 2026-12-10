@@ -167,6 +167,7 @@ export interface SourceFileMeta {
   /** 年级 provenance：``manual`` 表示人工回填（P2-3）。 */
   grade_source?: string | null
   textbook_source?: string | null
+  subject_source?: string | null
 }
 
 /** ``GET /api/sources/{id}`` 响应（``bank.query.source_detail``）。 */
@@ -181,7 +182,7 @@ export interface SourceDetail {
 
 /** ``GET /api/sources/{id}/impact`` 响应（文件级字段编辑影响预检）。 */
 export interface SourceImpact {
-  field: string
+  field: 'grade' | 'textbook' | 'subject'
   affected_questions: number
 }
 

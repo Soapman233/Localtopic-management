@@ -11,6 +11,65 @@ body {
     'Microsoft YaHei', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
+/* 只给页面显式标注的内容角色排版。卷面、测量层和 KaTeX 沿用各自的字号。 */
+html .qb-page-title,
+html .qb-section-title,
+html .qb-panel-title {
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+html .qb-page-title {
+  position: relative;
+  padding-inline-start: .57em;
+  font-size: var(--qb-title-size);
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.qb-page-title::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: .19em;
+  width: 4px;
+  height: .92em;
+  border-radius: 2px;
+  background: var(--qb-accent);
+}
+html .qb-section-title { font-size: var(--qb-section-size); font-weight: 650; letter-spacing: -.015em; }
+html .qb-panel-title { font-size: var(--qb-panel-size); font-weight: 600; letter-spacing: normal; }
+.qb-surface, .MuiPaper-root.qb-surface {
+  border: 1px solid var(--qb-line);
+  border-radius: var(--qb-surface-radius);
+  background-color: var(--qb-paper);
+  box-shadow: none;
+}
+.qb-surface.qb-surface-muted { background-color: var(--qb-surface-muted); }
+img.qb-brand-art {
+  box-sizing: border-box;
+  border: 1px solid var(--qb-art-border);
+  filter: var(--qb-art-filter);
+}
+@media (max-width: 599px) {
+  html .qb-page-title { font-size: var(--qb-title-narrow); }
+}
+
+/* 应用外壳的交互样式仅作用于导航。纸面分页及拖拽使用各自的测量样式。 */
+.qb-nav { display: flex; flex: 1; min-height: 0; overflow: auto; flex-direction: column; padding: 0 12px 12px; }
+.qb-nav .MuiListSubheader-root { background: transparent; padding-left: 12px; font-size: .75rem; line-height: 32px; font-weight: 600; color: var(--qb-muted); }
+.qb-nav .qb-nav-item { margin-block: 3px; padding: 6px 12px; min-height: 43px; border-radius: 8px; gap: 12px; }
+.qb-nav .qb-nav-item .MuiListItemIcon-root { min-width: 0; color: var(--qb-muted); }
+.qb-nav .qb-nav-item .MuiListItemIcon-root svg { width: 20px; height: 20px; }
+.qb-nav .qb-nav-item .MuiListItemText-primary { font-size: .94rem; }
+.qb-nav .qb-nav-item.Mui-selected,
+.qb-nav .qb-subnav .MuiListItemButton-root.Mui-selected { background: var(--qb-select); color: var(--qb-accent); }
+.qb-nav .qb-nav-item.Mui-selected .MuiListItemText-primary { font-weight: 700; }
+.qb-nav .qb-nav-item.Mui-selected .MuiListItemIcon-root { color: inherit; }
+.qb-nav .MuiIconButton-root svg { transition: transform var(--qb-motion-fast) ease; }
+.qb-nav .qb-expanded { transform: rotate(180deg); }
+.qb-nav .qb-subnav { margin-left: 21px; border-left: 1px solid var(--qb-line); padding-left: 7px; }
+.qb-nav .qb-subnav .MuiListItemButton-root { border-radius: 6px; }
+
 /* 公式渲染容器（KaTeX） */
 .katex-inline {
   display: inline-block;

@@ -19,6 +19,11 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
+import HomeOutlinedIcon from '@mui/icons-material/SpaceDashboardOutlined'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import NavigateNextIcon from '@mui/icons-material/NavigateNext'
+import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined'
+import { BankBrand } from './components/BankBrand'
 import MenuIcon from '@mui/icons-material/Menu'
 import SearchIcon from '@mui/icons-material/Search'
 import EditNoteIcon from '@mui/icons-material/EditNote'
@@ -38,11 +43,11 @@ import { usePaperStore } from './store/paperStore'
 import type { HealthData, Paper } from './api/types'
 
 import { usePaperLibraryStore } from './store/paperLibraryStore'
-import { documentTitleForPath, selectedNavPath } from './app/routeMetadata'
+import { builderPathForPaper, documentTitleForPath, ROUTE_TITLES, selectedNavPath } from './app/routeMetadata'
 export { BASE_TITLE, documentTitleForPath } from './app/routeMetadata'
 
 const PaperLibraryDrawer = lazy(() => import('./components/PaperLibraryDrawer'))
-const DRAWER_WIDTH = 232
+const DRAWER_WIDTH = 204
 
 export interface NavItem {
   path: string
@@ -60,6 +65,7 @@ export interface NavGroup {
 /** 日常入口与低频维护分组；业务路由集合独立保存在 router.tsx。 */
 export const NAV_GROUPS: NavGroup[] = [
   { label: '日常', items: [
+    { path: 'workbench', label: '命题工作区', description: '编制蓝图与继续已有试卷', icon: <HomeOutlinedIcon /> },
     { path: 'builder', label: '组卷工作台', description: '边找题边组卷', icon: <EditNoteIcon /> },
     { path: 'search', label: '找题', description: '检索题库', icon: <SearchIcon /> },
   ] },
@@ -86,8 +92,8 @@ function NavListButton({ item, onNavigate }: { item: NavItem; onNavigate: (path:
   return (
     // P5-3：`aria-current="page"` 明确告诉读屏用户「当前就在这一页」，
     // 仅靠视觉高亮（selected）对读屏用户不可见。
-    <ListItemButton selected={selected} aria-current={selected ? 'page' : undefined} onClick={() => onNavigate(item.path)}>
-      <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
+    <ListItemButton className="qb-nav-item" title={item.description} selected={selected} aria-current={selected ? 'page' : undefined} onClick={() => onNavigate(item.path)}>
+      <ListItemIcon>{item.icon}</ListItemIcon>
       <ListItemText primary={item.label} />
     </ListItemButton>
   )
@@ -126,9 +132,8 @@ export default function App() {
   const navigate = useAppNavigate()
   const reducedMotion = useReducedMotion()
   const theme = useTheme()
-  // P1-1 响应式：窄屏（<md，即 <900px）时侧栏改为临时抽屉（汉堡菜单开合），
-  // 避免 232px 固定侧栏挤占内容区。桌面（≥md）保持常驻侧栏。
-  const isNarrowNav = useMediaQuery(theme.breakpoints.down('md'))
+  // 笔记本窄屏让出导航栏空间，桌面保持常驻。
+  const isNarrowNav = useMediaQuery(theme.breakpoints.down('lg'))
   const [navOpen, setNavOpen] = useState(false)
   const onMaintenancePath = selectedNavPath(location.pathname) === 'manage'
   const [maintenanceOpen, setMaintenanceOpen] = useState(onMaintenancePath)
@@ -158,12 +163,20 @@ export default function App() {
     setCurrentPaperId(id)
     setTargetSectionId(null)
     closePaperLibrary()
-    navigate('/builder')
+    navigate(builderPathForPaper(papers.find(p => p.id === id)?.subject))
   }
 
   /** 统一导航动作：跳转 +（窄屏时）收起临时抽屉。 */
   const handleNavigate = (path: string) => {
-    navigate(`/${path}`)
+    const subject = new URLSearchParams(location.search).get('subject')
+    let to = '/' + path
+    if (path === 'builder') {
+      to = location.pathname === '/builder' ? '/builder' + location.search
+        : builderPathForPaper(papers.find(p => p.id === currentPaperId)?.subject)
+    } else if ((path === 'workbench' || path === 'search') && subject) {
+      to += '?' + new URLSearchParams({ subject })
+    }
+    navigate(to)
     if (isNarrowNav) setNavOpen(false)
   }
 
@@ -211,33 +224,19 @@ export default function App() {
       >
         跳到主内容
       </Box>
-      {/* P0/T02：顶栏底色改用派生**填充安全值** `primary.dark`——它恒按浅色底收敛，
-          保证「白字压主色」≥4.5:1（任意合法主色，含历史 #3370FF）。浅色模式下它与
-          `primary.main` 恒等，视觉零变化；深色模式下仍为深底白字，保持品牌观感。 */}
-      <AppBar
-        position="fixed"
-        sx={{ zIndex: (t) => t.zIndex.drawer + 1, bgcolor: 'primary.dark' }}
-      >
-        <Toolbar variant="dense" sx={{ gap: 1 }}>
-          {isNarrowNav && (
-            <IconButton
-              color="inherit"
-              edge="start"
-              size="small"
-              aria-label="打开导航"
-              onClick={() => setNavOpen(true)}
-              sx={{ mr: 0 }}
-            >
-              <MenuIcon />
-            </IconButton>
-          )}
-          {/* 标题在超窄屏（<sm）让位给试卷切换器；桌面常显，不破版。 */}
-          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography variant="h6" noWrap component="div" sx={{ display: { xs: 'none', sm: 'block' } }}>
-              初中物理 · 题库与组卷
-            </Typography>
+      <AppBar position="fixed" elevation={0} color="primary"
+        sx={{ left: isNarrowNav ? 0 : DRAWER_WIDTH, width: isNarrowNav ? '100%' : 'auto',
+          borderBottom: 1, borderColor: 'divider', zIndex: t => t.zIndex.appBar }}>
+        <Toolbar variant="dense" sx={{ minHeight: 58, px: { xs: 1.5, md: 3 }, gap: { xs: .5, sm: 1 } }}>
+          {isNarrowNav && <IconButton color="inherit" edge="start" size="small" aria-label="打开导航" onClick={() => setNavOpen(true)}><MenuIcon /></IconButton>}
+          <Box sx={{ flexGrow: 1, minWidth: 0, overflow: 'hidden' }}>
+            {isNarrowNav ? <BankBrand compact /> : <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary' }}>
+              <FolderOutlinedIcon sx={{ fontSize: 17 }} />
+              <Typography component="span" variant="body2">{onMaintenancePath ? '数据维护' : '教师工作台'}</Typography>
+              <NavigateNextIcon sx={{ fontSize: 16 }} />
+              <Typography component="span" variant="body2" color="text.primary">{documentTitleForPath(location.pathname).split(' · ')[0]}</Typography>
+            </Box>}
           </Box>
-          {/* P1-6：试卷切换器提升到全局顶栏，任意页面可切换 / 新建试卷（窄屏自动收窄）。 */}
           <PaperSwitcher
             papers={papers}
             currentPaperId={currentPaperId}
@@ -264,29 +263,35 @@ export default function App() {
           ...(isNarrowNav ? { role: 'dialog' } : {}),
         }}
         sx={{
-          width: DRAWER_WIDTH,
-          flexShrink: 0,
+          ...(isNarrowNav ? {} : { width: DRAWER_WIDTH, flexShrink: 0 }),
           [`& .MuiDrawer-paper`]: { width: DRAWER_WIDTH, boxSizing: 'border-box' },
         }}
       >
-        <Toolbar variant="dense" />
-        {/* 分组导航：分组名用 ListSubheader 呈现（非交互元素，不进 Tab 序列）；
-            系统设置用 mt:auto 顶到底部，与日常/治理两组视觉分离。
-            P5-3：整块侧栏用 `<nav aria-label="主导航">` 承载，读屏用户可按地标快速跳转。 */}
-        <Box component="nav" aria-label="主导航" sx={{ overflow: 'auto', flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ px: 2.5, height: 80, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+          <BankBrand />
+        </Box>
+        <Box component="nav" aria-label="主导航" className="qb-nav">
           <List subheader={<ListSubheader component="div" disableSticky>日常</ListSubheader>}>
             {NAV_GROUPS[0].items.map(item => <NavListButton key={item.path} item={item} onNavigate={handleNavigate} />)}
           </List>
-          <List>
-            <ListItemButton aria-label="展开数据维护" aria-expanded={maintenanceOpen}
-              aria-controls="maintenance-nav" onClick={() => setMaintenanceOpen(value => !value)}>
-              <ListItemText primary="数据维护" />
-            </ListItemButton>
+          <List sx={{ borderTop: 1, borderColor: 'divider', pt: 1.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+              <NavListButton item={NAV_GROUPS[1].items[0]} onNavigate={handleNavigate} />
+              <IconButton size="small" aria-label="展开数据维护" aria-expanded={maintenanceOpen}
+                aria-controls="maintenance-nav" onClick={() => setMaintenanceOpen(value => !value)}>
+                <ExpandMoreIcon className={maintenanceOpen ? 'qb-expanded' : ''} />
+              </IconButton>
+            </Box>
             <Collapse in={maintenanceOpen} id="maintenance-nav" unmountOnExit>
-              {NAV_GROUPS[1].items.map(item => <NavListButton key={item.path} item={item} onNavigate={handleNavigate} />)}
+              <List dense disablePadding className="qb-subnav">
+                {Object.entries(ROUTE_TITLES).filter(([path]) => path.startsWith('manage/')).map(([path, label]) =>
+                  <ListItemButton key={path} selected={location.pathname === '/' + path} onClick={() => handleNavigate(path)}>
+                    <ListItemText primary={label} />
+                  </ListItemButton>)}
+              </List>
             </Collapse>
           </List>
-          <List sx={{ mt: 'auto' }}>
+          <List sx={{ mt: 'auto', borderTop: 1, borderColor: 'divider' }}>
             <NavListButton item={SETTINGS_ITEM} onNavigate={handleNavigate} />
           </List>
         </Box>
@@ -309,9 +314,9 @@ export default function App() {
         id="main-content"
         role="main"
         tabIndex={-1}
-        sx={{ flexGrow: 1, minWidth: 0, p: { xs: 1.5, md: 3 }, '&:focus': { outline: 'none' } }}
+        sx={{ flexGrow: 1, minWidth: 0, p: { xs: 1.5, sm: 2.5, lg: 3.5 }, '&:focus': { outline: 'none' } }}
       >
-        <Toolbar variant="dense" />
+        <Toolbar variant="dense" sx={{ minHeight: 58 }} />
         <HealthBanner />
         {/* 阶段 4：只读账号提示（**仅线上版只读角色可见**，本地版为空）。 */}
         <SessionNotice />

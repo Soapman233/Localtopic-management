@@ -61,14 +61,14 @@ function renderApp(initialPath = '/builder') {
 }
 
 describe('documentTitleForPath（路由 → 文档标题）', () => {
-  it('已知导航路由 → 「页面名 · 初中物理题库」', () => {
-    expect(documentTitleForPath('/builder')).toBe('组卷工作台 · 初中物理题库')
-    expect(documentTitleForPath('/manage/stats')).toBe('题库统计 · 初中物理题库')
-    expect(documentTitleForPath('/settings')).toBe('设置 · 初中物理题库')
+  it('已知导航路由 → 「页面名 · 校本题库」', () => {
+    expect(documentTitleForPath('/builder')).toBe('组卷工作台 · 校本题库')
+    expect(documentTitleForPath('/manage/stats')).toBe('题库统计 · 校本题库')
+    expect(documentTitleForPath('/settings')).toBe('设置 · 校本题库')
   })
 
   it('题目详情路由 → 固定文案', () => {
-    expect(documentTitleForPath('/question/123')).toBe('题目详情 · 初中物理题库')
+    expect(documentTitleForPath('/question/123')).toBe('题目详情 · 校本题库')
   })
 
   it('未知路由 / 根路径 → 基础标题兜底', () => {
@@ -106,7 +106,7 @@ describe('App 外壳无障碍语义', () => {
   it('当前页导航项带 aria-current="page"，非当前项不带', () => {
     renderApp('/builder')
     // 选中的「组卷工作台」应带 aria-current。
-    expect(screen.getByText('组卷工作台').closest('[aria-current="page"]')).not.toBeNull()
+    expect(screen.getByRole('button', { name: '组卷工作台' }).closest('[aria-current="page"]')).not.toBeNull()
     // 未选中的「找题」不应带 aria-current。
     expect(screen.getByText('找题').closest('[aria-current]')).toBeNull()
   })
@@ -114,7 +114,7 @@ describe('App 外壳无障碍语义', () => {
   it('切换到另一路由后，aria-current 随之迁移', () => {
     renderApp('/manage/stats')
     expect(screen.getAllByText('数据维护').find(node => node.closest('[aria-current="page"]'))).not.toBeNull()
-    expect(screen.getByText('组卷工作台').closest('[aria-current]')).toBeNull()
+    expect(screen.getByRole('button', { name: '组卷工作台' }).closest('[aria-current]')).toBeNull()
   })
 })
 
@@ -139,13 +139,13 @@ describe('页面标题层级（以设置页为例）', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('区块标题是 h2（不跳级到 h6）：外观 Tab 有「外观」，高级 Tab 有「数据库 / 导出目录」', async () => {
+  it('区块标题是 h2（不跳级到 h6）：外观 Tab 有「界面与新卷偏好」，高级 Tab 有「数据库 / 导出目录」', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(settingsFixture)))
     renderPage(<SettingsPage />)
 
     // 默认「外观」Tab。
     let texts = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent)
-    expect(texts).toContain('外观')
+    expect(texts).toContain('界面与新卷偏好')
 
     // 切到「高级」Tab。
     fireEvent.click(screen.getByRole('tab', { name: '高级' }))

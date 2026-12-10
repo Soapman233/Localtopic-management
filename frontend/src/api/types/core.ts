@@ -10,6 +10,7 @@ export interface ApiEnvelope<T> {
 }
 
 export interface HealthData {
+  edition?: 'local' | 'online'
   ok: boolean
   db: string
   db_exists: boolean

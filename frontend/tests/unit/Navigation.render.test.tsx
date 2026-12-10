@@ -47,12 +47,12 @@ function renderApp(initialPath = '/builder') {
 }
 
 const GROUP_LABELS = ['日常', '数据维护']
-const ITEM_LABELS = ['组卷工作台', '找题', '数据维护', '设置']
+const ITEM_LABELS = ['命题工作区', '组卷工作台', '找题', '数据维护', '设置']
 
 describe('侧栏导航渲染', () => {
   it('顶部标题为教师向文案，不含「Web」等技术词', () => {
     renderApp()
-    expect(screen.getByText('初中物理 · 题库与组卷')).toBeInTheDocument()
+    expect(screen.getByText('校本题库')).toBeInTheDocument()
     expect(screen.queryByText(/Web/)).not.toBeInTheDocument()
   })
 
@@ -63,7 +63,7 @@ describe('侧栏导航渲染', () => {
     }
   })
 
-  it('维护默认折叠，展开后四个逻辑导航项可达', () => {
+  it('维护默认折叠，展开后五个逻辑导航项可达', () => {
     renderApp()
     expect(screen.getByRole('button', { name: '展开数据维护' })).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(screen.getByRole('button', { name: '展开数据维护' }))

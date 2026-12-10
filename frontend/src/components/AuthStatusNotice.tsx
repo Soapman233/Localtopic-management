@@ -11,15 +11,16 @@
  * 教师语言不同，属于刻意的例外。
  */
 import type { ReactNode } from 'react'
-import { Alert, AlertTitle, Box, Card, CardContent, Typography } from '@mui/material'
+import { Alert, Box, Card, CardContent, Typography } from '@mui/material'
 import { ErrorState } from './ErrorState'
 
 /** 与登录页一致的外层居中容器，避免两个提示各写一份样式。 */
-function CenteredCard({ children }: { children: ReactNode }) {
+function CenteredCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Box
+      component="main"
       sx={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -27,8 +28,11 @@ function CenteredCard({ children }: { children: ReactNode }) {
         p: 2,
       }}
     >
-      <Card sx={{ width: '100%', maxWidth: 520 }}>
-        <CardContent>{children}</CardContent>
+      <Card className="qb-surface" variant="outlined" sx={{ width: '100%', maxWidth: 520 }}>
+        <CardContent>
+          <Typography component="h1" className="qb-page-title" sx={{ mb: 2 }}>{title}</Typography>
+          {children}
+        </CardContent>
       </Card>
     </Box>
   )
@@ -46,9 +50,9 @@ function CenteredCard({ children }: { children: ReactNode }) {
  * `outputs/webui/auth.db` 走 `description`（ReactNode）保留 `<code>`。 */
 export function AuthServiceUnavailable() {
   return (
-    <CenteredCard>
+    <CenteredCard title="鉴权服务不可用">
       <ErrorState
-        title="鉴权服务不可用"
+        title={null}
         error={
           new Error(
             '后端已启用用户体系，但鉴权数据库无法读取（可能损坏、权限不足或缺表）。为保证安全，系统已拒绝所有需要登录的操作。',
@@ -74,9 +78,8 @@ export function AuthServiceUnavailable() {
  */
 export function AuthSetupRequired() {
   return (
-    <CenteredCard>
+    <CenteredCard title="尚未初始化管理员">
       <Alert severity="warning" role="alert">
-        <AlertTitle>尚未初始化管理员</AlertTitle>
         <Typography variant="body2" component="p">
           后端已启用用户体系，但<strong>还没有任何账号</strong>，因此暂时无法登录。
         </Typography>

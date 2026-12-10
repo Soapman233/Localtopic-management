@@ -66,7 +66,7 @@ function hint(node: ReactElement, reason?: string): ReactElement {
 function FormulaRow({ formula }: { formula: Formula }) {
   return (
     <Stack direction="row" spacing={1} alignItems="center" sx={{ p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-      <Typography variant="caption" color="text.disabled" sx={{ minWidth: 28 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ minWidth: 28 }}>
         {formula.fid}
       </Typography>
       <Box sx={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
@@ -140,21 +140,20 @@ export default function QuestionDetailPage() {
     },
   })
 
-  if (qQuery.isLoading) {
-    return <LoadingState label="正在加载题目…" />
-  }
-
-  if (qQuery.isError || !qQuery.data) {
+  if (qQuery.isLoading || qQuery.isError || !qQuery.data) {
     return (
-      <Box>
-        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={{ mb: 2 }}>
-          返回
-        </Button>
-        <ErrorState
+      <Box sx={{ maxWidth: 720, mx: 'auto' }}>
+        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+          <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)}>
+            返回
+          </Button>
+          <Typography className="qb-page-title" variant="h5" component="h1">题目详情</Typography>
+        </Stack>
+        {qQuery.isLoading ? <LoadingState label="正在加载题目…" /> : <ErrorState
           error={qQuery.error ?? new Error('题目不存在或已被删除。')}
           title="题目加载失败"
           onRetry={() => qQuery.refetch()}
-        />
+        />}
       </Box>
     )
   }
@@ -172,7 +171,7 @@ export default function QuestionDetailPage() {
         <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)}>
           返回
         </Button>
-        <Typography variant="h6" component="h1">题 {q.number || q.id}</Typography>
+        <Typography className="qb-page-title" variant="h5" component="h1">题 {q.number || q.id}</Typography>
         {q.qtype && <Chip size="small" label={q.qtype} variant="outlined" />}
         {/* B2 §3.4：顶部只保留两个**主要状态**——难度与待复核风险。
             答案/解析状态移到各自正文标题旁（见下）。 */}
@@ -191,12 +190,11 @@ export default function QuestionDetailPage() {
           )}
       </Stack>
 
-      {/* 默认来源摘要只显示文件名（B2 §3.4）；六项完整来源放进「更多信息」。 */}
-      {q.src_file && (
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-          来源文件：{q.src_file}
-        </Typography>
-      )}
+      <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="baseline"
+        sx={{ color: 'text.secondary', mb: 2 }}>
+        <Typography variant="body2" fontWeight={600}>{q.src_subject || '学科待补充'}</Typography>
+        {q.src_file && <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>来源文件：{q.src_file}</Typography>}
+      </Stack>
 
       {saveMsg && (
         <Alert severity="success" sx={{ mb: 2 }}>
@@ -204,7 +202,7 @@ export default function QuestionDetailPage() {
         </Alert>
       )}
 
-      <Paper variant="outlined" sx={{ p: 2.5, mb: 2 }}>
+      <Paper component="article" className="qb-surface" elevation={0} sx={{ px: { xs: 2, sm: 4 }, py: 3, mb: 2, overflowWrap: 'anywhere' }}>
         {editing ? (
           <QuestionEditor
             question={q}
@@ -218,19 +216,19 @@ export default function QuestionDetailPage() {
           />
         ) : (
           <>
-            <Typography variant="subtitle2" component="h2" color="text.secondary" gutterBottom>
+            <Typography className="qb-panel-title" variant="subtitle1" component="h2" gutterBottom>
               题干
             </Typography>
             {/* T05：题干区只渲染「题干 + 选项」。部分来源文件的 `text` 里内嵌了
                 `【答案】D【详解】…`（与下方「答案」「解析」区块同源），若不剥离，
                 同一份内容会在本页出现三次。剥离只作用于展示，`q.text` 原值不改。 */}
-            <Box sx={{ fontSize: 15, mb: 2 }}>
+            <Box sx={{ fontSize: 17, mb: 3 }}>
               <FormulaText text={stripAnswerSections(q.text)} formulas={q.formulas} />
             </Box>
 
             {(q.images ?? []).length > 0 && (
               <Box sx={{ mb: 2 }}>
-                <Typography variant="subtitle2" component="h2" color="text.secondary" gutterBottom>
+                <Typography className="qb-panel-title" variant="subtitle1" component="h2" gutterBottom>
                   图片（只读）
                 </Typography>
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -250,26 +248,26 @@ export default function QuestionDetailPage() {
             {/* B2 §3.4：题干 / 图片 / 答案 / 解析**顺序纵排**（原答案、解析为左右双列）。
                 答案/解析状态徽章就地放在各自标题旁。 */}
             <Stack direction="row" spacing={0.5} alignItems="center" sx={{ mb: 0.5 }}>
-              <Typography variant="subtitle2" component="h2" color="text.secondary">
+              <Typography className="qb-panel-title" variant="subtitle1" component="h2">
                 答案
               </Typography>
               <AnswerBadge hasAnswer={hasAnswer} />
             </Stack>
-            <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1, mb: 2 }}>
+            <Box sx={{ pl: 2, py: 0.5, borderLeft: '2px solid', borderColor: 'divider', mb: 3 }}>
               <FormulaText text={q.answer || '（本题库中无答案）'} formulas={q.formulas} />
             </Box>
 
             <Stack direction="row" spacing={0.5} alignItems="center" sx={{ mb: 0.5 }}>
-              <Typography variant="subtitle2" component="h2" color="text.secondary">
+              <Typography className="qb-panel-title" variant="subtitle1" component="h2">
                 解析
               </Typography>
               <AnalysisBadge hasAnalysis={hasAnalysis} />
             </Stack>
-            <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1, mb: 2 }}>
+            <Box sx={{ pl: 2, py: 0.5, borderLeft: '2px solid', borderColor: 'divider', mb: 3 }}>
               <FormulaText text={q.analysis || '（本题库中无解析）'} formulas={q.formulas} />
             </Box>
 
-            <Typography variant="subtitle2" component="h2" color="text.secondary" gutterBottom>
+            <Typography className="qb-panel-title" variant="subtitle1" component="h2" gutterBottom>
               知识点标签（三态）
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -310,7 +308,7 @@ export default function QuestionDetailPage() {
               <AccordionDetails>
                 {formulaCount > 0 && (
                   <Box sx={{ mb: 2 }}>
-                    <Typography variant="subtitle2" component="h3" color="text.secondary" gutterBottom>
+                    <Typography className="qb-panel-title" variant="subtitle1" component="h3" gutterBottom>
                       公式列表（{formulaCount} 条）
                     </Typography>
                     <Stack spacing={1}>
@@ -320,7 +318,7 @@ export default function QuestionDetailPage() {
                     </Stack>
                   </Box>
                 )}
-                <Typography variant="subtitle2" component="h3" color="text.secondary" gutterBottom>
+                <Typography className="qb-panel-title" variant="subtitle1" component="h3" gutterBottom>
                   来源定位
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -337,11 +335,11 @@ export default function QuestionDetailPage() {
       <Accordion
         disableGutters
         elevation={0}
-        data-testid="version-history"
-        sx={{ '&:before': { display: 'none' }, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}
+        data-testid="version-history" className="qb-surface"
+        sx={{ '&:before': { display: 'none' } }}
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography variant="subtitle1" component="h2">
+          <Typography className="qb-section-title" variant="h6" component="h2">
             版本历史（只读）
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>

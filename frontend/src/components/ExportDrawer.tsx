@@ -129,14 +129,14 @@ function ExportDrawerForPaper(props: ExportDrawerProps) {
   return (
     <Drawer anchor="right" open={open} onClose={handleClose}
       PaperProps={{ role: 'dialog', 'aria-labelledby': 'export-drawer-title' }}>
-      <Box sx={{ width: { xs: '92vw', sm: 720 }, p: 2.5, display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Box sx={{ width: { xs: '92vw', sm: 720 }, px: { xs: 2, sm: 3 }, py: 2, display: 'flex', flexDirection: 'column', minHeight: '100%', '& > *': { flexShrink: 0 } }}>
         {/* ⚠️ 固定顶栏会遮住抽屉顶部（见 PaperBuilderPage 同处注释），放占位把内容推到其下。 */}
         <Toolbar variant="dense" />
         {/* 头部 */}
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
           {/* P5-3：抽屉标题是编辑 chrome 而非文档章节，显式降为 <div>，避免 h1→h6 跳级（视觉不变）。
               但仍给它 id 供 Drawer 的 aria-labelledby 引用——**可访问名比标题层级重要**。 */}
-          <Typography id="export-drawer-title" variant="h6" component="div" sx={{ flex: 1 }}>
+          <Typography id="export-drawer-title" className="qb-section-title" variant="h6" component="div" sx={{ flex: 1 }}>
             导出 · {paperQ.data?.title ?? `试卷 #${paperId}`}
           </Typography>
           <IconButton size="small" onClick={handleClose} aria-label="关闭">
@@ -144,28 +144,7 @@ function ExportDrawerForPaper(props: ExportDrawerProps) {
           </IconButton>
         </Stack>
 
-        {paperQ.isError && <ErrorState error={paperQ.error} title="指定试卷加载失败" onRetry={() => paperQ.refetch()} />}
-        {exportDataQ.isFetching && <Alert severity="info">正在检查当前锁定内容…</Alert>}
-        {exportDataQ.isError && <Alert severity="error" action={<Button onClick={refreshDiagnostics}>重试</Button>}>内容检查失败：{(exportDataQ.error as Error).message}</Alert>}
-        {exportDataQ.data && <ExportDiagnosticsPanel paperId={paperId} data={exportDataQ.data} onRevised={id => { props.onRevised?.(id); usePaperStore.getState().setCurrentPaperId(id); onClose() }} />}
-        {/* 门禁状态徽标（三态文案与导出中心同源；锁定态**就地给出可执行动作**） */}
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 0.5 }}>
-          {gateState === 'degraded' ? (
-            <Chip size="small" color="warning" variant="outlined" label={describeExportGate('degraded')} />
-          ) : gateState === 'ready' ? (
-            <Chip size="small" color="success" variant="outlined" label={describeExportGate('ready')} />
-          ) : (
-            <Chip size="small" color="default" variant="outlined" label={describeExportGate('locked')} />
-          )}
-          {previewCached && <Chip size="small" color="success" variant="outlined" label={describePreviewReused()} />}
-        </Stack>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-          {gateState === 'locked'
-            ? `${describePreviewRetention()}（预览通常秒回，仅内容有改动时需约 3–8 秒）。`
-            : '预览通常秒回；仅当内容有改动时才需约 3–8 秒。'}
-        </Typography>
-
-        {/* 导出设置 */}
+        <Typography component="h2" className="qb-panel-title" variant="subtitle1" sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 1.5, mb: 1 }}>文件设置</Typography>
         <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap alignItems="center" sx={{ mb: 1.5 }}>
           <Box data-testid="export-answer-mode">
             <Typography variant="caption" color="text.secondary">
@@ -243,8 +222,26 @@ function ExportDrawerForPaper(props: ExportDrawerProps) {
 
         <Divider sx={{ mb: 1.5 }} />
 
-        {/* 预览区（滚动） */}
-        <Box sx={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+        {paperQ.isError && <ErrorState error={paperQ.error} title="指定试卷加载失败" onRetry={() => paperQ.refetch()} />}
+        {exportDataQ.isFetching && <Alert severity="info">正在检查当前锁定内容…</Alert>}
+        {exportDataQ.isError && <Alert severity="error" action={<Button onClick={refreshDiagnostics}>重试</Button>}>内容检查失败：{(exportDataQ.error as Error).message}</Alert>}
+        {exportDataQ.data && <ExportDiagnosticsPanel paperId={paperId} data={exportDataQ.data} onRevised={id => { props.onRevised?.(id); usePaperStore.getState().setCurrentPaperId(id); onClose() }} />}
+        {/* 门禁状态徽标（三态文案与导出中心同源；锁定态**就地给出可执行动作**） */}
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 0.5 }}>
+          {gateState === 'degraded' ? (
+            <Chip size="small" color="warning" variant="outlined" label={describeExportGate('degraded')} />
+          ) : gateState === 'ready' ? (
+            <Chip size="small" color="success" variant="outlined" label={describeExportGate('ready')} />
+          ) : (
+            <Chip size="small" color="default" variant="outlined" label={describeExportGate('locked')} />
+          )}
+          {previewCached && <Chip size="small" color="success" variant="outlined" label={describePreviewReused()} />}
+        </Stack>
+        {gateState === 'locked' && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+          {describePreviewRetention()}
+        </Typography>}
+        <Typography component="h2" className="qb-panel-title" variant="subtitle1" gutterBottom>预览确认</Typography>
+        <Box sx={{ minWidth: 0, overflowX: 'auto' }}>
           {previewing && (
             <Box sx={{ mb: 1 }}>
               {/* L4：使用 hook 暴露的**前端推断**阶段（内容检查→渲染文档→生成 PDF→生成预览图）。 */}

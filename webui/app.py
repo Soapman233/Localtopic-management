@@ -8,7 +8,7 @@ SPA 采用 ``HashRouter``，故无需服务端 history fallback。
 """
 # ---------------------------------------------------------------------------
 # title: webui FastAPI 应用工厂
-# description: 创建 FastAPI 应用，注册异常处理器、可选路由与静态资源，暴露 /api/health。
+# description: 创建 FastAPI 实例，绑定运行版本、错误处理、鉴权和接口，提供健康检查与前端静态资源。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -125,6 +125,7 @@ def create_app() -> FastAPI:
     #           / uninitialized（线上版未建号）/ error（线上版库损坏）——后两者 **fail-closed**。
     #   * 权限在**服务端**强制（不依赖前端隐藏按钮），未授权返回统一错误信封。
     _online = edition.is_online()
+    app.state.edition = "online" if _online else "local"
     _shared_token = edition.auth_token()
 
     @app.middleware("http")
@@ -189,7 +190,7 @@ def create_app() -> FastAPI:
         线上版**不回显** DB 绝对路径（未认证客户端不应拿到文件系统布局）。
         """
         payload = _health_payload(include_db_path=not _online)
-        payload["edition"] = edition.current_edition()
+        payload["edition"] = app.state.edition
         return JSONResponse(content=ok(payload))
 
     # 挂载各域路由（T03 提供 47 个端点）。

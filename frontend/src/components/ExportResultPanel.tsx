@@ -4,7 +4,8 @@
  * 导出抽屉（`components/ExportDrawer.tsx`）与导出页（`pages/ExportPage.tsx`）
  * 共用同一份展示，避免两处各写一遍导致字段不一致。
  */
-import { Alert, Box, Chip, Stack, Typography } from '@mui/material'
+import { useState } from 'react'
+import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { ExportJobResult } from '../api/types'
 
 export interface ExportResultPanelProps {
@@ -12,20 +13,33 @@ export interface ExportResultPanelProps {
 }
 
 export function ExportResultPanel({ result }: ExportResultPanelProps) {
+  const [copyMessage, setCopyMessage] = useState('')
+  async function copyPath(path: string) {
+    try {
+      await navigator.clipboard.writeText(path)
+      setCopyMessage('已复制文件路径')
+    } catch {
+      setCopyMessage('请选择上方文件路径并复制。')
+    }
+  }
   return (
     <Box>
+      {(result.docx || result.pdf) && <Typography component="h3" variant="subtitle1" gutterBottom>已生成文件</Typography>}
       {result.docx && (
         <Typography variant="body2" sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>
           DOCX：{result.docx}
           {typeof result.docx_size_bytes === 'number' ? `（${(result.docx_size_bytes / 1024).toFixed(0)} KB）` : ''}
+          <Button size="small" aria-label="复制 DOCX 路径" onClick={() => copyPath(result.docx!)}>复制路径</Button>
         </Typography>
       )}
       {result.pdf && (
         <Typography variant="body2" sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>
           PDF：{result.pdf}
           {typeof result.pdf_size_bytes === 'number' ? `（${(result.pdf_size_bytes / 1024).toFixed(0)} KB）` : ''}
+          <Button size="small" aria-label="复制 PDF 路径" onClick={() => copyPath(result.pdf!)}>复制路径</Button>
         </Typography>
       )}
+      {copyMessage && <Typography role="status" variant="caption">{copyMessage}</Typography>}
       <Stack direction="row" spacing={1} sx={{ mt: 0.5 }} flexWrap="wrap" useFlexGap>
         {typeof result.question_count === 'number' && (
           <Chip size="small" variant="outlined" label={`题数 ${result.question_count}`} />

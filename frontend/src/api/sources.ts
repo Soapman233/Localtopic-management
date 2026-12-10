@@ -9,6 +9,23 @@
 import { api, buildQuery } from './client'
 import type { SourceDetail, SourceImpact, SourceMetadataResult, SourceRow } from './types'
 
+export interface SourceImportResult {
+  status: 'imported' | 'existing'
+  source_id: number
+  file_name: string
+  parsed_count: number | null
+  new_count: number
+  stored_count: number
+}
+
+export function importSource(file: File, expectedDb: string) {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('confirm', 'true')
+  form.append('expected_db', expectedDb)
+  return api.post<{ job_id: string }>('/api/sources/import', form, { timeoutMs: 90_000 })
+}
+
 /** ``GET /api/sources``：来源文件列表（按题量倒序）。 */
 export function listSources(limit = 0): Promise<SourceRow[]> {
   return api.get<SourceRow[]>(`/api/sources${buildQuery({ limit: limit || undefined })}`)
@@ -20,11 +37,12 @@ export function getSource(id: number): Promise<SourceDetail> {
 }
 
 /** ``GET /api/sources/{id}/impact``：预检文件级字段编辑的影响题数。 */
-export function getSourceImpact(id: number, field: 'grade' | 'textbook'): Promise<SourceImpact> {
+export function getSourceImpact(id: number, field: SourceImpact['field']): Promise<SourceImpact> {
   return api.get<SourceImpact>(`/api/sources/${id}/impact${buildQuery({ field })}`)
 }
 
 export interface SourceMetadataBody {
+  subject?: string
   grade?: string
   textbook?: string
   /** 文件级写入必须显式 ``confirm=true``（否则后端返回 40903）。 */

@@ -20,11 +20,11 @@ questions and must travel together.
    版头段落一律不作为题目起点；文档头部（首个真题之前）里的小数/章节号标题也一律跳过。
    **版头判定只作用于「首个真题之前」的头部区块**——真题正文里也常出现「学校」等词
    （如「清华大学校园内…」「学校运动会…」），全篇生效会把真题整段丢掉。
-3. **表格纯数值行（可选）**：见 ``FILTER_TABLE_NUMERIC``。
+3. **表格纯数值行（可选）**：调用者可传入 ``filter_table_numeric=True``。
 """
 # ---------------------------------------------------------------------------
 # title: 题目切分
-# description: 按题号把文档切分为结构化题目，识别章节号伪题与表格数据块。
+# description: 按题号切分结构化题目，识别章节号伪题，按本次调用选项过滤表格数据。
 # author: 待补充
 # version: 0.1.0
 # category: 阶段1-预处理
@@ -70,15 +70,6 @@ _CJK = re.compile(r"[\u4e00-\u9fff]")
 
 # 「纯数值行」的最大长度（如 ``0.5``、``66.7%``、``0.6A×5Ω=3V``、``2.0×105Pa``）。
 _BARE_NUMERIC_MAX_LEN = 24
-
-# 是否额外过滤「表格单元格里的纯数值行」。
-#
-# 阶段1 的题号正则同样会把表格数据（如实验数据表的 ``0.30``、``0.28``）误判为题目。
-# 打开本开关可一并修掉，全量 209 份文件实测会少约 1865 个「假题目」（全部是数值单元格，
-# 无一是真题）。为遵守「修复后正常文件题目数不应显著变化」的约束，**默认关闭**；
-# 需要更干净的题库时把 ``--filter-table-numeric`` 打开即可（见 stage1.py）。
-FILTER_TABLE_NUMERIC = False
-
 
 @dataclass
 class Question:
@@ -160,7 +151,7 @@ def looks_like_header(text: str) -> bool:
     return bool(HEADER.search(t))
 
 
-def segment(doc: ScannedDoc) -> SegmentResult:
+def segment(doc: ScannedDoc, *, filter_table_numeric: bool = False) -> SegmentResult:
     paragraphs = doc.paragraphs
     answer_regions = find_answer_regions(paragraphs)
     from .answer_regions import is_confirmed_region
@@ -185,7 +176,7 @@ def segment(doc: ScannedDoc) -> SegmentResult:
             continue
         m = Q_START.match(text)
         if m:
-            cell = FILTER_TABLE_NUMERIC and bool(getattr(p, "is_table_cell", False))
+            cell = filter_table_numeric and p.is_table_cell
             if is_decimal_start(text, m, in_head=not starts, is_table_cell=cell):
                 # 小数/章节号标题（或表格数值行），例如 "10.3探索更小的微粒"、"0.30"，跳过。
                 continue

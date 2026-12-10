@@ -5,7 +5,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: 元数据提取
-# description: 从文件名 / 标题 / 路径提取学段、年级、教材、章节、学科与题型。
+# description: 由原卷名、标题及可信原始路径提取元数据，学科冲突留空，识别为物理后可使用物理章节映射。
 # author: 待补充
 # version: 0.1.0
 # category: 阶段2-题库
@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import PureWindowsPath
 
 # 学段关键词。
 _SENIOR_KEYS = ("高中", "高考", "高一", "高二", "高三")
@@ -27,7 +28,8 @@ _TEXTBOOKS = (
 )
 
 # 学科。
-_SUBJECTS = ("物理", "化学", "数学", "生物", "地理", "历史", "政治", "道德与法治", "英语", "语文")
+_SUBJECTS = ("物理", "化学", "数学", "生物", "地理", "历史", "政治", "道德与法治", "英语", "语文",
+             "音乐", "美术", "体育", "信息技术", "科学", "劳动", "通用技术", "日语", "俄语")
 
 # 年级：捕获「八」+「下」，或「高 一」之类。
 _GRADE_RE = re.compile(r"([七八九]|高[一二三]|初[一二三])\s*年级?\s*([上下])?\s*册?")
@@ -59,9 +61,22 @@ _SUKE_GRADE_RANGES = ((6, 7, "八年级上册"), (8, 10, "八年级下册"),
                       (11, 14, "九年级上册"), (15, 18, "九年级下册"))
 
 
+def source_evidence_path(source_path: str | None) -> str:
+    """原始路径可提供分类线索。上传暂存和 SHA 留存路径只提供原卷文件名。"""
+    if not source_path:
+        return ""
+    path = PureWindowsPath(source_path)
+    parent = path.parent
+    if parent.name.startswith("qb-upload-") or (
+        parent.parent.name.lower() == "store" and re.fullmatch(r"[0-9a-f]{64}", parent.name, re.I)
+    ):
+        return path.name
+    return source_path
+
+
 def _sources(name: str, title: str, source_path: str) -> list[str]:
     """按「文件名 -> 标题 -> 源路径」的顺序作为文本来源（越靠前越可信）。"""
-    return [name or "", title or "", source_path or ""]
+    return [name or "", title or "", source_evidence_path(source_path)]
 
 
 def _first_match(text: str, keys: tuple[str, ...]) -> str | None:
@@ -124,14 +139,16 @@ def detect_textbook(name: str, title: str = "") -> str | None:
 
 
 def detect_subject(name: str, title: str = "", source_path: str = "") -> str | None:
-    """学科：默认「物理」（本项目语料为物理）。"""
+    """优先采用文件名、卷首标题、路径中单一的学科线索，冲突或缺失时留空。"""
+    # 无独立卷首标题时，预处理可能返回第一道题。题干提到的学科不能用来给整份原卷归类。
+    if (re.match(r"^\s*(?:第?\d+\s*[.．、)）题]|[（(]\d+[)）]|[一二三四五六七八九十]+、)", title or "")
+            or re.search(r"[。？?！!；;]|_{2,}", title or "")):
+        title = ""
     for src in _sources(name, title, source_path):
-        if not src:
-            continue
-        hit = _first_match(src, _SUBJECTS)
-        if hit:
-            return hit
-    return "物理"
+        matches = [key for key in _SUBJECTS if key in src]
+        if matches:
+            return matches[0] if len(matches) == 1 else None
+    return None
 
 
 def detect_chapter(name: str, title: str = "", head_text: str = "") -> str | None:
@@ -177,12 +194,13 @@ def extract(name: str, title: str = "", head_text: str = "",
     textbook = detect_textbook(name, title)
     chapter = detect_chapter(name, title, head_text)
     grade = detect_grade(name, title)
-    if grade is None and textbook == "苏科版":
+    subject = detect_subject(name, title, source_path)
+    if grade is None and textbook == "苏科版" and subject == "物理":
         grade = grade_from_suke_chapter(chapter)
     return {
         "stage": detect_stage(name, title, source_path),
         "grade": grade,
-        "subject": detect_subject(name, title, source_path),
+        "subject": subject,
         "textbook": textbook,
         "chapter": chapter,
     }

@@ -79,11 +79,9 @@ function hint(node: ReactElement, reason?: string): ReactElement {
 function ReviewPreview({ item }: { item: ReviewItem }) {
   const [failed, setFailed] = useState(false)
   if (!item.preview_url || failed) return <Alert severity="warning" sx={{ mt: 1 }}>源预览图缺失或无法转换，请打开该题核对来源文件。</Alert>
-  // P0/T01：原 `bgcolor: '#fff'` 是硬编码浅底，深色模式下 `text.secondary`（白）压白底
-  // → 对比度 1:1、文字完全不可见。改用语义槽位 `background.paper`：
-  // 浅色模式仍是白（与改前逐像素一致），深色模式随主题变 `#1E1E1E`，caption 恢复可读。
+  // 原图保持原始画面，图注随当前工作面配色。
   return (
-    <Box sx={{ mt: 1, p: 1, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+    <Box sx={{ mt: 1 }}>
       <Box component="img" src={item.preview_url} alt={`公式 ${item.fid ?? ''} 的源预览`}
         loading="lazy" onError={() => setFailed(true)} sx={{ maxWidth: '100%', maxHeight: 160, objectFit: 'contain' }} />
       <Typography variant="caption" color="text.secondary" display="block">
@@ -195,10 +193,11 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
   // 抽成变量避免重复 JSX——同一时刻只渲染其中一个分支。
   const listPanel = (
     <Paper
+      className="qb-surface"
       variant="outlined"
       sx={{
         width: narrow ? '100%' : 300,
-        flexShrink: 0,
+        flexShrink: 0, overflow: 'hidden',
         maxHeight: narrow ? 'none' : '68vh',
         display: 'flex',
         flexDirection: 'column',
@@ -210,6 +209,8 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
         {items.map((it: ReviewItem) => (
           <ListItemButton
             key={it.id}
+            divider
+            aria-current={it.id === selectedId || undefined}
             selected={it.id === selectedId}
             // 窄屏（抽屉内）选中后自动收起抽屉，直接露出右侧详情。
             onClick={() => {
@@ -239,7 +240,7 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
     <Box>
       {/* 计数与处理进度合成一行 */}
       <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5 }} flexWrap="wrap" useFlexGap>
-        <Typography variant="h6" component={pageHeading}>待复核公式队列</Typography>
+        <Typography className={headingLevel === 1 ? 'qb-page-title' : 'qb-section-title'} component={pageHeading}>待复核公式队列</Typography>
         <Typography variant="body2" color="text.secondary">
           待处理 <strong>{(summary?.open ?? 0).toLocaleString('zh-CN')}</strong>
           {' · '}已处理 {(summary?.resolved ?? 0).toLocaleString('zh-CN')}
@@ -258,9 +259,9 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
         </Alert>
       )}
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Stack direction="row" alignItems="center" sx={{ mb: 1 }} flexWrap="wrap" useFlexGap>
-          <Tabs aria-label="公式复核状态" value={tab} onChange={(_e, v) => { setTab(v); setPage(1); resetSelection() }}>
+      <Box>
+        <Stack direction="row" gap={1.5} alignItems="center" sx={{ mb: 2, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }} flexWrap="wrap" useFlexGap>
+          <Tabs variant="scrollable" scrollButtons="auto" sx={{ maxWidth: '100%' }} aria-label="公式复核状态" value={tab} onChange={(_e, v) => { setTab(v); setPage(1); resetSelection() }}>
             {tabs.map((t) => (
               <Tab
                 key={t.key}
@@ -325,7 +326,7 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
             {/* 右：当前项详情（只挂载当前项） */}
             <Box sx={{ flex: 1, minWidth: 0 }}>
               {current && (
-                <Paper variant="outlined" sx={{ p: 2 }}>
+                <Paper className="qb-surface" variant="outlined" sx={{ p: 2 }}>
                   <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                     <Chip size="small" color={current.resolved ? 'success' : 'warning'} label={describeFormulaStatus(current.status)} />
                     {current.resolved === 1 && <Chip size="small" variant="outlined" label="已处理" />}
@@ -375,9 +376,23 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
                     )}
                   </Stack>
 
-                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
                     来源：{current.file_name ?? '（未知）'}
                   </Typography>
+
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+                    mt: 2, borderBlock: '1px solid', borderColor: 'divider', py: 2, gap: 2 }}>
+                    <Box>
+                      <Typography component={headingLevel === 1 ? 'h2' : 'h3'} className="qb-panel-title">来源预览</Typography>
+                      <ReviewPreview key={`${current.id}:${current.preview_url}`} item={current} />
+                    </Box>
+                    <Box>
+                      <Typography component={headingLevel === 1 ? 'h2' : 'h3'} className="qb-panel-title">当前公式 {current.fid}</Typography>
+                      <Box sx={{ mt: 1, overflowX: 'auto' }}>
+                        {current.latex ? <KatexFormula latex={current.latex} /> : '尚无转换内容'}
+                      </Box>
+                    </Box>
+                  </Box>
 
                   {/* 处理提示（当前状态就地呈现） */}
                   {current.status && STATUS_HINT[current.status] && (
@@ -408,13 +423,6 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
                       {showFullText ? '收起全文' : '展开全文'}
                     </Button>
                   )}
-
-                  {current.latex && (
-                    <Box sx={{ mt: 1 }}>
-                      当前公式 {current.fid}：<KatexFormula latex={current.latex} />
-                    </Box>
-                  )}
-                  <ReviewPreview key={`${current.id}:${current.preview_url}`} item={current} />
 
                   {/* 标记已处理 ≠ 内容正确：把两条语义分开表达 */}
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
@@ -451,7 +459,7 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
             <Pagination page={page} count={pageCount} onChange={(_e, p) => { setPage(p); resetSelection() }} color="primary" />
           </Stack>
         )}
-      </Paper>
+      </Box>
 
       {/* T24c：窄屏（<1200px）左列表折叠为左侧抽屉（规范 §2.8）。默认关闭，由顶部「待处理列表」按钮打开；
           选中一项后自动收起，露出右侧详情。 */}
@@ -462,12 +470,12 @@ export default function FormulaReviewPage({ headingLevel = 1 }: { headingLevel?:
           onClose={() => setListOpen(false)}
           PaperProps={{ role: 'dialog', 'aria-labelledby': 'formula-review-list-drawer-title' }}
         >
-          <Box id="formula-review-list-drawer" sx={{ width: 320, p: 1.5, height: '100%', display: 'flex', flexDirection: 'column' }}>
+          <Box id="formula-review-list-drawer" sx={{ width: 'min(320px, 88vw)', p: 1.5, height: '100%', display: 'flex', flexDirection: 'column' }}>
             {/* ⚠️ 固定顶栏（AppBar）的 zIndex 比 Drawer 高（项目刻意设置），会遮住抽屉顶部；
                 按 MUI 惯例放一个 Toolbar 占位（见规范 §2.7）。 */}
             <Toolbar variant="dense" />
             <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
-              <Typography id="formula-review-list-drawer-title" variant="subtitle1" component="h2" sx={{ flex: 1 }}>
+              <Typography id="formula-review-list-drawer-title" className="qb-panel-title" component="h2" sx={{ flex: 1 }}>
                 待处理列表
               </Typography>
               <Button size="small" onClick={() => setListOpen(false)}>关闭</Button>

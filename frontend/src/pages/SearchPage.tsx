@@ -3,13 +3,14 @@
  * 覆盖需求：P0-1（关键词检索 + 分页）、P0-2（左侧固定筛选栏）、P0-3（结果卡 + 状态徽章）、
  * P0-13（数据状态可见性：覆盖率提示 + 待补充桶 + 徽章）、P1-6（严格模式）、P1-4（难度标注入口）。
  */
-import { useEffect, useState, type ReactElement } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Alert,
   Box,
   Button,
   CircularProgress,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -21,7 +22,6 @@ import {
   Stack,
   TextField,
   Toolbar,
-  Tooltip,
   Typography,
   useMediaQuery,
   useTheme,
@@ -33,34 +33,44 @@ import { FilterSidebar } from '../components/FilterSidebar'
 import { CoverageBanner } from '../components/CoverageBanner'
 import { GradeGapNotice } from '../components/GradeGapNotice'
 import { QuestionCard } from '../components/QuestionCard'
+import { SubjectField } from '../components/SubjectField'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
 import { useCoverageQuery, useFacetsQuery, useSearchQuery } from '../hooks/useSearch'
-import { addQuestions, createPaper, listPapers } from '../api/papers'
+import { addQuestions, createPaper, getPaper, listPapers } from '../api/papers'
 import { setDifficulty } from '../api/questions'
-import { DIFFICULTIES, type SearchItem } from '../api/types'
+import { DIFFICULTIES, type Paper, type SearchItem } from '../api/types'
 import { usePaperStore } from '../store/paperStore'
 import { useUiStore } from '../store/uiStore'
 import { useSettingsStore } from '../store/settingsStore'
-import { notify } from '../lib/feedback'
+import { describeApiError, isApiError } from '../api/errors'
+import { builderPathForPaper } from '../app/routeMetadata'
+import { SearchActionShortcut, SearchSelectionBar, type AddFeedback } from '../components/SearchSelectionBar'
 import { usePermission } from '../hooks/usePermission'
 import { describeDenied } from '../lib/permissions'
 import { useQuestionFilters } from '../hooks/useQuestionFilters'
 import { isDebugMode } from '../lib/glossary'
 import { qk } from '../api/queryKeys'
+import type { SearchParams } from '../api/search'
 
 const PAGE_SIZE = 20
+const receiptOptions = { envelopeStatus: 200 }
+const rejectionCodes = new Set([40000, 40101, 40102, 40301, 40402, 40403, 40904])
 
-/** 只读态包装（§3.2/§4.2）：无权限时用 Tooltip 说明「为什么不能操作」，
- *  有权限时**原样返回子元素**（DOM 与布局零变化）。⚠️ 子元素须自行 `disabled`。 */
-function hint(node: ReactElement, reason?: string): ReactElement {
-  return reason == null ? node : (
-    <Tooltip title={reason}>
-      <span style={{ display: 'inline-flex' }}>{node}</span>
-    </Tooltip>
-  )
+function isTargetPaper(paper: Paper | null | undefined, id: number) {
+  return paper?.id === id && typeof paper.title === 'string' && !!paper.title.trim() &&
+    (paper.subject == null || typeof paper.subject === 'string') &&
+    Array.isArray(paper.items) && paper.summary?.item_count === paper.items.length &&
+    paper.items.every(item => Number.isSafeInteger(item?.id) && Number.isSafeInteger(item?.question_id))
 }
+
+const filterLabels = {
+  stage: '学段', grade: '年级', textbook: '教材', chapter: '章节', qtype: '题型',
+  difficulty: '难度', section: '大题', has_answer: '有答案', has_analysis: '有解析',
+  needs_review: '待复核', grade_missing: '年级待补充', textbook_missing: '教材待补充',
+  chapter_missing: '章节待补充', qtype_missing: '题型待补充', difficulty_missing: '难度待补充',
+} satisfies Partial<Record<keyof SearchParams, string>>
 
 /** 难度标注对话框（P1-4 单题入口）。 */
 function DifficultyDialog({
@@ -113,10 +123,12 @@ function DifficultyDialog({
 /** 「加入试卷」选择对话框：无当前试卷时选择或新建。 */
 function PickPaperDialog({
   open,
+  subject,
   onClose,
   onPick,
 }: {
   open: boolean
+  subject?: string
   onClose: () => void
   onPick: (paperId: number) => void
 }) {
@@ -132,12 +144,8 @@ function PickPaperDialog({
   }, [open])
   const createMutation = useMutation({
     // P0-2：新建试卷套用设置页的「默认模板」。
-    mutationFn: () => createPaper({ title: title.trim() || '未命名试卷', template: useSettingsStore.getState().defaultTemplate }),
-    onSuccess: (p) => {
-      qc.invalidateQueries({ queryKey: qk.papers() })
-      onPick(p.id)
-      onClose()
-    },
+    mutationFn: () => createPaper({ title: title.trim() || '未命名试卷', subject, template: useSettingsStore.getState().defaultTemplate }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: qk.papers() }) },
   })
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
@@ -150,6 +158,7 @@ function PickPaperDialog({
           {papers.map((p) => (
             <Button
               key={p.id}
+              disabled={createMutation.isPending}
               variant="outlined"
               onClick={() => {
                 onPick(p.id)
@@ -168,10 +177,11 @@ function PickPaperDialog({
           <Button
             variant="contained"
             disabled={createMutation.isPending}
-            onClick={() => createMutation.mutate()}
+            onClick={() => createMutation.mutate(undefined, { onSuccess: paper => onPick(paper.id) })}
           >
             新建并加入
           </Button>
+          {createMutation.isError && <Alert severity="error">{describeApiError(createMutation.error)}</Alert>}
         </Stack>
       </DialogContent>
       <DialogActions>
@@ -185,7 +195,7 @@ function PickPaperDialog({
 export default function SearchPage() {
   const navigate = useAppNavigate()
   const qc = useQueryClient()
-  const { currentPaperId, targetSectionId, setCurrentPaperId } = usePaperStore()
+  const { currentPaperId, targetSectionId } = usePaperStore()
   const { coverageDismissed, setCoverageDismissed, strictKp, setStrictKp } = useUiStore()
 
   // T24b 响应式（规范 §2.8 断点）：`<lg`（<1200px）时左侧筛选栏折叠为抽屉（默认关闭），
@@ -209,38 +219,63 @@ export default function SearchPage() {
   } = useQuestionFilters({ pageSize: PAGE_SIZE })
 
   const [annotateTarget, setAnnotateTarget] = useState<SearchItem | null>(null)
-  const [pickOpen, setPickOpen] = useState(false)
-  // P1-3：批量加题——待加入的题目 id（无当前试卷时先选/建卷）+ 已勾选的题目 id。
   const [pendingAddIds, setPendingAddIds] = useState<number[]>([])
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
-  const [addedPaperId, setAddedPaperId] = useState<number | null>(null)
-
-  /** 批量条隐藏前把其键盘焦点交给仍存在的首张题卡；业务不等待动画结束。 */
-  const clearSelection = () => {
-    const bar = document.querySelector('[data-testid="search-selection-motion"]')
-    if (bar?.contains(document.activeElement)) {
-      document.querySelector<HTMLElement>('[data-testid="search-results-motion"] input[type="checkbox"]')?.focus({ preventScroll: true })
-    }
-    setSelectedIds(new Set())
+  // 每次重新勾选都有自己的标记。请求在途时，取消后重新勾选同一题也算一次新选择。
+  const [selectedIds, setSelectedIds] = useState(new Map<number, symbol>())
+  const [feedback, setFeedback] = useState<AddFeedback | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const request = useRef<symbol | null>(null)
+  const results = useRef<HTMLDivElement>(null)
+  const recentCheckbox = useRef<HTMLInputElement | null>(null)
+  const focusedAction = useRef<HTMLElement | null>(null)
+  const selectionButton = useRef<HTMLButtonElement>(null)
+  const viewButton = useRef<HTMLButtonElement>(null)
+  const completedAction = useRef<Element | null>(null)
+  function clearAll() {
+    resetFilters()
+    setStrictKp(false)
   }
+
   const searchQ = useSearchQuery(queryParams)
   const facetsQ = useFacetsQuery(facetsParams)
   const coverageQ = useCoverageQuery()
+  const filterScope = JSON.stringify(facetsParams)
+  useLayoutEffect(() => {
+    setSelectedIds(new Map())
+    setPendingAddIds([])
+    setFeedback(null)
+    setSubmitting(false)
+    return () => { request.current = null }
+  }, [filterScope])
 
-  const addMutation = useMutation({
-    // P1-3：支持一次加入多题（后端 `addQuestions` 已支持 question_ids 数组）。
-    mutationFn: ({ paperId, questionIds }: { paperId: number; questionIds: number[] }) =>
-      addQuestions(paperId, { question_ids: questionIds, section_id: targetSectionId ?? undefined }),
-    onSuccess: (_data, vars) => {
-      qc.invalidateQueries({ queryKey: qk.paper(vars.paperId) })
-      qc.invalidateQueries({ queryKey: qk.papers() })
-      qc.invalidateQueries({ queryKey: qk.exportDataRoot() })
-      // 加入即改变试卷内容 → 重新锁定导出（§5-Q3②）。
-      useUiStore.getState().invalidatePreview(vars.paperId)
-      setAddedPaperId(vars.paperId)
-      clearSelection()
-    },
-    onError: (err) => notify.errorFrom(err, { persist: false }),
+  useLayoutEffect(() => usePaperStore.subscribe((next, prev) => {
+    if (next.currentPaperId !== prev.currentPaperId || next.targetSectionId !== prev.targetSectionId) {
+      request.current = null
+      setSubmitting(false)
+      setPendingAddIds([])
+      setFeedback(current => current?.kind === 'uncertain' && current.read === 'loading'
+        ? { ...current, read: 'idle' } : current)
+    }
+  }), [])
+
+  // 工具条动作消失后，只归还确实失去的焦点，并核对复选框仍在视口且没有被遮挡。
+  useLayoutEffect(() => {
+    if (!focusedAction.current || focusedAction.current.isConnected) return
+    const followReceipt = completedAction.current === focusedAction.current
+    focusedAction.current = null
+    if (document.activeElement !== document.body) return
+    if (followReceipt && viewButton.current) {
+      viewButton.current.focus({ preventScroll: true })
+      return
+    }
+    const checks = Array.from(results.current?.querySelectorAll<HTMLInputElement>('input[type=checkbox]') ?? [])
+    if (recentCheckbox.current) checks.unshift(recentCheckbox.current)
+    const visible = checks.find(check => {
+      if (!check.isConnected) return false
+      const r = check.getBoundingClientRect()
+      return document.elementFromPoint?.(r.x + r.width / 2, r.y + r.height / 2) === check
+    })
+    visible?.focus({ preventScroll: true })
   })
 
   // T25 只读态：只读账号下「加入 / 标注难度」控件直接 `disabled` 并给出说明（§3.2 / §4.2），
@@ -250,55 +285,115 @@ export default function SearchPage() {
   const canAnnotate = usePermission('question.edit')
   const addDenied = canAdd ? undefined : describeDenied('paper.edit')
   const annotateDenied = canAnnotate ? undefined : describeDenied('question.edit')
+  const uncertain = feedback?.kind === 'uncertain'
 
-  const handleAdd = (item: SearchItem) => {
-    if (currentPaperId) {
-      addMutation.mutate({ paperId: currentPaperId, questionIds: [item.id] })
-    } else {
-      setPendingAddIds([item.id])
-      setPickOpen(true)
+  async function submit(paperId: number, ids: number[], sectionId: number | null) {
+    if (!canAdd || uncertain || request.current || !ids.length) return
+    const token = Symbol()
+    request.current = token
+    completedAction.current = null
+    setSubmitting(true)
+    setFeedback(null)
+    const singleId = ids.length === 1 ? ids[0] : undefined
+    let outcome: AddFeedback
+    try {
+      const paper = await addQuestions(paperId, { question_ids: ids, section_id: sectionId ?? undefined }, receiptOptions)
+      if (!isTargetPaper(paper, paperId) || !ids.every(id => paper.items.some(item => item.question_id === id))) {
+        throw new Error('加题回包无法核实')
+      }
+      outcome = { kind: 'success', id: paperId, title: paper.title, subject: paper.subject, count: ids.length, singleId }
+    } catch (error) {
+      const rejected = isApiError(error) && rejectionCodes.has(error.code) && Math.floor(error.code / 100) === error.status
+      outcome = rejected ? { kind: 'error', message: describeApiError(error) }
+        : { kind: 'uncertain', id: paperId, singleId, read: 'idle' }
+    }
+
+    // 响应丢失也可能发生在提交事务之后。即使页面已换，仍要按请求中的卷号重新核对。
+    if (outcome.kind !== 'error') {
+      void qc.invalidateQueries({ queryKey: qk.paper(paperId) })
+      void qc.invalidateQueries({ queryKey: qk.papers() })
+      void qc.invalidateQueries({ queryKey: qk.exportDataRoot() })
+      useUiStore.getState().invalidatePreview(paperId)
+    }
+    if (request.current !== token) return
+    request.current = null
+    setSubmitting(false)
+    if (document.activeElement === selectionButton.current) completedAction.current = selectionButton.current
+    setFeedback(outcome)
+    if (outcome.kind === 'success') {
+      setSelectedIds(current => {
+        const next = new Map(current)
+        for (const id of ids) {
+          if (current.get(id) === selectedIds.get(id)) next.delete(id)
+        }
+        return next
+      })
     }
   }
 
-  /** P1-3：把已勾选的题目一次性加入当前试卷。 */
-  const handleAddSelected = () => {
-    if (selectedIds.size === 0) return
-    const ids = [...selectedIds]
-    if (currentPaperId) {
-      addMutation.mutate({ paperId: currentPaperId, questionIds: ids })
+  function startAdd(ids: number[]) {
+    if (!canAdd || uncertain || request.current || !ids.length) return
+    if (currentPaperId === null) setPendingAddIds(ids)
+    else void submit(currentPaperId, ids, targetSectionId)
+  }
+
+  async function viewPaper() {
+    if (!feedback || feedback.kind === 'error' || request.current) return
+    let subject: Paper['subject']
+    if (feedback.kind === 'uncertain') {
+      const token = Symbol()
+      request.current = token
+      setFeedback({ ...feedback, read: 'loading' })
+      try {
+        const paper = await getPaper(feedback.id, receiptOptions)
+        if (request.current !== token) return
+        if (!isTargetPaper(paper, feedback.id)) throw new Error('目标试卷资料不完整')
+        subject = paper.subject
+      } catch {
+        if (request.current === token) setFeedback({ ...feedback, read: 'failed' })
+        return
+      } finally {
+        if (request.current === token) request.current = null
+      }
     } else {
-      setPendingAddIds(ids)
-      setPickOpen(true)
+      subject = feedback.subject
     }
+    if (usePaperStore.getState().currentPaperId !== feedback.id) {
+      usePaperStore.setState({ currentPaperId: feedback.id, targetSectionId: null })
+    }
+    navigate(builderPathForPaper(subject))
   }
 
   const toggleSelect = (item: SearchItem, checked: boolean) =>
-    setSelectedIds((prev) => {
-      const next = new Set(prev)
-      if (checked) next.add(item.id)
+    setSelectedIds(prev => {
+      const next = new Map(prev)
+      if (checked) next.set(item.id, Symbol())
       else next.delete(item.id)
       return next
     })
 
   const total = searchQ.data?.total ?? 0
-  const items = searchQ.data?.items ?? []
+  const items = searchQ.isPlaceholderData ? [] : searchQ.data?.items ?? []
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
   // /api/search 现已下发 per-item 的 has_answer / has_analysis（B2 已修），结果卡正常展示
   // 答案/解析徽章；此判断仅作防御性兜底——若后端某次未下发，则不展示徽章（绝不猜成「无答案」）。
   const answerStatusAvailable = items.some((i) => i.has_answer !== undefined || i.answer != null)
 
   return (
-    <Box>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
-        <Typography variant="h6" component="h1" sx={{ flexShrink: 0 }}>
-          检索题库
-        </Typography>
+    <Box sx={{ maxWidth: 1440, mx: 'auto' }}>
+      <Typography className="qb-page-title" variant="h5" component="h1" sx={{ mb: 2 }}>找题</Typography>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 2 }}>
+        <SubjectField subject={filters.subject} onChange={subject => {
+          setFilters(f => ({ ...f, subject }))
+          setPage(1)
+        }} />
         <TextField
           size="small"
+          label="关键词"
           placeholder="搜索题干关键词"
           value={keywordInput}
           onChange={(e) => setKeywordInput(e.target.value)}
-          sx={{ minWidth: 320, flex: 1 }}
+          sx={{ minWidth: 0, flex: 1 }}
         />
         {/* T24b：窄屏（<1200px）下筛选栏收进抽屉，用此按钮开合（规范 §2.8）。 */}
         {narrow && (
@@ -321,27 +416,6 @@ export default function SearchPage() {
         onDismiss={() => setCoverageDismissed(true)}
       />
 
-      {/* 加入成功：短反馈 + 「查看试卷」行动（B2 §3.3，原「已加入 · 去看看试卷 →」精简）。 */}
-      {addedPaperId != null && (
-        <Alert
-          severity="success"
-          sx={{ mb: 1, py: 0.25 }}
-          onClose={() => setAddedPaperId(null)}
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              onClick={() => navigate('/builder')}
-              data-testid="go-to-paper"
-            >
-              查看试卷
-            </Button>
-          }
-        >
-          已加入试卷（#{addedPaperId}）
-        </Alert>
-      )}
-
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
         {/* T24b：宽屏（≥1200px）筛选栏内联常驻；窄屏收进抽屉（见文件末尾），结果区独占整宽。 */}
         {!narrow && (
@@ -355,15 +429,20 @@ export default function SearchPage() {
             }}
             strictKp={strictKp}
             onStrictKpChange={setStrictKp}
-            onReset={resetFilters}
+            onReset={clearAll}
           />
         )}
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+          <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
             <Typography variant="body2" color="text.secondary">
-              共 <strong>{total.toLocaleString('zh-CN')}</strong> 题
+              {searchQ.isPlaceholderData ? '正在更新题目…' : <>共 <strong>{total.toLocaleString('zh-CN')}</strong> 题</>}
             </Typography>
+            {(Object.keys(filterLabels) as (keyof typeof filterLabels)[]).filter(key => filters[key]).map(key =>
+              <Chip key={key} size="small" label={typeof filters[key] === 'string' ? filterLabels[key] + ' · ' + filters[key] : filterLabels[key]}
+                onDelete={() => { setFilters(f => ({ ...f, [key]: undefined })); setPage(1) }} />)}
+            {strictKp && <Chip size="small" label="仅已确认知识点" onDelete={() => setStrictKp(false)} />}
+            {(hasActiveFilters || strictKp) && <Button size="small" onClick={clearAll}>清除全部条件</Button>}
             {/* 后台刷新（已有数据、`isFetching`）用行内小 spinner；首屏加载改由下方 LoadingState 表达。 */}
             {searchQ.isFetching && !searchQ.isLoading && <CircularProgress size={16} />}
           </Stack>
@@ -402,79 +481,54 @@ export default function SearchPage() {
               后台刷新（已有数据、`isFetching`）仍用上方行内小 spinner，避免结果区整块闪空。 */}
           {searchQ.isLoading && <LoadingState label="正在检索题库…" />}
 
-          {!searchQ.isLoading && items.length === 0 && !searchQ.isError && (
+          {!searchQ.isLoading && !searchQ.isPlaceholderData && items.length === 0 && !searchQ.isError && (
             <EmptyState
               title="没有匹配的题目"
               description="试试调整关键词，或清除筛选条件。"
-              actionLabel={hasActiveFilters ? '清除筛选' : undefined}
-              onAction={resetFilters}
+              actionLabel={hasActiveFilters || strictKp ? '清除筛选' : undefined}
+              onAction={clearAll}
             />
           )}
 
-          {/* P1-3：批量加题工具条——**仅在勾选了题目时出现**（B2 §3.3）。
-              未选题时不再常驻一条「加入所选（0）」，减少对结果区的干扰；
-              题卡复选框始终可用，勾选后本工具条才出现。 */}
-          <AnimatedList scope={JSON.stringify(queryParams)} stable={!searchQ.isLoading && !searchQ.isFetching && !searchQ.isError && !searchQ.isPlaceholderData}
-            ids={selectedIds.size > 0 ? ['selection'] : []} toolbar testId="search-selection-motion">
-          {selectedIds.size > 0 && (
-            <Alert
-              severity="info"
-              sx={{ mb: 1, py: 0.25 }}
-              icon={false}
-              action={
-                <Stack direction="row" spacing={1} alignItems="center">
-                  {hint(
-                    <Button
-                      size="small"
-                      variant="contained"
-                      disabled={!canAdd || addMutation.isPending}
-                      onClick={handleAddSelected}
-                      data-testid="add-selected"
-                    >
-                      加入所选（{selectedIds.size}）
-                    </Button>,
-                    addDenied,
-                  )}
-                  <Button
-                    size="small"
-                    disabled={addMutation.isPending}
-                    onClick={clearSelection}
-                  >
-                    清空
-                  </Button>
-                </Stack>
-              }
-            >
-              已勾选 {selectedIds.size} 题，可一次加入当前试卷{targetSectionId ? '（目标大题已选）' : ''}。
-            </Alert>
-          )}
+          <Box className={items.length ? 'qb-surface' : undefined} ref={results}
+            onFocusCapture={e => {
+              recentCheckbox.current = e.target.closest('.MuiCard-root')?.querySelector<HTMLInputElement>('input[type=checkbox]') ?? null
+            }}>
+            <AnimatedList scope={JSON.stringify(queryParams)} stable={!searchQ.isLoading && !searchQ.isFetching && !searchQ.isError && !searchQ.isPlaceholderData}
+              ids={items.map(item => item.id)} testId="search-results-motion">
+            {items.map((item) => (
+              <QuestionCard
+                key={item.id}
+                item={item}
+                onAdd={item => startAdd([item.id])}
+                addDisabledReason={addDenied}
+                onDetail={(it) => navigate(`/question/${it.id}`)}
+                onAnnotate={(it) => setAnnotateTarget(it)}
+                annotateDisabledReason={annotateDenied}
+                selectable
+                selected={selectedIds.has(item.id)}
+                selectionShortcut={selectedIds.has(item.id) ? <SearchActionShortcut target={uncertain ? viewButton : selectionButton} /> : undefined}
+                receiptShortcut={feedback && feedback.kind !== 'error' && feedback.singleId === item.id
+                  ? <SearchActionShortcut receipt target={viewButton} /> : undefined}
+                onSelectChange={toggleSelect}
+                adding={submitting || uncertain}
+              />
+            ))}
 
-          </AnimatedList>
-          <AnimatedList scope={JSON.stringify(queryParams)} stable={!searchQ.isLoading && !searchQ.isFetching && !searchQ.isError && !searchQ.isPlaceholderData}
-            ids={items.map(item => item.id)} testId="search-results-motion">
-          {items.map((item) => (
-            <QuestionCard
-              key={item.id}
-              item={item}
-              onAdd={handleAdd}
-              addDisabledReason={addDenied}
-              onDetail={(it) => navigate(`/question/${it.id}`)}
-              onAnnotate={(it) => setAnnotateTarget(it)}
-              annotateDisabledReason={annotateDenied}
-              selectable
-              selected={selectedIds.has(item.id)}
-              onSelectChange={toggleSelect}
-              adding={addMutation.isPending && (addMutation.variables?.questionIds ?? []).includes(item.id)}
-            />
-          ))}
-
-          </AnimatedList>
+            </AnimatedList>
+          </Box>
 
           {pageCount > 1 && (
             <Stack alignItems="center" sx={{ mt: 2 }}>
               <Pagination page={page} count={pageCount} onChange={(_e, p) => setPage(p)} color="primary" />
             </Stack>
           )}
+          <SearchSelectionBar count={selectedIds.size} sectionSelected={targetSectionId !== null}
+            submitting={submitting} feedback={feedback} denied={addDenied}
+            selectionButton={selectionButton} viewButton={viewButton}
+            onAdd={() => startAdd([...selectedIds.keys()])} onClear={() => setSelectedIds(new Map())}
+            onDismiss={() => { request.current = null; setFeedback(null) }} onView={viewPaper}
+            onActionFocus={element => { focusedAction.current = element }} />
         </Box>
       </Box>
 
@@ -487,18 +541,16 @@ export default function SearchPage() {
         }}
       />
 
-      <PickPaperDialog
-        open={pickOpen}
-        onClose={() => {
-          setPickOpen(false)
-          setPendingAddIds([])
-        }}
+      {pendingAddIds.length > 0 && <PickPaperDialog
+        open
+        subject={filters.subject}
+        onClose={() => setPendingAddIds([])}
         onPick={(paperId) => {
-          setCurrentPaperId(paperId)
-          if (pendingAddIds.length > 0) addMutation.mutate({ paperId, questionIds: pendingAddIds })
+          usePaperStore.setState({ currentPaperId: paperId, targetSectionId: null })
           setPendingAddIds([])
+          void submit(paperId, pendingAddIds, null)
         }}
-      />
+      />}
 
       {/* T24b：窄屏（<1200px）筛选栏折叠为左侧抽屉（规范 §2.8）。默认关闭，由顶部「筛选」按钮打开；
           筛选变更即时生效（不自动关闭，方便连续多选）。 */}
@@ -514,7 +566,7 @@ export default function SearchPage() {
                 按 MUI 惯例放一个 Toolbar 占位（见规范 §2.7）。 */}
             <Toolbar variant="dense" />
             <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
-              <Typography id="search-filters-drawer-title" variant="subtitle1" component="h2" sx={{ flex: 1 }}>
+              <Typography id="search-filters-drawer-title" className="qb-section-title" variant="h6" component="h2" sx={{ flex: 1 }}>
                 筛选条件
               </Typography>
               <Button size="small" onClick={() => setFiltersOpen(false)}>关闭</Button>
@@ -529,7 +581,7 @@ export default function SearchPage() {
               }}
               strictKp={strictKp}
               onStrictKpChange={setStrictKp}
-              onReset={resetFilters}
+              onReset={clearAll}
             />
           </Box>
         </Drawer>

@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { SnackbarProvider } from 'notistack'
 import { MutationCache, QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import 'katex/dist/katex.min.css'
@@ -11,7 +12,7 @@ import { getSettings } from './api/settings'
 import { qk } from './api/queryKeys'
 import { useSettingsStore } from './store/settingsStore'
 import { notify } from './lib/feedback'
-import { AuthProvider } from './app/auth/AuthProvider'
+import { AuthProvider, useAuth } from './app/auth/AuthProvider'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotifierBridge from './components/NotifierBridge'
 import AppRouter from './router'
@@ -30,8 +31,16 @@ const queryClient = new QueryClient({
 
 /** 设置保存后直接使用共享缓存；刷新页面也会恢复已保存主题。 */
 function ApplicationTheme() {
-  const { data } = useQuery({ queryKey: qk.settings(), queryFn: getSettings })
-  const theme = React.useMemo(() => buildTheme(data?.theme), [data?.theme?.primary, data?.theme?.dark])
+  const { authEnabled, loading, user } = useAuth()
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
+  // 等会话就绪后读取受保护的设置。登录表单可直接使用设备的浅深偏好。
+  const { data } = useQuery({
+    queryKey: qk.settings(), queryFn: getSettings,
+    enabled: !loading && (!authEnabled || !!user),
+  })
+  const dark = data?.theme?.dark ?? systemDark
+  const primary = data?.theme?.primary
+  const theme = React.useMemo(() => buildTheme({ dark, primary }), [dark, primary])
   // P0-2：把设置镜像到 store，供 KatexFormula（渲染开关）与建卷（默认模板）消费。
   React.useEffect(() => {
     if (data) useSettingsStore.getState().syncFrom(data)

@@ -8,7 +8,6 @@
  * 本地版没有账号概念，显示"当前用户：admin"只会让人困惑。
  */
 import { Alert, Button, Chip, Stack, Tooltip, Typography } from '@mui/material'
-import { alpha } from '@mui/material/styles'
 import LogoutIcon from '@mui/icons-material/Logout'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import { useAuth } from '../app/auth/AuthProvider'
@@ -25,12 +24,7 @@ export function SessionControls() {
         <Chip
           size="small"
           label={`${user.display_name} · ${ROLE_LABELS[user.role]}`}
-          sx={(theme) => ({
-            // 顶栏是主色底，用半透明白保证可读（对比度按顶栏底色计算）
-            color: theme.palette.common.white,
-            bgcolor: alpha(theme.palette.common.white, 0.18),
-            maxWidth: 200,
-          })}
+          sx={{ color: 'text.primary', bgcolor: 'action.hover', maxWidth: { xs: 75, sm: 145, lg: 200 } }}
         />
       </Tooltip>
       <Button
@@ -39,7 +33,7 @@ export function SessionControls() {
         startIcon={<LogoutIcon fontSize="small" />}
         onClick={() => void logout()}
         data-testid="logout-button"
-        sx={{ flexShrink: 0 }}
+        sx={{ flexShrink: 0, minWidth: { xs: 36, sm: 64 }, '& .MuiButton-startIcon': { display: { xs: 'none', sm: 'inherit' } } }}
       >
         退出
       </Button>

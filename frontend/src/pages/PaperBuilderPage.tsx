@@ -11,7 +11,7 @@
  * 成功后都会 `useUiStore.invalidatePreview(paperId)` → **重新锁定导出**。漏一个即等于门禁失效。
  */
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import {
   Alert,
   Box,
@@ -44,9 +44,11 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { FilterSidebar } from '../components/FilterSidebar'
+import { SubjectField } from '../components/SubjectField'
 import { QuestionCard } from '../components/QuestionCard'
 import { PaperPanel, type PaperActions } from '../components/PaperPanel'
 import { LivePreviewPanel, type LivePreviewPageSummary } from '../components/LivePreviewPanel'
+import { PaperVersionNotice } from '../components/PaperVersionNotice'
 import { PaperSettings } from '../components/PaperSettings'
 // 首次打开才加载导出业务；打开后保持挂载，关闭抽屉不丢本次结果。
 const ExportDrawer = lazy(() => import('../components/ExportDrawer'))
@@ -54,20 +56,8 @@ import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
 import { useFacetsQuery, useSearchQuery } from '../hooks/useSearch'
-import {
-  addQuestions,
-  addSection,
-  deleteSection,
-  getPaper,
-  moveQuestion,
-  moveSection,
-  patchPaper,
-  refreshSnapshots,
-  removeQuestion,
-  renameSection,
-  setScore,
-  type PaperPatchBody,
-} from '../api/papers'
+import { getPaper } from '../api/papers'
+import { usePaperMutations } from '../hooks/usePaperMutations'
 import { ExportDiagnosticsPanel, IssueDetails } from '../components/livePreview/ExportDiagnostics'
 import { getExportData } from '../api/export'
 import { usePaperStore } from '../store/paperStore'
@@ -89,80 +79,6 @@ const PAGE_SIZE = 15
 const LAYOUT_SCALE = 0.72
 /** 窄屏提示的「不再提示」标记（T08）。本地持久化：老师关一次就不再打扰。 */
 const NARROW_NOTICE_KEY = 'qb_builder_narrow_notice'
-
-/** 组卷页所需的全部写操作（以后端返回整卷为准）。
- *
- * **每次写操作成功后都会重新锁定导出门禁**（`invalidatePreview`），这是「强制预览」的关键。
- *
- * T25 只读态：`canEdit=false`（线上版只读账号）时，所有写操作**在发起请求前**即被拒绝，
- * 并抛出教师语言说明（由 `onError` 显示为内联 Alert）——不再发一个注定被后端 403 拒绝的请求。
- */
-function usePaperMutations(paperId: number | null, onError: (error: unknown) => void, denied?: string) {
-  const qc = useQueryClient()
-  const invalidate = () => {
-    if (paperId == null) return
-    qc.invalidateQueries({ queryKey: qk.paper(paperId) })
-    qc.invalidateQueries({ queryKey: qk.papers() })
-    // 结构预览（排版视图）随内容变化刷新。
-    qc.invalidateQueries({ queryKey: qk.exportDataRoot() })
-    // ★ 强制预览门禁：任何影响内容的操作都重新锁定导出（§5-Q3②）。
-    useUiStore.getState().invalidatePreview(paperId)
-  }
-  const opts = {
-    onSuccess: invalidate,
-    onError: (e: unknown) => onError(e),
-    // T25 只读账号守卫：`onMutate` 早于 `mutationFn` 执行，无写权限时在此直接拒绝，
-    // 从而**不发出**注定被后端 403 的请求；错误经 `onError` 以教师语言内联提示（§3.2 只读态）。
-    onMutate: () => {
-      if (denied) throw new Error(denied)
-    },
-  }
-  const add = useMutation({
-    mutationFn: (v: { ids: number[]; sectionId?: number | null; position?: number | null }) => {
-      const paper = qc.getQueryData<import('../api/types').Paper>(['paper', paperId])
-      const duplicateRows = v.ids.flatMap((qid, index) => {
-        const positions = (paper?.items ?? []).filter(item => item.question_id === qid).map(item => item.seq)
-        const repeated = v.ids.indexOf(qid) !== index
-        return positions.length || repeated ? [`qid ${qid}：已有原序 ${positions.join(' / ') || '无'}${repeated ? '；本次清单内重复' : ''}`] : []
-      })
-      if (duplicateRows.length && !window.confirm(`清单有重复题，是否继续保留？\n${duplicateRows.join('\n')}`)) return Promise.reject(new Error('已取消加入重复题'))
-      return addQuestions(paperId as number, {
-        question_ids: v.ids,
-        section_id: v.sectionId ?? undefined,
-        position: v.position ?? undefined,
-      })
-    },
-    ...opts,
-  })
-  const remove = useMutation({ mutationFn: (itemId: number) => removeQuestion(paperId as number, itemId), ...opts })
-  const move = useMutation({
-    mutationFn: (v: { itemId: number; position: number }) => moveQuestion(paperId as number, v.itemId, v.position),
-    ...opts,
-  })
-  const score = useMutation({
-    mutationFn: (v: { itemId: number; score: number | null }) => setScore(paperId as number, v.itemId, v.score),
-    ...opts,
-  })
-  const addSec = useMutation({ mutationFn: (name: string) => addSection(paperId as number, { name }), ...opts })
-  const renameSec = useMutation({
-    mutationFn: (v: { sectionId: number; name: string }) => renameSection(paperId as number, v.sectionId, v.name),
-    ...opts,
-  })
-  const moveSec = useMutation({
-    mutationFn: (v: { sectionId: number; position: number }) => moveSection(paperId as number, v.sectionId, v.position),
-    ...opts,
-  })
-  const delSec = useMutation({
-    mutationFn: (v: { sectionId: number; force: boolean }) => deleteSection(paperId as number, v.sectionId, v.force),
-    ...opts,
-  })
-  const refresh = useMutation({ mutationFn: () => refreshSnapshots(paperId as number), ...opts })
-  const patch = useMutation({
-    mutationFn: (body: PaperPatchBody) => patchPaper(paperId as number, body),
-    ...opts,
-  })
-  return { add, remove, move, score, addSec, renameSec, moveSec, delSec, refresh, patch }
-}
 
 /** P3 双栏组卷工作台。 */
 export default function PaperBuilderPage() {
@@ -244,7 +160,7 @@ export default function PaperBuilderPage() {
   } = useQuestionFilters({
     pageSize: PAGE_SIZE,
     // 仅本挂载捕获过回程意图时锁存保留策略；包括非法意图的清理，普通组卷沿用 B0。
-    preserveLocation: returnIntent.current != null,
+    preserveLocation: returnIntent.current != null || routeState?.blueprintPaperId != null,
   })
 
   // 注册在筛选同步之后，清掉已消费字段，同时保留此次完整查询串与其他路由 state。
@@ -387,20 +303,34 @@ export default function PaperBuilderPage() {
   })
 
   const total = searchQ.data?.total ?? 0
-  const items = searchQ.data?.items ?? []
+  const items = searchQ.isPlaceholderData ? [] : searchQ.data?.items ?? []
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   // 右栏内容（宽屏内联；窄屏放进右侧抽屉，P1-1）。抽成变量避免重复 JSX。
+  const filterSidebar = <FilterSidebar
+                    facets={facetsQ.data}
+                    loading={facetsQ.isLoading}
+                    filters={filters}
+                    onChange={(patch) => {
+                      setFilters((f) => ({ ...f, ...patch }))
+                      setPage(1)
+                    }}
+                    strictKp={strictKp}
+                    onStrictKpChange={setStrictKp}
+                    onReset={resetFilters}
+                  />
+
   const rightPanel = (
-    <Box
+    <Box className="qb-surface"
       sx={{
+        p: 1.5,
         // P0-3：右栏宽度改为**自适应**（原为固定 640 / 420，会在 1366 把左栏题库压到 ≈166px）。
         // 宽屏（≥1200px）用 clamp：下限保证右栏可用，上限沿用原 640（排版）/ 420（清单）。
         // 1366 下 34vw≈464px → 左栏≈606px，结果区较原先明显变宽；1920 时封顶 640，不再无谓变宽。
         width: narrow
           ? '100%'
           : builderView === 'layout'
-            ? 'clamp(360px, 34vw, 640px)'
+            ? 'clamp(360px, 42vw, 680px)'
             : 'clamp(320px, 30vw, 420px)',
         flexShrink: 0,
         minWidth: 0,
@@ -410,7 +340,7 @@ export default function PaperBuilderPage() {
       }}
     >
       {/* 一行保留视图、分页与内容状态；收起详情只影响展示，不触碰 export_allowed。 */}
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }} data-testid="builder-summary">
+      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1 }} data-testid="builder-summary">
         <ToggleButtonGroup size="small" exclusive value={builderView}
           onChange={(_e, v: 'layout' | 'list' | null) => v && setBuilderView(v)} aria-label="试卷视图">
           <ToggleButton value="layout" data-testid="view-layout">排版</ToggleButton>
@@ -428,6 +358,7 @@ export default function PaperBuilderPage() {
           </Button>
         </>}
       </Stack>
+      {paperQ.data && <PaperVersionNotice key={paperQ.data.id} paper={paperQ.data} canEdit={canEdit} pending={mut.refresh.isPending} onAdopt={actions.refreshSnapshots} />}
       {paperQ.data && <PaperSettings key={paperId} paper={paperQ.data} onUpdate={actions.updatePaper} canEdit={canEdit}
         targetSectionId={targetSectionId} onTargetSectionChange={setTargetSectionId} onOpenLibrary={openPaperLibrary} />}
       {exportDataQ.isError && <Alert severity="error" action={<Button onClick={() => exportDataQ.refetch()}>重试</Button>}>内容检查失败：{(exportDataQ.error as Error).message}</Alert>}
@@ -468,7 +399,7 @@ export default function PaperBuilderPage() {
       </Box>
       {builderView === 'list' && <Box sx={{ flex: 1, minHeight: 0 }}>
 
-        <PaperPanel paper={paperQ.data ?? null} showSettings={false}
+        <PaperPanel paper={paperQ.data ?? null} showSettings={false} canEdit={canEdit}
           contentQuestions={exportDataQ.data?.sections.flatMap(s => s.questions)} loading={paperQ.isLoading}
           error={paperQ.isError ? (paperQ.error as Error).message : null} actions={actions}
           targetSectionId={targetSectionId} onTargetSectionChange={setTargetSectionId}
@@ -479,33 +410,6 @@ export default function PaperBuilderPage() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 96px)' }}>
-      {/* P5-3：组卷工作台是双栏工具页、无可见大标题。补一个**仅供读屏**的 h1，
-          保证每页都有唯一 h1（视觉版式零变化，纯语义补充）。
-
-          ⚠️ `width`/`height` 必须写**显式 `'1px'` 字符串**，不能写数字 `1`：
-          MUI 的 `sx` 会把数字当 spacing 乘数处理，实测 `width: 1` 产出的是
-          `width: 1366px`（= 视口宽），导致该 h1 撑出 **248px 横向溢出**
-          （`documentElement.scrollWidth 1614 > clientWidth 1366`）。
-          由 `.tmp_verify` 的交互走查脚本发现，浏览器实测确认。 */}
-      <Typography
-        variant="h6"
-        component="h1"
-        sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '1px',
-          height: '1px',
-          p: 0,
-          m: '-1px',
-          border: 0,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        组卷工作台
-      </Typography>
       {error && (
         <Alert severity="error" sx={{ mb: 1 }} onClose={() => setError(null)}>
           {error}
@@ -532,7 +436,7 @@ export default function PaperBuilderPage() {
           }}
         >
           <Typography variant="caption" color="text.secondary" sx={{ flex: 1, minWidth: 0 }}>
-            当前窗口较窄，已折叠试卷面板；建议将窗口拉宽至 1200px 以上，使用双栏「边组边看」。
+            点「试卷面板」可查看卷面、排序和改分。
           </Typography>
           {/* 关闭动作复用已引入的 Button（不额外引入 IconButton / 图标模块，
               避免增加首屏字节——见门禁「首屏 ≤1,059,742 B」）。 */}
@@ -543,12 +447,20 @@ export default function PaperBuilderPage() {
       )}
 
       {/* 顶部工具条（P3）：筛选 / 试卷面板 / 导出。试卷切换器已提升至全局顶栏（P1-6）。 */}
-      <Box sx={{ mb: 1 }}>
+      <Box sx={{ mb: 2 }}>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+          <Box sx={{ minWidth: 0, flex: '1 1 220px', '& > p': { mt: 0.5 } }}>
+            <Typography className="qb-page-title" variant="h5" component="h1">组卷工作台</Typography>
+            {paperQ.data ? <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+              {paperQ.data.title} · {paperQ.data.summary?.item_count ?? paperQ.data.items.length} 题 · {paperQ.data.summary?.total_score ?? 0} 分
+            </Typography> : paperId == null && <Button size="small" onClick={openPaperLibrary}>选择或新建试卷</Button>}
+            {routeState?.blueprintPaperId === paperId && paperId != null && <Typography variant="caption" color="text.secondary">已按蓝图成卷。可继续加题、调整分值，完成后检查内容并预览导出。</Typography>}
+          </Box>
           {/* P1-1 / P0-3：紧凑视口（<1440）下提供筛选栏开合，便于把宽度让给题目列表 */}
           {compact && (
             <Button
-              variant={filtersOpen ? 'contained' : 'outlined'}
+              variant="outlined"
+              sx={filtersOpen ? { bgcolor: 'var(--qb-select)' } : undefined}
               startIcon={<FilterListIcon />}
               onClick={() => setFiltersOpen((v) => !v)}
               data-testid="toggle-filters"
@@ -558,8 +470,7 @@ export default function PaperBuilderPage() {
               筛选
             </Button>
           )}
-          {/* 弹性占位：试卷切换器移走后，把「试卷面板 / 导出」推到右侧，避免留空洞。 */}
-          <Box sx={{ flex: 1 }} />
+
           {narrow && (
             <Button
               variant="outlined"
@@ -587,12 +498,16 @@ export default function PaperBuilderPage() {
         <Box sx={{ display: 'flex', gap: 2, flex: 1, minHeight: 0 }}>
           {/* 左栏：题库 */}
           <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-            <Stack direction="row" spacing={1} sx={{ mb: 1 }} alignItems="center">
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 1 }}>
+              <SubjectField subject={filters.subject} onChange={subject => {
+                setFilters(f => ({ ...f, subject }))
+                setPage(1)
+              }} />
               <TextField
                 size="small"
                 fullWidth
                 inputRef={searchInputRef}
-                placeholder="搜题…（点「加入」或拖拽到右栏）"
+                label="查找候选题" placeholder="输入题干关键词"
                 value={keywordInput}
                 onChange={(e) => {
                   setKeywordInput(e.target.value)
@@ -604,20 +519,14 @@ export default function PaperBuilderPage() {
               {/* P1-1：窄屏下筛选栏默认收起（由顶部「筛选」按钮开合） */}
               {/* P1-1 / P0-3：紧凑视口下筛选栏由顶部「筛选」按钮开合；宽屏（≥1440）常驻 */}
               {(!compact || filtersOpen) && (
-                <Box id="builder-filters" sx={{ overflow: 'auto', flexShrink: 0 }}>
-                  <FilterSidebar
-                    facets={facetsQ.data}
-                    loading={facetsQ.isLoading}
-                    filters={filters}
-                    onChange={(patch) => {
-                      setFilters((f) => ({ ...f, ...patch }))
-                      setPage(1)
-                    }}
-                    strictKp={strictKp}
-                    onStrictKpChange={setStrictKp}
-                    onReset={resetFilters}
-                  />
-                </Box>
+                narrow ? <Drawer open={filtersOpen} anchor="left" onClose={() => setFiltersOpen(false)}
+                  PaperProps={{ role: 'dialog', 'aria-label': '筛选候选题' }}>
+                  <Toolbar variant="dense" />
+                  <Box id="builder-filters" sx={{ p: 2, overflow: 'auto' }}>
+                    <Button size="small" onClick={() => setFiltersOpen(false)}>完成筛选</Button>
+                    {filterSidebar}
+                  </Box>
+                </Drawer> : <Box id="builder-filters" sx={{ overflow: 'auto', flexShrink: 0 }}>{filterSidebar}</Box>
               )}
               <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', pr: 0.5 }}>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
@@ -629,16 +538,20 @@ export default function PaperBuilderPage() {
                 {searchQ.isError && (
                   <ErrorState error={searchQ.error} title="检索失败" onRetry={() => searchQ.refetch()} />
                 )}
-                {items.map((item) => (
-                  <QuestionCard
-                    key={item.id}
-                    item={item}
-                    draggable={canEdit}
-                    onAdd={handleAdd}
-                    addDisabledReason={denied}
-                    onDetail={(it) => navigate(`/question/${it.id}`)}
-                  />
-                ))}
+                {searchQ.isSuccess && !searchQ.isPlaceholderData && !items.length && <EmptyState dense title="没有匹配的题目"
+                  description="可调整关键词或学科，再查找候选题。" actionLabel="清除筛选" onAction={resetFilters} />}
+                <Box className={items.length ? 'qb-surface' : undefined}>
+                  {items.map((item) => (
+                    <QuestionCard
+                      key={item.id}
+                      item={item}
+                      draggable={canEdit}
+                      onAdd={handleAdd}
+                      addDisabledReason={denied}
+                      onDetail={(it) => navigate(`/question/${it.id}`)}
+                    />
+                  ))}
+                </Box>
                 {pageCount > 1 && (
                   <Stack alignItems="center" sx={{ mt: 1 }}>
                     <Pagination size="small" page={page} count={pageCount} onChange={(_e, p) => setPage(p)} />
@@ -663,7 +576,7 @@ export default function PaperBuilderPage() {
                 按 MUI 惯例放一个 Toolbar 占位，把内容推到顶栏之下。 */}
             <Toolbar variant="dense" />
             <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
-              <Typography id="builder-panel-drawer-title" variant="subtitle1" component="h2" sx={{ flex: 1 }}>试卷</Typography>
+              <Typography id="builder-panel-drawer-title" className="qb-section-title" variant="h6" component="h2" sx={{ flex: 1 }}>试卷</Typography>
               <Button size="small" onClick={() => setRightOpen(false)}>关闭</Button>
             </Stack>
             {rightPanel}

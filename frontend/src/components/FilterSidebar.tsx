@@ -35,7 +35,6 @@ interface DimDef {
 
 const DIMENSIONS: DimDef[] = [
   { key: 'stage', label: '学段' },
-  { key: 'subject', label: '学科' },
   { key: 'grade', label: '年级', missingKey: 'grade_missing' },
   { key: 'textbook', label: '教材', missingKey: 'textbook_missing' },
   { key: 'chapter', label: '章节', missingKey: 'chapter_missing' },
@@ -101,7 +100,7 @@ function DimHelp({ label, bucket }: { label: string; bucket?: CoverageBucket }) 
         sx={{ p: 0.25 }}
         onClick={(e) => e.stopPropagation()}
       >
-        <InfoOutlinedIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+        <InfoOutlinedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
       </IconButton>
     </Tooltip>
   )
@@ -121,15 +120,15 @@ export function FilterSidebar({
   const activeMissing = DIMENSIONS.filter((d) => d.missingKey && filters[d.missingKey])
 
   return (
-    <Box sx={{ width: 248, flexShrink: 0 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+    <Box className="qb-surface" sx={{ width: 248, maxWidth: '100%', flexShrink: 0, py: 1, '& .MuiChip-clickable[aria-pressed="true"]': { bgcolor: 'var(--qb-select)', color: 'var(--qb-accent)', borderColor: 'currentColor' } }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 1.5, mb: 1 }}>
         {/* P5-3：筛选栏面板小标题，显式降为 <div>，避免与页面 h1 形成 h1→h6 跳级（视觉不变）。 */}
         <Stack direction="row" spacing={0.25} alignItems="center">
-          <Typography variant="subtitle2" component="div">筛选</Typography>
+          <Typography className="qb-panel-title" variant="subtitle1" component="div">筛选</Typography>
           {/* 说明帮助化（B2 §3.3）：默认不把整段「默认不预选…」铺在筛选栏里，收进悬浮说明。 */}
           <Tooltip title="默认不预选任何筛选条件（= 全库）；缺失元数据单列「待补充」桶，避免系统性漏题。">
             <IconButton size="small" aria-label="筛选说明" sx={{ p: 0.25 }}>
-              <InfoOutlinedIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+              <InfoOutlinedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
             </IconButton>
           </Tooltip>
         </Stack>
@@ -145,7 +144,7 @@ export function FilterSidebar({
 
       {/* 答案 / 解析 / 公式 快捷开关 */}
       <Accordion defaultExpanded disableGutters elevation={0}
-        sx={{ '&:before': { display: 'none' }, border: '1px solid', borderColor: 'divider', borderRadius: 1, mb: 1 }}>
+        sx={{ '&:before': { display: 'none' }, borderBottom: '1px solid', borderColor: 'divider', borderRadius: 0 }}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography variant="body2" fontWeight={600}>状态</Typography>
         </AccordionSummary>
@@ -214,14 +213,13 @@ export function FilterSidebar({
 
       {/* 知识点（提及）维度 */}
       <Accordion defaultExpanded disableGutters elevation={0}
-        sx={{ '&:before': { display: 'none' }, border: '1px solid', borderColor: 'divider', borderRadius: 1, mb: 1 }}>
+        sx={{ '&:before': { display: 'none' }, borderBottom: '1px solid', borderColor: 'divider', borderRadius: 0 }}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography variant="body2" fontWeight={600}>知识点（搜索线索）</Typography>
         </AccordionSummary>
         <AccordionDetails sx={{ pt: 0 }}>
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-            系统自动识别题干中<strong>出现过</strong>的知识词，<strong>不代表</strong>本题在考查它
-            （平均 4.26 个/题，可能误标）。
+            题干中<strong>提及</strong>的知识词可用于找题。是否考查这个知识点，请结合题目判断。
           </Typography>
           <FormControlLabel
             control={
@@ -246,8 +244,8 @@ export function FilterSidebar({
           )}
           {facets?.coverage?.label_status && (
             <Typography variant="caption" color="text.secondary" display="block">
-              已确认 {(facets.coverage.label_status['已确认'] ?? 0).toLocaleString('zh-CN')} / 待复核{' '}
-              {(facets.coverage.label_status['待复核'] ?? 0).toLocaleString('zh-CN')}
+              全库知识点关联：已确认 {(facets.coverage.label_status['已确认'] ?? 0).toLocaleString('zh-CN')} 条，待复核{' '}
+              {(facets.coverage.label_status['待复核'] ?? 0).toLocaleString('zh-CN')} 条
             </Typography>
           )}
         </AccordionDetails>
@@ -263,7 +261,7 @@ export function FilterSidebar({
         return (
           <Accordion key={dim.key} data-testid={`filter-dim-${dim.key}`}
             defaultExpanded={usable} disableGutters elevation={0}
-            sx={{ '&:before': { display: 'none' }, border: '1px solid', borderColor: 'divider', borderRadius: 1, mb: 1 }}>
+            sx={{ '&:before': { display: 'none' }, borderBottom: '1px solid', borderColor: 'divider', borderRadius: 0 }}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Stack direction="row" spacing={0.5} alignItems="center" sx={{ minWidth: 0 }}>
                 <Typography variant="body2" fontWeight={600}>
@@ -280,8 +278,7 @@ export function FilterSidebar({
               {!usable ? (
                 // P0-5：无标注数据的维度 → 明确说明原因并给出出路，而不是给一排筛不出结果的按钮。
                 <Alert severity="info" sx={{ py: 0.25 }}>
-                  题库中「{dim.label}」尚无标注数据（覆盖率 {cov?.pct ?? 0}%），
-                  按它筛选不会有结果。请改用关键词检索
+                  当前条件下没有可选的{dim.label}，按它筛选不会有结果。可改用关键词检索
                   {(selected || missingSelected) ? '，或清除下面已选的条件' : ''}。
                   {(selected || missingSelected) && (
                     <Box sx={{ mt: 0.5 }}>
@@ -311,7 +308,8 @@ export function FilterSidebar({
                         size="small"
                         label="全部"
                         color={!selected && !missingSelected ? 'primary' : 'default'}
-                        variant={!selected && !missingSelected ? 'filled' : 'outlined'}
+                        variant="outlined"
+                        aria-pressed={!selected && !missingSelected}
                         onClick={() => onChange({ [dim.key]: undefined, ...(dim.missingKey ? { [dim.missingKey]: undefined } : {}) } as Partial<SearchParams>)}
                       />
                       {(bucket?.items ?? []).slice(0, 30).map((it) => (
@@ -320,7 +318,8 @@ export function FilterSidebar({
                           size="small"
                           label={`${it.key} (${it.count.toLocaleString('zh-CN')})`}
                           color={selected === it.key ? 'primary' : 'default'}
-                          variant={selected === it.key ? 'filled' : 'outlined'}
+                          variant="outlined"
+                          aria-pressed={selected === it.key}
                           onClick={() =>
                             onChange({
                               [dim.key]: selected === it.key ? undefined : it.key,
@@ -334,8 +333,9 @@ export function FilterSidebar({
                           <Chip
                             size="small"
                             label={`待补充 (${(bucket?.missing ?? 0).toLocaleString('zh-CN')})`}
-                            color={missingSelected ? 'warning' : 'default'}
-                            variant={missingSelected ? 'filled' : 'outlined'}
+                            color={missingSelected ? 'primary' : 'default'}
+                            variant="outlined"
+                            aria-pressed={!!missingSelected}
                             onClick={() =>
                               onChange({
                                 [dim.key]: undefined,
@@ -357,10 +357,10 @@ export function FilterSidebar({
       <Divider sx={{ my: 1 }} />
       {/* B2 §3.3：原「默认不预选任何筛选条件（= 全库）…」的常驻说明已收进标题旁的帮助（见上）。
           此处只留一个可触达的帮助入口，默认不占版面。 */}
-      <Stack direction="row" spacing={0.25} alignItems="center">
+      <Stack direction="row" spacing={0.25} alignItems="center" sx={{ px: 1.5 }}>
         <Tooltip title="默认不预选任何筛选条件（= 全库）；缺失元数据单列「待补充」桶，避免系统性漏题。">
           <IconButton size="small" aria-label="筛选行为说明" sx={{ p: 0.25 }}>
-            <InfoOutlinedIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
+            <InfoOutlinedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
           </IconButton>
         </Tooltip>
         <Typography variant="caption" color="text.secondary">

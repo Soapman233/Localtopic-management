@@ -1,6 +1,7 @@
 /** 二层按需入口：默认builder不下载其他路由的预加载映射、加载登记或VT样式。 */
 import { markRouteWarm } from './routeTransitions'
 const loaders = {
+  BlueprintPage: () => import('../pages/BlueprintPage'),
   SearchPage: () => import('../pages/SearchPage').then(module => { markRouteWarm('/search'); return module }),
   QuestionDetailPage: () => import('../pages/QuestionDetailPage').then(module => { markRouteWarm('/question/:id'); return module }),
   ExportPage: () => import('../pages/ExportPage').then(module => { markRouteWarm('/export'); return module }),

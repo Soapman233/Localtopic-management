@@ -47,7 +47,7 @@ function describeTechnicalDetail(error: unknown): string {
 export interface ErrorStateProps {
   /** 原始错误对象（`ApiError` / `Error` / 任意抛出物）。 */
   error: unknown
-  /** 标题；默认「加载失败」。 */
+  /** 标题默认「加载失败」。页面已提供相同标题时可传 null。 */
   title?: ReactNode
   /** 教师可读的补充说明（可选）。 */
   description?: ReactNode
@@ -77,7 +77,7 @@ export function ErrorState({
     <Box sx={{ width: '100%' }}>
       {/* MUI Alert 自带 role="alert"，满足无障碍要求 */}
       <Alert severity="error" variant="outlined" sx={{ alignItems: 'flex-start' }}>
-        <AlertTitle>{title}</AlertTitle>
+        {title !== null && <AlertTitle>{title}</AlertTitle>}
         <Typography variant="body2" sx={{ wordBreak: 'break-word', mb: description || onRetry ? 1 : 0 }}>
           {message}
         </Typography>

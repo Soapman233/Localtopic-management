@@ -109,7 +109,7 @@ try {
     // 等成功提示（用户可见的「加入成功」反馈）
     let toastOk = false
     try {
-      await page.getByText(/已加入试卷/).first().waitFor({ state: 'visible', timeout: 8000 })
+      await page.getByText(/已将 1 道题加入《.+》/).first().waitFor({ state: 'visible', timeout: 8000 })
       toastOk = true
     } catch { /* 记入下方断言 */ }
     const after = await paperItemCount(WRITE_BASE, 1)
@@ -305,8 +305,8 @@ try {
   await page.getByRole('button', { name: '保存设置' }).click()
   await page.waitForTimeout(1200)
   const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-  // 浅色底 #F5F6F8 = rgb(245,246,248)；深色底 #121212 = rgb(18,18,18)
-  const ok = bgLight !== bgDark && bgDark === 'rgb(18, 18, 18)'
+  // 浅色画布为 #F8F8F5，深色画布为 #151A23
+  const ok = bgLight !== bgDark && bgDark === 'rgb(21, 26, 35)'
   record(
     '设置页改深色（body 背景真的变）',
     ok,

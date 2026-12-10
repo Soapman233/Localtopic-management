@@ -25,13 +25,19 @@ await main('G-b/runtime', async options => {
     // 探针模拟运行期主色回退：只在内存把浅色正文主色设为卡片底色，由既有配对判定捕获1:1违规。
     if (options.probe && !dark) t.palette.primary.main = t.palette.background.paper
     const p = t.palette.primary, paper = t.palette.background.paper, page = t.palette.background.default
+    const css = t.components.MuiCssBaseline.styleOverrides[':root']
     const button = styles(t, 'MuiButton', 'containedPrimary'), outlined = styles(t, 'MuiButton', 'outlinedPrimary'), chip = styles(t, 'MuiChip', 'root', { variant: 'filled', color: 'primary' }), outlinedChip = styles(t, 'MuiChip', 'outlinedPrimary', { variant: 'outlined', color: 'primary' }), pagination = styles(t, 'MuiPaginationItem', 'textPrimary'), alert = styles(t, 'MuiAlert', 'standardInfo')
-    // 按实际组件覆写优先取值；App.tsx顶栏使用primary.dark；未覆写槽沿MUI实际默认值。
+    // 按实际组件覆写优先取值；顶栏配色来自MuiAppBar.colorPrimary；未覆写槽沿MUI实际默认值。
     const roles = [
       ['正文主色', p.main, paper], ['页面主色正文', p.main, page], ['链接', styles(t, 'MuiLink', 'root').color || p.main, paper],
       ['outlined按钮', outlined.color || p.main, paper], ['outlined Chip', outlinedChip.color || p.main, paper],
       ['选中Chip', chip.color || p.contrastText, chip.backgroundColor || p.main],
       ['主按钮', button.color || p.contrastText, button.backgroundColor || p.main],
+      ['主按钮悬停', button.color || p.contrastText, button['&:hover'].backgroundColor],
+      ['选中控件', css['--qb-accent'], css['--qb-select']],
+      ['首页说明', t.palette.text.secondary, css['--qb-hero']],
+      ['首页品牌文字', css['--qb-accent'], css['--qb-hero']],
+      ['恒白卷面分值', css['--qb-fill'], t.palette.common.white],
       ['AppBar', styles(t, 'MuiAppBar', 'colorPrimary').color || p.contrastText, styles(t, 'MuiAppBar', 'colorPrimary').backgroundColor || p.dark],
       ['分页选中', pagination['&.Mui-selected']?.color || p.contrastText, pagination['&.Mui-selected']?.backgroundColor || p.main],
       ['焦点关联文字', styles(t, 'MuiButton', 'textPrimary').color || p.main, paper], ['主色提示', alert.color || p.main, paper],

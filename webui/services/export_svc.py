@@ -12,7 +12,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: webui 预览/导出编排
-# description: 预览/导出作业提交与执行；环境自检与降级（M3）；复用 preview 缓存产物。
+# description: 预览和导出共享同步准入及缓存键，按环境提交后台作业与降级格式。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -24,7 +24,6 @@ import re
 import shutil
 from pathlib import Path
 
-from bank import db as _bdb
 from bank import export as _export
 from bank import paper as _paper
 from bank import export_content as _content
@@ -78,14 +77,9 @@ def _validate_mode_template(mode: str, template: str) -> None:
 # --------------------------------------------------------------------------- #
 # 请求入口（同步部分）
 # --------------------------------------------------------------------------- #
-def preview_request(conn, paper_id: int, *, answer_mode: str | None = None,
-                    template: str | None = None) -> dict:
-    """``POST /api/papers/{id}/preview`` 的同步逻辑。
-
-    * 命中缓存 → ``{"cached": true, "key", "pages":[...]}``（**零重渲染**）；
-    * 未命中 → 环境自检（editor_sdk + Office）后提交作业 →
-      ``{"cached": false, "job_id", "key", "pages": []}``。
-    """
+def _prepare_request(conn, paper_id: int, answer_mode: str | None,
+                     template: str | None) -> tuple[dict, str]:
+    """基于同一试卷读视图确定渲染设置，校验内容并生成缓存键。"""
     row = _papers.get_paper_row(conn, paper_id)
     if row is None:
         raise errors.not_found(errors.CODE_PAPER_NOT_FOUND, f"试卷不存在：{paper_id}")
@@ -93,9 +87,16 @@ def preview_request(conn, paper_id: int, *, answer_mode: str | None = None,
     tpl = template or row["template"]
     _validate_mode_template(mode, tpl)
 
-    payload=_paper.build_export_payload(conn,paper_id,answer_mode=mode,template=tpl)
-    _content.require_export_allowed(payload['diagnostics'],mode)
-    key = _preview.payload_key(payload)
+    payload = _paper.build_export_payload(conn, paper_id, answer_mode=mode, template=tpl)
+    _content.require_export_allowed(payload["diagnostics"], mode)
+    return payload, _preview.payload_key(payload)
+
+
+def preview_request(conn, paper_id: int, *, answer_mode: str | None = None,
+                    template: str | None = None) -> dict:
+    """命中缓存时同步返回页面；否则检查环境并提交单线程预览作业。"""
+    payload, key = _prepare_request(conn, paper_id, answer_mode, template)
+    mode, tpl = payload["answer_mode"], payload["paper"]["template"]
     if _preview.is_cached(key):
         meta = _preview.load_meta(key) or {}
         _preview.validate_meta(key,meta)
@@ -124,26 +125,19 @@ def export_request(conn, paper_id: int, *, answer_mode: str | None = None,
 
     Word/WPS 缺失时**自动降级**（去掉 ``pdf``）并在 ``warnings`` 中明确提示。
     """
-    row = _papers.get_paper_row(conn, paper_id)
-    if row is None:
-        raise errors.not_found(errors.CODE_PAPER_NOT_FOUND, f"试卷不存在：{paper_id}")
-    mode = answer_mode or row["answer_mode"]
-    tpl = template or row["template"]
-    _validate_mode_template(mode, tpl)
-    payload=_paper.build_export_payload(conn,paper_id,answer_mode=mode,template=tpl)
-    _content.require_export_allowed(payload['diagnostics'],mode)
+    payload, key = _prepare_request(conn, paper_id, answer_mode, template)
+    mode, tpl = payload["answer_mode"], payload["paper"]["template"]
 
     wanted = [f for f in (formats or ["docx"]) if f in FORMATS]
     if not wanted:
         wanted = ["docx"]
     warnings: list[str] = []
     if "pdf" in wanted and not _office_available():
-        wanted = [f for f in wanted if f != "pdf"]
+        wanted = ["docx"]
         warnings.append("未检测到 Microsoft Word / WPS：已降级为「仅导出 DOCX」。")
 
     _ensure_editor_sdk()  # DOCX 生成依赖 editor_sdk；缺失即失败
 
-    key = _preview.payload_key(payload)
     target = out_dir or str(config.get_export_dir())
     job_id = get_manager().submit("export", run_export_job,
                                   paper_id=paper_id, answer_mode=mode, template=tpl,

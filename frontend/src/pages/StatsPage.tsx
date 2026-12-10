@@ -33,6 +33,18 @@ import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
 
+function MetricGroup({ children }: { children: ReactNode }) {
+  return (
+    <Box className="qb-surface" sx={{ display: 'grid', mb: 2,
+      gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' },
+      '& > * + *': {
+        borderBlockStart: { xs: '1px solid var(--qb-line)', sm: 0 },
+        borderInlineStart: { sm: '1px solid var(--qb-line)' },
+      },
+    }}>{children}</Box>
+  )
+}
+
 /** 总览卡。`secondary` 为次级指标（字号更小、观感更轻）。 */
 function StatCard({
   label,
@@ -48,15 +60,12 @@ function StatCard({
   secondary?: boolean
 }) {
   return (
-    <Paper
-      variant="outlined"
-      sx={{ p: secondary ? 1.5 : 2, minWidth: secondary ? 130 : 160, flex: `1 1 ${secondary ? 130 : 160}px` }}
-    >
+    <Box sx={{ p: secondary ? 1.5 : 2, minWidth: 0 }}>
       <Typography variant="caption" color="text.secondary">
         {label}
       </Typography>
       {/* P5-3：总览卡的「数值」是数据而非标题——去掉 variant=h5 带来的伪 <h5>，避免污染标题大纲。 */}
-      <Typography variant={secondary ? 'h6' : 'h5'} fontWeight={700} component="div">
+      <Typography variant={secondary ? 'h6' : 'h5'} fontWeight={700} component="div" sx={{ fontVariantNumeric: 'tabular-nums' }}>
         {value}
       </Typography>
       {hint && (
@@ -65,7 +74,7 @@ function StatCard({
         </Typography>
       )}
       {action}
-    </Paper>
+    </Box>
   )
 }
 
@@ -104,19 +113,19 @@ function DistributionList({ title, rows, onItemClick, headingLevel = 1, initialV
   const visible = expanded ? rows : rows.slice(0, initialVisible)
   const canExpand = rows.length > initialVisible
   return (
-    <Paper variant="outlined" sx={{ p: 2, flex: '1 1 320px', minWidth: 280 }}>
-      <Typography variant="subtitle2" component={headingLevel === 1 ? 'h2' : 'h3'} gutterBottom>
+    <Paper className="qb-surface" variant="outlined" sx={{ p: 2, minWidth: 0 }}>
+      <Typography className="qb-panel-title" component={headingLevel === 1 ? 'h2' : 'h3'} gutterBottom>
         {title}（{rows.length}）
       </Typography>
       {rows.length === 0 && <EmptyState dense title="该维度暂无数据" />}
       <Stack spacing={0.75}>
         {visible.map((r, i) => {
           const key = r.key ?? '（空）'
-          const label = r.key ?? '（空）'
+          const label = r.key?.trim() || '待补充'
           return (
             <Box key={`${key}-${i}`}>
               <Stack direction="row" justifyContent="space-between" alignItems="center">
-                {onItemClick ? (
+                {onItemClick && r.key?.trim() ? (
                   // 可点击项改 Button：天然支持 Tab 聚焦与 Enter/Space 激活。
                   <Button
                     size="small"
@@ -178,7 +187,7 @@ export default function StatsPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 }
   if (statsQ.isLoading) {
     return (
       <Box>
-        <Typography variant="h6" component={pageHeading} gutterBottom>
+        <Typography className={headingLevel === 1 ? 'qb-page-title' : 'qb-section-title'} component={pageHeading} gutterBottom>
           题库统计
         </Typography>
         <LoadingState label="正在加载统计…" />
@@ -188,7 +197,7 @@ export default function StatsPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 }
   if (statsQ.isError) {
     return (
       <Box>
-        <Typography variant="h6" component={pageHeading} gutterBottom>
+        <Typography className={headingLevel === 1 ? 'qb-page-title' : 'qb-section-title'} component={pageHeading} gutterBottom>
           题库统计
         </Typography>
         <ErrorState error={statsQ.error} title="加载统计失败" onRetry={() => statsQ.refetch()} />
@@ -208,14 +217,14 @@ export default function StatsPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 }
 
   return (
     <Box>
-      <Typography variant="h6" component={pageHeading} gutterBottom>
+      <Typography className={headingLevel === 1 ? 'qb-page-title' : 'qb-section-title'} component={pageHeading} gutterBottom>
         题库统计
       </Typography>
 
       {/* 首屏主指标：题数 / 来源数 / 待处理数 */}
-      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
-        <StatCard label="题目总数" value={s.questions.toLocaleString('zh-CN')} />
-        <StatCard label="来源文件" value={s.sources.toLocaleString('zh-CN')} />
+      <MetricGroup>
+        <StatCard label="题目总数" hint="按题计" value={s.questions.toLocaleString('zh-CN')} />
+        <StatCard label="来源文件" hint="按文件计" value={s.sources.toLocaleString('zh-CN')} />
         <StatCard
           label="待处理（待复核公式）"
           value={s.review_open.toLocaleString('zh-CN')}
@@ -226,28 +235,16 @@ export default function StatsPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 }
             </Button>
           }
         />
-      </Stack>
-
-      {/* 次级指标：公式 / 图片 / 标签 */}
-      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-        <StatCard
-          secondary
-          label="公式"
-          value={s.formulas.toLocaleString('zh-CN')}
-          hint={`转换完成 ${s.formulas_ok.toLocaleString('zh-CN')}`}
-        />
-        <StatCard secondary label="图片" value={s.images.toLocaleString('zh-CN')} />
-        <StatCard secondary label="标签" value={s.labels.toLocaleString('zh-CN')} />
-      </Stack>
+      </MetricGroup>
 
       {/* 数据状态区：题目覆盖率 / 关联数 / 处理进度 三者仍分开呈现 */}
-      <Typography variant="subtitle2" component={sectionHeading} gutterBottom>
+      <Typography className="qb-panel-title" component={sectionHeading} gutterBottom>
         数据状态
       </Typography>
       <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
         {/* 题目覆盖率 */}
-        <Paper variant="outlined" sx={{ p: 2, flex: '1 1 380px', minWidth: 320 }}>
-          <Typography variant="subtitle2" component="div" fontWeight={600} gutterBottom>
+        <Paper className="qb-surface" variant="outlined" sx={{ p: 2, flex: '1 1 380px', minWidth: 0 }}>
+          <Typography className="qb-panel-title" component="div" gutterBottom>
             题目覆盖率
           </Typography>
           <CoverageRow label="年级" bucket={env.grade} />
@@ -271,8 +268,8 @@ export default function StatsPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 }
         </Paper>
 
         {/* 处理进度（≠ 内容正确率） */}
-        <Paper variant="outlined" sx={{ p: 2, flex: '1 1 380px', minWidth: 320 }}>
-          <Typography variant="subtitle2" component="div" fontWeight={600} gutterBottom>
+        <Paper className="qb-surface" variant="outlined" sx={{ p: 2, flex: '1 1 380px', minWidth: 0 }}>
+          <Typography className="qb-panel-title" component="div" gutterBottom>
             待复核公式处理进度
           </Typography>
           <Stack direction="row" justifyContent="space-between">
@@ -296,7 +293,7 @@ export default function StatsPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 }
           </Stack>
 
           {/* 知识点复核状态（关联条数，非题目数） */}
-          <Typography variant="subtitle2" component="div" fontWeight={600} sx={{ mt: 2 }} gutterBottom>
+          <Typography className="qb-panel-title" component="div" sx={{ mt: 2 }} gutterBottom>
             知识点关联复核状态
           </Typography>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -315,19 +312,34 @@ export default function StatsPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 }
         </Paper>
       </Stack>
 
-      {/* 各维度分布（默认 Top5，可展开全部） */}
-      <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-        <DistributionList headingLevel={headingLevel} title="题型分布" rows={s.by_qtype} onItemClick={() => navigate('/search')} />
-        <DistributionList headingLevel={headingLevel} title="年级分布" rows={s.by_grade} onItemClick={() => navigate('/search')} />
-        <DistributionList headingLevel={headingLevel} title="教材分布" rows={s.by_textbook} onItemClick={() => navigate('/search')} />
-        <DistributionList headingLevel={headingLevel} title="学段分布" rows={s.by_stage} onItemClick={() => navigate('/search')} />
-        <DistributionList headingLevel={headingLevel} title="学科分布" rows={s.by_subject} onItemClick={() => navigate('/search')} />
-        <DistributionList headingLevel={headingLevel}
-          title="公式状态分布"
-          rows={s.formula_status.map((f) => ({ key: describeFormulaStatus(f.status), count: f.count }))}
+      <Typography className="qb-panel-title" component={sectionHeading} sx={{ mb: 1 }}>
+        题目分布
+      </Typography>
+      <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+        {([
+          ['subject', '学科分布', s.by_subject], ['qtype', '题型分布', s.by_qtype],
+          ['grade', '年级分布', s.by_grade], ['textbook', '教材分布', s.by_textbook],
+          ['stage', '学段分布', s.by_stage], ['chapter', '高频章节', s.top_chapters],
+        ] as const).map(([field, title, rows]) => (
+          <DistributionList key={field} headingLevel={headingLevel} title={title} rows={rows}
+            onItemClick={value => navigate('/search?' + new URLSearchParams({ [field]: value }))} />
+        ))}
+      </Box>
+      <Typography className="qb-panel-title" component={sectionHeading} sx={{ mt: 2, mb: 1 }}>公式、图片与标签</Typography>
+      {/* 次级指标：公式 / 图片 / 标签 */}
+      <MetricGroup>
+        <StatCard
+          secondary
+          label="公式"
+          value={s.formulas.toLocaleString('zh-CN')}
+          hint={`转换完成 ${s.formulas_ok.toLocaleString('zh-CN')}`}
         />
-        <DistributionList headingLevel={headingLevel} title="高频章节" rows={s.top_chapters} onItemClick={() => navigate('/search')} />
-      </Stack>
+        <StatCard secondary label="图片" value={s.images.toLocaleString('zh-CN')} />
+        <StatCard secondary label="标签" value={s.labels.toLocaleString('zh-CN')} />
+      </MetricGroup>
+
+      <DistributionList headingLevel={headingLevel} title="公式状态分布"
+        rows={s.formula_status.map(f => ({ key: describeFormulaStatus(f.status), count: f.count }))} />
     </Box>
   )
 }

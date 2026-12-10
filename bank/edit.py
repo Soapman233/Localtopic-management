@@ -28,7 +28,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: 题目编辑与留版
-# description: ensure_version_snapshot_columns 幂等迁移、save_question（留版/冲突/FTS/公式/标签）、文件级元数据、难度标注与版本查询。
+# description: 题目编辑与留版、难度标注及来源信息编辑，确认或清空学科时记录来源依据。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-领域层
@@ -438,7 +438,7 @@ def save_question(conn: sqlite3.Connection, question_id: int, patch: dict,
 # --------------------------------------------------------------------------- #
 def update_file_metadata(conn: sqlite3.Connection, source_id: int, patch: dict,
                          *, confirm: bool = False) -> dict:
-    """编辑**文件级**年级/教材（改一题即改该来源文件下**全部题**）。
+    """编辑来源文件的学科、年级、教材，应用于该来源下的全部题。
 
     * ``confirm=False``（默认）时**不写库**，抛 :class:`ConfirmationRequired`（携带影响题数）；
     * ``confirm=True`` 才写入，并同步 ``grade_source``/``textbook_source = manual``（provenance）；
@@ -448,11 +448,16 @@ def update_file_metadata(conn: sqlite3.Connection, source_id: int, patch: dict,
     if row is None:
         raise ValueError(f"来源文件不存在：{source_id}")
 
-    _enrich.ensure_provenance_columns(conn)
-
     patch = dict(patch or {})
     grade = patch.get("grade", _MISSING)
     textbook = patch.get("textbook", _MISSING)
+    subject = patch.get("subject")
+    if subject is not None:
+        if not isinstance(subject, str):
+            raise ValueError("学科必须是文本")
+        subject = subject.strip()
+        if len(subject) > 80 or any(0xD800 <= ord(c) <= 0xDFFF for c in subject):
+            raise ValueError("学科须为不超过 80 字的有效文本")
     affected = conn.execute("SELECT COUNT(*) FROM questions WHERE source_id = ?",
                             (source_id,)).fetchone()[0]
 
@@ -462,6 +467,11 @@ def update_file_metadata(conn: sqlite3.Connection, source_id: int, patch: dict,
 
     sets: list[str] = []
     vals: list = []
+    if subject is not None or grade is not _MISSING or textbook is not _MISSING:
+        _enrich.ensure_provenance_columns(conn)
+    if subject is not None:
+        sets.extend(["subject = ?", "subject_source = 'manual'"])
+        vals.append(subject or None)
     if grade is not _MISSING:
         sets += ["grade = ?", "grade_source = ?"]
         vals += [grade, "manual"]
@@ -469,7 +479,7 @@ def update_file_metadata(conn: sqlite3.Connection, source_id: int, patch: dict,
         sets += ["textbook = ?", "textbook_source = ?"]
         vals += [textbook, "manual"]
     if not sets:
-        raise ValueError("未提供 grade 或 textbook")
+        raise ValueError("未提供 subject、grade 或 textbook")
 
     vals.append(source_id)
     conn.execute(f"UPDATE source_files SET {', '.join(sets)} WHERE id = ?", vals)

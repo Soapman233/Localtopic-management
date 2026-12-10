@@ -10,7 +10,7 @@ import { renderWithTheme } from './testUtils'
 
 const auth = vi.hoisted(() => ({ value: { authEnabled: false, authMode: 'off', loading: false, needsSetup: false, user: null, login: vi.fn() } }))
 vi.mock('../../src/app/auth/AuthProvider', () => ({ useAuth: () => auth.value }))
-vi.mock('../../src/router', () => ({ DEFAULT_LANDING_PATH: '/builder' }))
+vi.mock('../../src/router', () => ({ DEFAULT_LANDING_PATH: '/workbench' }))
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 function pendingLogin() {
   let resolve!: (value: { default: typeof LoginPage }) => void
@@ -18,7 +18,7 @@ function pendingLogin() {
   const Page = lazy(() => new Promise<{ default: typeof LoginPage }>((yes, no) => { resolve = yes; reject = no }))
   renderWithTheme(<MemoryRouter initialEntries={['/login']}><Routes>
     <Route path="/login" element={<LoginLoadBoundary><Page /></LoginLoadBoundary>} />
-    <Route path="/builder" element={<div>本地工作台</div>} />
+    <Route path="/workbench" element={<div>本地工作台</div>} />
   </Routes></MemoryRouter>)
   return { resolve: () => resolve({ default: LoginPage }), reject: () => reject(new Error('https://internal/login-chunk.js password=secret stack-token')) }
 }

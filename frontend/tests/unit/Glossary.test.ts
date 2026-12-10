@@ -29,7 +29,7 @@ function src(fileName: string | null): IssueSource {
 describe('GLOSSARY 术语映射', () => {
   it('把开发者术语映射为产品定的教师语言', () => {
     expect(GLOSSARY.lockedSnapshot).toBe('本题在题库中已更新，本卷仍用加入时的版本')
-    expect(GLOSSARY.lockedSnapshotAction).toBe('更新到最新')
+    expect(GLOSSARY.lockedSnapshotAction).toBe('采用题库新版本')
     expect(GLOSSARY.exportReady).toBe('预览已确认，可以导出')
     expect(GLOSSARY.exportLocked).toBe('导出已锁定，请先生成并确认预览')
     expect(GLOSSARY.degradedMode).toBe('当前电脑未安装 Word/WPS，已改用结构预览确认')

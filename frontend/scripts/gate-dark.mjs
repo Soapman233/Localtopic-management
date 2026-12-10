@@ -71,7 +71,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(frontend, 'sc
       const result = await page.evaluate(inspectText); if (!result.checked) throw new Error('无可见正文: ' + name)
       states.push({ name, url: page.url(), ...result }); failures.push(...result.failures.map(v => ({ state: name, ...v }))); unsupported.push(...result.unsupported.map(v => ({ state: name, ...v })))
     }
-    const routes = ['/search?keyword=浮力', '/question/1', '/builder', '/export?paper_id=1', '/manage/knowledge', '/manage/formula-review', '/manage/sources', '/manage/stats', '/settings']
+    const routes = ['/workbench', '/blueprint', '/search?keyword=浮力', '/question/1', '/builder', '/export?paper_id=1', '/manage/knowledge', '/manage/formula-review', '/manage/sources', '/manage/stats', '/settings']
     for (const route of routes) {
       await page.goto(base + '/#' + route, { waitUntil: 'networkidle' }); await page.locator('h1').waitFor(); await page.mouse.move(0, 0); await capture(route)
       if (route.startsWith('/builder')) {

@@ -17,7 +17,7 @@
  * - **T19**：撤掉逐条清单里**恒定的**逐行状态徽章（实测 `review_status` 38,588/38,588 = 100% 同值）
  *   ——状态区分交给**顶部状态筛选**，仅当某行状态与当前筛选不一致时才补一个行级标记；
  * - **T22**：左标签列表**分页**（实测 183 行未分页，违反 §4.2「行数 >50 必须分页」）；
- * - **T24a**：视口 **<1200（`lg`）** 时左栏折叠为**左侧抽屉**（规范 §2.8），不再常驻定宽 340。
+ * - **T24a**：视口 **<1200（`lg`）** 时左栏折叠为**左侧抽屉**（规范 §2.8），不再常驻定宽 282。
  *
  * ⚠️ 系统只负责**排序、聚合、影响预检**；内容决定仍由人完成。
  *
@@ -317,7 +317,7 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
     setLabelsOpen(false)
   }
 
-  const renderLabelButton = (l: LabelSummaryRow, dense = false) => (
+  const renderLabelButton = (l: LabelSummaryRow) => (
     <Button
       key={l.label_id}
       variant="text"
@@ -328,7 +328,7 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
         textTransform: 'none',
         fontWeight: 400,
         color: 'text.primary',
-        py: dense ? 0.25 : 0.5,
+        py: 1,
         '&:hover': { textDecoration: 'underline', bgcolor: 'transparent' },
       }}
     >
@@ -339,14 +339,15 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
   /** 左栏「标签汇总」面板（T22 分页；T24a 宽屏内联 / 窄屏抽屉**复用同一份**）。 */
   const labelPanel = (
     <Paper
+      className="qb-surface"
       variant="outlined"
       sx={{
-        // T24a：宽屏（≥1200）常驻定宽 340；窄屏（<1200）放进左侧抽屉，占满抽屉并撑满高度。
-        width: narrow ? '100%' : 340,
-        flexShrink: 0,
+        // T24a：宽屏（≥1200）常驻定宽 282；窄屏（<1200）放进左侧抽屉，占满抽屉并撑满高度。
+        width: narrow ? '100%' : 282,
+        flexShrink: 0, overflow: 'hidden',
         // 高度按「视口 − 本页头部（标题/计数/口径行 ≈300px）」取，使**列表 + 分页脚**
         // 整体落在 1366×768 首屏内（T22：分页控件不能被挤到折叠线以下）。
-        maxHeight: narrow ? 'none' : 'calc(100vh - 300px)',
+        maxHeight: narrow ? 'none' : 'max(360px, calc(100vh - 320px))',
         flex: narrow ? 1 : undefined,
         minHeight: narrow ? 0 : undefined,
         display: 'flex',
@@ -357,7 +358,7 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
         <TextField
           size="small"
           fullWidth
-          placeholder="筛选标签名…"
+          label="标签待办队列" placeholder="筛选标签名…"
           value={labelFilter}
           onChange={(e) => setLabelFilter(e.target.value)}
         />
@@ -393,6 +394,8 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
         {visibleLabels.map((l) => (
           <ListItemButton
             key={l.label_id}
+            divider
+            aria-current={selected === l.label_name || undefined}
             selected={selected === l.label_name}
             onClick={() => pickLabel(l.label_name)}
           >
@@ -429,7 +432,7 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
   return (
     <Box>
       <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }} flexWrap="wrap" useFlexGap>
-        <Typography variant="h6" component={pageHeading}>知识点复核</Typography>
+        <Typography className={headingLevel === 1 ? 'qb-page-title' : 'qb-section-title'} component={pageHeading}>知识点复核</Typography>
         {/* T04：顶部三个是**聚合计数**（题-标签关联条数），不是单项状态 → 一律中性描边，
             不给语义色（语义色只留给「需要立刻行动」的状态，见设计规范 §2.1 颜色铁律 2）。 */}
         <Chip size="small" variant="outlined" label={`待复核 ${(counts['待复核'] ?? 0).toLocaleString('zh-CN')} 条`} />
@@ -526,27 +529,27 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
         {/* 右：逐条复核 / 未选择时展示待复核 Top5 */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {!selected ? (
-            <Paper variant="outlined" sx={{ p: 2 }}>
-              <Typography variant="subtitle2" component={sectionHeading} fontWeight={600} gutterBottom>
+            <Paper className="qb-surface" variant="outlined" sx={{ p: 2 }}>
+              <Typography className="qb-panel-title" component={sectionHeading} gutterBottom>
                 待复核最多的标签
               </Typography>
               {topPending.length === 0 ? (
-                <EmptyState dense title="暂无待复核关联" description="所有关联都已确认或否决；可在左侧查看已确认 / 已否决的标签。" />
+                <EmptyState dense title="暂无待复核关联" description="可在标签列表中查看已确认或已否决的关联。" />
               ) : (
                 <>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-                    点击进入逐条复核；也可从左侧选择任意标签。
+                    选择标签查看题干证据，也可在标签列表中按名称查找。
                   </Typography>
-                  <Stack alignItems="flex-start">
+                  <Stack divider={<Divider flexItem />} sx={{ mt: 1, '& button': { py: 1.25 } }}>
                     {topPending.map((l) => renderLabelButton(l))}
                   </Stack>
                 </>
               )}
             </Paper>
           ) : (
-            <Paper variant="outlined" sx={{ p: 2 }}>
+            <Paper className="qb-surface" variant="outlined" sx={{ p: 2 }}>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }} flexWrap="wrap" useFlexGap>
-                <Typography variant="subtitle1" component={sectionHeading} fontWeight={600}>
+                <Typography className="qb-panel-title" component={sectionHeading}>
                   {selected}
                 </Typography>
                 {selectedRow && (
@@ -621,6 +624,9 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
               <Stack divider={<Divider flexItem />} spacing={0}>
                 {itemsQ.data?.items.map((it) => (
                   <Box key={it.question_id} sx={{ py: 1 }}>
+                    <Typography variant="body1" sx={{ mb: 1, lineHeight: 1.7, overflowWrap: 'anywhere' }}>
+                      {it.snippet || '（无题干片段）'}
+                    </Typography>
                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                       <Chip
                         size="small"
@@ -653,14 +659,7 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
                         否决
                       </Button>
                     </Stack>
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                      sx={{ mt: 0.5, cursor: 'pointer' }}
-                      onClick={() => navigate(`/question/${it.question_id}`)}
-                    >
-                      {it.snippet || '（无题干片段）'}
-                    </Typography>
+
                   </Box>
                 ))}
               </Stack>
@@ -689,7 +688,7 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
           <Box sx={{ width: '86vw', maxWidth: 360, height: '100%', p: 1.5, display: 'flex', flexDirection: 'column' }}>
             <Toolbar variant="dense" />
             <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
-              <Typography id="knowledge-labels-drawer-title" variant="subtitle1" component="h2" sx={{ flex: 1 }}>
+              <Typography id="knowledge-labels-drawer-title" className="qb-panel-title" component="h2" sx={{ flex: 1 }}>
                 标签
               </Typography>
               <Button size="small" onClick={() => setLabelsOpen(false)}>关闭</Button>
@@ -705,8 +704,8 @@ export default function KnowledgeReviewPage({ headingLevel = 1 }: { headingLevel
         <DialogContent dividers>
           <Typography variant="body2" sx={{ mb: 1 }}>
             {describeMentionScope()}。系统自动识别题干中<strong>出现过</strong>的知识词，
-            <strong>不代表</strong>本题在<strong>考查</strong>它（平均 4.26 个/题，可能误标）。
-            例如一道「原子结构」题因选项出现「太阳系」被打上「太阳系」标签。
+            <strong>不代表</strong>本题在<strong>考查</strong>它。
+            请阅读题干及选项，再确认或否决该条关联。
           </Typography>
           <Typography variant="body2">
             检索页的「仅看已确认知识点」开关<strong>默认关闭</strong>；复核完成前请保持关闭，

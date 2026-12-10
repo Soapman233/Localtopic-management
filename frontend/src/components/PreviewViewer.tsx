@@ -62,7 +62,7 @@ export function PreviewViewer({ pages, cached }: PreviewViewerProps) {
 
       <Box
         sx={{
-          bgcolor: '#EDEFF2',
+          bgcolor: 'var(--qb-canvas)',
           borderRadius: 1,
           p: 2,
           maxHeight: '70vh',

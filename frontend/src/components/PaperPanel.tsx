@@ -26,18 +26,17 @@ import {
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/Edit'
-import RefreshIcon from '@mui/icons-material/Refresh'
+import { PaperVersionNotice } from './PaperVersionNotice'
 import { PaperSettings } from './PaperSettings'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { Paper as PaperModel, PaperItem, PaperSection, ExportQuestion } from '../api/types'
 import type { PaperPatchBody } from '../api/papers'
 import { ConfirmDialog } from './ConfirmDialog'
-import { SortableItemRow, isStale } from './PaperPanelItemRow'
+import { SortableItemRow } from './PaperPanelItemRow'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
 import { LoadingState } from './LoadingState'
-import { GLOSSARY, describeSnapshotStale } from '../lib/glossary'
 import { usePaperStore } from '../store/paperStore'
 
 export interface PaperActions {
@@ -65,6 +64,7 @@ export interface PaperPanelProps {
   contentQuestions?: ExportQuestion[]
   /** 工作台外层已提供设置时关闭，其他消费者默认保持完整入口。 */
   showSettings?: boolean
+  canEdit?: boolean
 }
 
 interface Group {
@@ -101,6 +101,7 @@ export function PaperPanel({
   onOpenDetail,
   contentQuestions,
   showSettings = true,
+  canEdit = true,
 }: PaperPanelProps) {
   const [scoreEdit, setScoreEdit] = useState<{ itemId: number; value: string } | null>(null)
   const [newSection, setNewSection] = useState<string | null>(null)
@@ -134,7 +135,7 @@ export function PaperPanel({
       >
         {/* P5-3：`variant="subtitle2"` 在 MUI 默认渲染为 <h6>，会造成页内 h1→h6 跳级；
             这是面板小标题而非文档章节标题，显式降为 <div>（视觉不变）。 */}
-        <Typography variant="subtitle2" component="div" gutterBottom>
+        <Typography className="qb-panel-title" variant="subtitle1" component="div" gutterBottom>
           试卷
         </Typography>
         {loading ? (
@@ -157,7 +158,6 @@ export function PaperPanel({
 
   const items = ordered
   const noAnswerCount = items.filter((i) => !i.has_answer).length
-  const staleCount = items.filter(isStale).length
   const summary = paper.summary
 
   return (
@@ -183,24 +183,7 @@ export function PaperPanel({
           建议替换为带答案的题或改选「学生版」。
         </Alert>
       )}
-      {staleCount > 0 && (
-        <Alert
-          severity="info"
-          sx={{ mb: 1, py: 0.25 }}
-          action={
-            <Button
-              size="small"
-              color="inherit"
-              startIcon={<RefreshIcon />}
-              onClick={() => actions.refreshSnapshots()}
-            >
-              {GLOSSARY.lockedSnapshotAction}
-            </Button>
-          }
-        >
-          {describeSnapshotStale(staleCount)}
-        </Alert>
-      )}
+      {showSettings && <PaperVersionNotice key={paper.id} paper={paper} canEdit={canEdit} onAdopt={actions.refreshSnapshots} />}
 
       {/* 大题与条目 */}
       <Box sx={{ flex: 1, overflow: 'auto', pr: 0.5 }}>
@@ -219,7 +202,7 @@ export function PaperPanel({
           return (
             <Box key={g.section?.id ?? 'ungrouped'} sx={{ mb: 1.5 }}>
               <Stack direction="row" spacing={0.5} alignItems="center" sx={{ mb: 0.75 }}>
-                <Typography variant="subtitle2" component="div" sx={{ flex: 1 }}>
+                <Typography className="qb-panel-title" variant="subtitle1" component="div" sx={{ flex: 1 }}>
                   {g.section?.name ?? '未分组'}
                   <Typography component="span" variant="caption" color="text.secondary">
                     {' '}

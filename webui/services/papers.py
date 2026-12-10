@@ -5,7 +5,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: webui 试卷服务
-# description: 试卷 CRUD、组卷、分值、大题、快照刷新与导出数据；调用 bank.paper/media；详情附 stale 标志，导出数据补快照匹配图片直链及尺寸。
+# description: 试卷编辑及导出数据，列表和详情共享快照状态，支持按卷显式采用题库当前版本。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -17,6 +17,7 @@ import time
 
 from bank import paper as _paper
 from bank import media as _media
+from bank import snapshot_status
 
 from .. import errors
 
@@ -41,8 +42,12 @@ def get_paper_row(conn, paper_id: int):
 # CRUD
 # --------------------------------------------------------------------------- #
 def list_papers(conn, *, status: str | None = None, subject: str | None = None) -> list[dict]:
-    """列出试卷（含题目数、大题数、总分、未设分题数）。"""
-    return _paper.list_papers(conn, status=status, subject=subject)
+    """列出试卷的题数、大题数、总分、未设分题数和陈旧条目数。"""
+    papers = _paper.list_papers(conn, status=status, subject=subject)
+    counts = snapshot_status.stale_counts(conn, [p["id"] for p in papers])
+    for p in papers:
+        p["stale_count"] = counts.get(p["id"], 0)
+    return papers
 
 
 def create_paper(conn, body: dict) -> dict:
@@ -71,28 +76,10 @@ def get_paper(conn, paper_id: int) -> dict:
     p = _paper.get_paper(conn, paper_id)
     if p is None:
         raise errors.not_found(errors.CODE_PAPER_NOT_FOUND, f"试卷不存在：{paper_id}")
-    _mark_stale(conn, p)
+    stale_ids = snapshot_status.stale_item_ids(conn, paper_id)
+    for item in p["items"]:
+        item["stale"] = item["id"] in stale_ids
     return p
-
-
-def _mark_stale(conn, paper: dict) -> None:
-    """为试卷的每个 item 计算 ``stale``（当前 version ≠ 快照 question_version）。
-
-    一次性批量取当前版本（单条 ``IN`` 查询），避免逐条查询；题目已不存在时视为 ``stale``。
-    """
-    items = paper.get("items") or []
-    qids = [it["question_id"] for it in items if it.get("question_id") is not None]
-    current: dict[int, int] = {}
-    if qids:
-        placeholders = ", ".join("?" for _ in qids)
-        for r in conn.execute(
-                f"SELECT id, version FROM questions WHERE id IN ({placeholders})", qids):
-            current[int(r["id"])] = int(r["version"])
-    for it in items:
-        snap_v = it.get("question_version")
-        cur_v = current.get(it.get("question_id"))
-        it["stale"] = bool(
-            snap_v is None or cur_v is None or int(cur_v) != int(snap_v))
 
 
 def update_paper(conn, paper_id: int, patch: dict) -> dict:
@@ -270,10 +257,10 @@ def delete_section(conn, paper_id: int, section_id: int, *, force: bool = False)
 # --------------------------------------------------------------------------- #
 # 快照 / 导出数据
 # --------------------------------------------------------------------------- #
-def refresh_snapshots(conn, paper_id: int) -> dict:
-    """按卷刷新快照（仅版本未变的题），返回刷新/跳过计数。"""
+def refresh_snapshots(conn, paper_id: int, *, force: bool = False) -> dict:
+    """按卷刷新快照，默认跳过版本变化，显式确认时采用当前版本。"""
     require_paper(conn, paper_id)
-    return _paper.refresh_snapshots(conn, paper_id=paper_id)
+    return _paper.refresh_snapshots(conn, paper_id=paper_id, force=force)
 
 
 def export_data(conn, paper_id: int, *, answer_mode: str | None = None, template: str | None = None) -> dict:

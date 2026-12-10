@@ -24,6 +24,7 @@ import {
   FormControlLabel,
   MenuItem,
   Paper,
+  ScopedCssBaseline,
   Select,
   Stack,
   Switch,
@@ -32,16 +33,19 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { useMediaQuery } from '@mui/material'
+import { usePermission } from '../hooks/usePermission'
+import CheckIcon from '@mui/icons-material/Check'
 import SaveIcon from '@mui/icons-material/Save'
 import EditIcon from '@mui/icons-material/Edit'
-import { getContrastRatio } from '@mui/material/styles'
+import { getContrastRatio, ThemeProvider, useTheme } from '@mui/material/styles'
 import { getSettings, updateSettings } from '../api/settings'
 import { TEMPLATES } from '../api/types'
 import type { SettingsData } from '../api/types'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
 import { qk } from '../api/queryKeys'
-import { tokens } from '../theme'
+import { tokens, buildTheme } from '../theme'
 
 interface FormState {
   db_path: string
@@ -74,7 +78,7 @@ const RECOMMENDED_PRIMARY = tokens.primary
  * 白字压主色 / 主色作文字压白卡片 / 压页面底色。
  *
  * P0/T02：`settings.json` 可能存着旧默认或用户自选的不达标主色（如 `#3370FF` 白字仅 4.28:1、
- * 压页面底色仅 3.96:1），必须**显式标注**——不能「看起来没问题」。
+ * 压当前页面底色仍低于 4.5:1），必须**显式标注**——不能「看起来没问题」。
  * 格式非法时返回达标值（合法性由后端 `validate_settings` 兜底）。
  */
 function minPrimaryContrast(hex: string): number {
@@ -91,7 +95,7 @@ function toForm(s: SettingsData): FormState {
     katex_throw_on_error: Boolean(s.katex?.throw_on_error),
     katex_strict: Boolean(s.katex?.strict),
     // P5-2：默认主色同步为文字安全值 #2F63EA（原 #3370FF 白字仅 4.28:1，未达 AA）。
-    theme_primary: String(s.theme?.primary ?? '#2F63EA'),
+    theme_primary: String(s.theme?.primary ?? RECOMMENDED_PRIMARY),
     theme_dark: Boolean(s.theme?.dark),
   }
 }
@@ -99,6 +103,8 @@ function toForm(s: SettingsData): FormState {
 /** P9 系统设置页。 */
 export default function SettingsPage() {
   const qc = useQueryClient()
+  const wide = useMediaQuery(useTheme().breakpoints.up('md'))
+  const canEdit = usePermission('settings.edit')
   const settingsQ = useQuery({ queryKey: qk.settings(), queryFn: () => getSettings() })
   const [form, setForm] = useState<FormState | null>(null)
   const [tab, setTab] = useState<'appearance' | 'advanced'>('appearance')
@@ -114,7 +120,7 @@ export default function SettingsPage() {
   const onSaved = (res: SettingsData, text: string) => {
     setForm(toForm(res))
     setToast({ kind: 'success', text })
-    qc.setQueryData(['settings'], res)
+    qc.setQueryData(qk.settings(), res)
     qc.invalidateQueries({ queryKey: qk.settings() })
   }
 
@@ -142,7 +148,7 @@ export default function SettingsPage() {
   if (settingsQ.isError) {
     return (
       <Box>
-        <Typography variant="h6" component="h1" gutterBottom>系统设置</Typography>
+        <Typography className="qb-page-title" component="h1" sx={{ mb: 2 }}>系统设置</Typography>
         <ErrorState
           error={settingsQ.error}
           title="加载设置失败"
@@ -154,7 +160,7 @@ export default function SettingsPage() {
   if (settingsQ.isLoading || form === null) {
     return (
       <Box>
-        <Typography variant="h6" component="h1" gutterBottom>
+        <Typography className="qb-page-title" component="h1" sx={{ mb: 2 }}>
           系统设置
         </Typography>
         <LoadingState label="正在加载设置…" />
@@ -191,20 +197,22 @@ export default function SettingsPage() {
   }
 
   return (
-    <Box sx={{ maxWidth: 760 }}>
-      <Typography variant="h6" component="h1" gutterBottom>
+    <Box sx={{ maxWidth: 1120 }}>
+      <Typography className="qb-page-title" component="h1" sx={{ mb: 2 }}>
         系统设置
       </Typography>
 
-      <Tabs
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '168px minmax(0, 1fr)' }, gap: { xs: 1, md: 3 } }}>
+      <Tabs className="qb-surface" orientation={wide ? 'vertical' : 'horizontal'}
         aria-label="设置分类"
         value={tab}
         onChange={(_e, v: 'appearance' | 'advanced') => setTab(v)}
-        sx={{ mb: 2 }}
+        sx={{ alignSelf: 'start' }}
       >
         <Tab value="appearance" label="外观" id="settings-tab-appearance" aria-controls="settings-panel-appearance" />
         <Tab value="advanced" label="高级" id="settings-tab-advanced" aria-controls="settings-panel-advanced" />
       </Tabs>
+      <Box>
 
       {toast && (
         <Alert severity={toast.kind} sx={{ mb: 2 }} onClose={() => setToast(null)}>
@@ -212,12 +220,19 @@ export default function SettingsPage() {
         </Alert>
       )}
 
+      {!canEdit && <Alert severity="info" sx={{ mb: 1 }}>当前账号可查看设置。修改设置需要管理员权限。</Alert>}
       {/* ── 外观 ─────────────────────────────────────────────── */}
       {tab === 'appearance' && (
         <Box role="tabpanel" id="settings-panel-appearance" aria-labelledby="settings-tab-appearance">
-          <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" component="h2" gutterBottom>
-              外观
+          <ThemeProvider theme={buildTheme({ primary: /^#[0-9a-f]{6}$/i.test(form.theme_primary) ? form.theme_primary : tokens.primary, dark: form.theme_dark })}>
+            <ScopedCssBaseline className="qb-surface qb-surface-muted" aria-label="所选外观预览" sx={{ p: 2, mb: 2 }}>
+              <Typography variant="caption" color="text.secondary">外观预览</Typography>
+              <Typography component="p" className="qb-section-title" sx={{ color: 'primary.main' }}>{form.default_template} · {form.theme_dark ? '深色模式' : '浅色模式'}</Typography>
+            </ScopedCssBaseline>
+          </ThemeProvider>
+          <Paper className="qb-surface" variant="outlined" sx={{ p: 2, mb: 2 }}>
+            <Typography className="qb-section-title" component="h2" gutterBottom>
+              界面与新卷偏好
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
               保存后立即生效（主色与深色模式全局应用）。
@@ -233,13 +248,15 @@ export default function SettingsPage() {
                   <Button
                     key={p.hex}
                     size="small"
-                    variant={active ? 'contained' : 'outlined'}
+                    variant="outlined"
                     onClick={() => set('theme_primary', p.hex)}
                     aria-pressed={active}
                     aria-label={`主色 ${p.label}`}
-                    sx={{ minWidth: 0, px: 1.5, bgcolor: active ? undefined : p.hex, color: active ? undefined : '#fff', '&:hover': { bgcolor: active ? undefined : p.hex, opacity: 0.9 } }}
+                    sx={{ minWidth: 0, gap: 0.75, px: 1, bgcolor: active ? 'var(--qb-select)' : undefined }}
                   >
+                    <Box component="span" aria-hidden sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: p.hex }} />
                     {p.label}
+                    {active && <CheckIcon sx={{ fontSize: 14 }} />}
                   </Button>
                 )
               })}
@@ -275,6 +292,7 @@ export default function SettingsPage() {
               </Button>
               <TextField
                 size="small"
+                inputProps={{ 'aria-label': '主色十六进制值' }}
                 value={form.theme_primary}
                 onChange={(e) => set('theme_primary', e.target.value)}
                 sx={{ width: 140 }}
@@ -323,6 +341,7 @@ export default function SettingsPage() {
                   ⚠️ 宽度必须写带单位字符串/数字常量，不能写成会被当作 spacing 乘数的裸数字。 */}
               <Select
                 size="small"
+                inputProps={{ 'aria-label': '默认模板' }}
                 value={form.default_template}
                 onChange={(e) => set('default_template', e.target.value)}
                 sx={{ display: 'block', minWidth: 200, maxWidth: 240 }}
@@ -344,14 +363,14 @@ export default function SettingsPage() {
             <Button
               variant="contained"
               startIcon={<SaveIcon />}
-              disabled={saveAppearanceMut.isPending}
+              disabled={!canEdit || saveAppearanceMut.isPending}
               onClick={() => form && saveAppearanceMut.mutate(form)}
             >
               保存外观设置
             </Button>
             <Button
               onClick={() => settingsQ.data && setForm(toForm(settingsQ.data))}
-              disabled={saveAppearanceMut.isPending}
+              disabled={!canEdit || saveAppearanceMut.isPending}
             >
               重置为已保存值
             </Button>
@@ -366,8 +385,8 @@ export default function SettingsPage() {
             高级设置默认<strong>只读</strong>，避免误改；如需修改请点击「编辑高级设置」。
           </Alert>
 
-          <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" component="h2" gutterBottom>
+          <Paper className="qb-surface" variant="outlined" sx={{ p: 2, mb: 2 }}>
+            <Typography className="qb-section-title" component="h2" gutterBottom>
               数据库
             </Typography>
             <TextField
@@ -383,8 +402,8 @@ export default function SettingsPage() {
             </Alert>
           </Paper>
 
-          <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" component="h2" gutterBottom>
+          <Paper className="qb-surface" variant="outlined" sx={{ p: 2, mb: 2 }}>
+            <Typography className="qb-section-title" component="h2" gutterBottom>
               导出目录
             </Typography>
             <TextField
@@ -397,8 +416,8 @@ export default function SettingsPage() {
             />
           </Paper>
 
-          <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" component="h2" gutterBottom>
+          <Paper className="qb-surface" variant="outlined" sx={{ p: 2, mb: 2 }}>
+            <Typography className="qb-section-title" component="h2" gutterBottom>
               公式渲染（KaTeX）
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -430,7 +449,7 @@ export default function SettingsPage() {
 
           <Divider sx={{ mb: 2 }} />
           {!advancedEditing ? (
-            <Button variant="outlined" startIcon={<EditIcon />} onClick={() => setAdvancedEditing(true)}>
+            <Button variant="outlined" disabled={!canEdit} startIcon={<EditIcon />} onClick={() => setAdvancedEditing(true)}>
               编辑高级设置
             </Button>
           ) : (
@@ -456,6 +475,8 @@ export default function SettingsPage() {
           )}
         </Box>
       )}
+      </Box>
+      </Box>
     </Box>
   )
 }

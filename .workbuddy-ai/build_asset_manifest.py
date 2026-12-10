@@ -13,7 +13,7 @@ category[], size_bytes, stage``。
 """
 # ---------------------------------------------------------------------------
 # title: 资产清单构建脚本
-# description: 生成交付资产清单，覆盖R/A/D/T交接、复核页及当前静态入口引用，按实际文件同步尺寸和时间。
+# description: 登记交付资产、选题反馈组件、测试与操作截图，按当前生产入口收集直接引用的 JS 与 CSS。
 # author: 待补充
 # version: 0.1.0
 # category: 工具脚本
@@ -764,7 +764,7 @@ ASSETS: list[dict] = [
     {
         "path": ".workbuddy-ai/build_asset_manifest.py",
         "title": "资产清单构建脚本",
-        "description": "生成本项目交付资产的元数据清单（JSON + Markdown）。",
+        "description": "登记交付资产、选题反馈组件、测试与操作截图，按当前生产入口收集直接引用的 JS 与 CSS。",
         "keywords": ["资产清单", "元数据", "构建"],
         "category": [CAT_TOOL], "stage": "工具",
     },
@@ -1156,7 +1156,7 @@ ASSETS.extend([
     {
         "path": "frontend/src/pages/SearchPage.tsx",
         "title": "题库检索页",
-        "description": "关键词、筛选、分页和当前条件下的年级漏题查看入口。",
+        "description": "关键词、筛选、分页、年级漏题查看，以及单题与批量加题后的回执和试卷核对。",
         "keywords": [
             "验收",
             "验证"
@@ -1362,6 +1362,111 @@ ASSETS.extend([
      "keywords": ["导出", "索引", "阶段"], "category": [CAT_DELIVERABLE], "stage": "交付报告"},
 ])
 
+
+# 命题工作台和蓝图，Python 的当前功能说明由 collect_assets 读取文件头。
+for path, title, description, category in (
+    ("bank/blueprints.py", "命题蓝图", "真实题型配额、预览证据和原子成卷。", CAT_STAGE3),
+    ("bank/snapshot_status.py", "试卷快照状态", "列表及详情共用的锁定版本比较。", CAT_STAGE3),
+    ("bank/export_content.py", "导出内容检查与模式投影", "逐题内容诊断、空快照诊断与模式投影。", CAT_STAGE4),
+    ("webui/auth.py", "webui 用户与权限体系", "用户、会话及读写权限检查。", CAT_WEBUI),
+    ("webui/routers/blueprints.py", "webui 命题蓝图路由", "蓝图选项、预览和确认成卷 API。", CAT_WEBUI),
+    ("tests/test_blueprints.py", "命题蓝图领域与接口测试", "成卷、回滚、幂等和权限回归。", CAT_TEST),
+    ("tests/test_workflow_kernel.py", "命题工作流内核回归", "只读、迁移、快照与导出准入回归。", CAT_TEST),
+    ("frontend/src/pages/WorkbenchPage.tsx", "教师命题工作台", "开始命题、续编已有卷与手选入口。", CAT_WEBUI),
+    ("frontend/src/pages/BlueprintPage.tsx", "蓝图组卷页面", "配置按题型选题、分值、答案条件并确认试卷。", CAT_WEBUI),
+    ("frontend/src/api/blueprints.ts", "命题蓝图请求", "获取题型、预览和确认试卷的类型及客户端。", CAT_WEBUI),
+    ("frontend/src/components/BlueprintPreviewPanel.tsx", "命题蓝图预览面板", "候选数、配额缺口、题干及来源。", CAT_WEBUI),
+    ("frontend/src/components/PaperVersionNotice.tsx", "试卷版本更新确认", "显示落后条目并确认是否采用当前版本。", CAT_WEBUI),
+    ("frontend/src/hooks/usePaperMutations.ts", "组卷写操作", "协调单卷写入、数据刷新及重新预览。", CAT_WEBUI),
+    ("frontend/tests/unit/PaperVersionNotice.test.tsx", "试卷版本确认测试", "验证更新版本的显式确认。", CAT_TEST),
+    ("frontend/tests/unit/pages/BlueprintPage.test.tsx", "蓝图组卷页面测试", "蓝图编辑、试配、提交与恢复。", CAT_TEST),
+    ("frontend/scripts/gate-dark.mjs", "深色模式门禁", "检查包括命题工作区与蓝图在内的各路由深色模式表现。", CAT_TOOL),
+    ("docs/screenshots/00-workbench.png", "命题工作区截图", "用于 README 的工作区入口和试卷续编实景。", CAT_DOC),
+    ("outputs/handoff/R-产品重构.md", "命题工作流调查", "已有教师操作流程及其局限。", CAT_DELIVERABLE),
+    ("outputs/handoff/R-内核重构.md", "内核调查", "既有读写、快照与交付路径。", CAT_DELIVERABLE),
+    ("outputs/handoff/P-产品重构.md", "命题工作流需求", "教师配置、预览及确认成卷的验收条件。", CAT_DELIVERABLE),
+    ("outputs/handoff/A-产品重构.md", "命题工作流契约", "蓝图成卷、版本采用和行内公式契约。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-蓝图领域.md", "命题蓝图领域交接", "候选试配、快照与确认成卷的实现及验证。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-命题工作区.md", "命题工作区开发交接", "教师操作、前端实现与构建验证。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-内核交付.md", "内核开发交接", "只读、迁移、快照与导出的一致性验证。", CAT_DELIVERABLE),
+    ("outputs/handoff/T-产品重构.md", "教师命题独立验收", "独立浏览器验证、缺陷及修订复验。", CAT_DELIVERABLE),
+    ("outputs/handoff/V-全项目重构.md", "项目独立审查", "来源及命题工作流的反证、数据口径与修复复核。", CAT_DELIVERABLE),
+):
+    ASSETS.append({"path": path, "title": title, "description": description,
+                   "keywords": ["命题", "组卷"], "category": [category], "stage": category})
+
+# 来源接入的批次实现、回归及角色交接。
+for path, title, description, category in (
+    ("pipeline/source_batch.py", "原卷批次与来源留存", "枚举原卷、留存源字节并发布批次凭据。", CAT_STAGE1),
+    ("bank/ingest.py", "原卷一步入库", "按来源指纹核验、逐份入库与重复导入恢复。", CAT_STAGE2),
+    ("tests/test_source_ingest.py", "原卷来源接入回归", "验证归属、重试、旧格式与失效路径恢复。", CAT_TEST),
+    ("outputs/handoff/R-来源接入重构.md", "来源接入调查", "同名文件、历史结果误导入与切分开关的复现。", CAT_DELIVERABLE),
+    ("outputs/handoff/P-来源接入重构.md", "来源接入需求", "本地原卷接入、失败恢复与接续组卷验收。", CAT_DELIVERABLE),
+    ("outputs/handoff/A-来源接入重构.md", "来源接入契约", "批次与原卷身份、参数、返回码及报告字段。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-来源接入重构.md", "来源接入开发交接", "实现、真实来源及重试反例的验证证据。", CAT_DELIVERABLE),
+    ("outputs/handoff/T-来源接入重构.md", "来源接入独立验收", "原卷归属、旧包兼容、坏件及跨目录接管独立复验。", CAT_DELIVERABLE),
+):
+    ASSETS.append({"path": path, "title": title, "description": description,
+                   "keywords": ["来源", "入库"], "category": [category], "stage": category})
+
+# 多学科教师工作区、来源编辑及本机原卷导入。
+for path, title, description, category in (
+    ("webui/services/source_import.py", "网页原卷导入服务", "校验本机同源、目标题库及原卷大小，暂存 DOCX 并提交单份接入作业。", CAT_WEBUI),
+    ("tests/test_web_source_import.py", "网页原卷导入测试", "用隔离库核验本机上传、确认、重试、目标变化及异常清理。", CAT_TEST),
+    ("tests/test_source_subject.py", "来源学科回归", "验证来源证据、物理规则边界、教师改科与清空。", CAT_TEST),
+    ("frontend/src/components/BankBrand.tsx", "校本题库标识", "登录页和工作区共用的产品标识。", CAT_WEBUI),
+    ("frontend/src/assets/teaching-desk.webp", "工作区教学插画", "工作区新卷入口使用的本地教学桌面插画。", CAT_WEBUI),
+    ("frontend/src/pages/workbench.css", "命题工作区样式", "首页学科选择、教案插画和近期试卷的响应式布局。", CAT_WEBUI),
+    ("frontend/src/components/SubjectField.tsx", "学科选择器", "展示已收录学科及数量，保留当前无候选的选择。", CAT_WEBUI),
+    ("frontend/src/components/NewManualPaperDialog.tsx", "手动新建试卷", "按教师确认的卷名与学科创建新卷，再进入选题，创建结果未知时支持按卷名查找。", CAT_WEBUI),
+    ("frontend/src/components/SourceIngestGuide.tsx", "原卷接入指引", "按本机或线上环境提供选卷、管理员接入及批量命令。", CAT_WEBUI),
+    ("frontend/src/components/SourceUpload.tsx", "原卷导入确认与结果", "核对目标后上传单份 DOCX、恢复作业状态并打开来源详情。", CAT_WEBUI),
+    ("frontend/tests/unit/pages/WorkbenchPage.test.tsx", "命题工作区交互测试", "核实学科范围、手动新建卷、失败恢复、只读浏览与已有卷选择。", CAT_TEST),
+    ("frontend/tests/unit/pages/SourcesPage.test.tsx", "来源页面交互测试", "验证学科编辑、历史原值确认、只读账户与预检取消。", CAT_TEST),
+    ("README.md", "校本题库使用说明", "本机安装、原卷接入、学科选择、组卷及导出指引。", CAT_DOC),
+    ("AGENTS.md", "开发与验收约定", "角色交接、门禁、数据保护与当前项目基线。", CAT_DOC),
+    ("deliverables/设计语言与人机交互规范-2026-10-13.md", "设计语言与人机交互规范", "教师工作区的视觉、交互与首屏预算。", CAT_DOC),
+    ("docs/screenshots/00-workbench-mobile.png", "手机命题工作区", "交付库副本的窄屏首页。", CAT_DOC),
+    ("docs/screenshots/01-builder.png", "组卷工作台实景", "交付物理库副本的组卷工作台和白纸结构预览。", CAT_DOC),
+    ("docs/screenshots/02-search.png", "按学科找题实景", "混合库中检索语文题目。", CAT_DOC),
+    ("docs/screenshots/03-question-detail.png", "题目详情实景", "语文样题、原卷和版本信息。", CAT_DOC),
+    ("docs/screenshots/04-export.png", "试卷导出预览实景", "样卷在组卷工作台的导出抽屉。", CAT_DOC),
+    ("docs/screenshots/05-stats.png", "题库统计实景", "交付物理库副本的覆盖率与治理进度。", CAT_DOC),
+    ("docs/screenshots/06-formula-review.png", "公式复核实景", "待复核队列及源预览。", CAT_DOC),
+    ("docs/screenshots/07-manual-paper.png", "新卷命名实景", "进入手动找题前确认新卷名称与范围。", CAT_DOC),
+    ("docs/screenshots/08-source-subject.png", "历史学科确认实景", "核对旧标签与来源影响题数。", CAT_DOC),
+    ("outputs/handoff/R-全学科界面.md", "全学科界面调查", "教师入口、历史专科默认值及公开设计参考。", CAT_DELIVERABLE),
+    ("outputs/handoff/P-全学科界面.md", "全学科产品需求", "教师首次出卷、检索、来源接入与页面验收任务。", CAT_DELIVERABLE),
+    ("outputs/handoff/A-全学科界面.md", "全学科架构契约", "学科范围、来源维护、网页接入及各开发包的具体契约。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-全学科外观.md", "教师工作区与登录外观交接", "响应式入口、主题、插画与实际页面证据。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-全学科维护.md", "全学科数据维护交接", "来源归属、知识点和公式复核、统计及设置的验证。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-全学科命题.md", "全学科命题交接", "分学科检索、配题、组卷与预览路径。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-网页原卷接入.md", "网页原卷导入交接", "单份上传、重复接入、后台作业与修订保留的验证。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-学科补全依据.md", "学科补全依据交接", "教材章号推断、知识点匹配和教师学科修订边界。", CAT_DELIVERABLE),
+    ("outputs/handoff/T-全学科界面.md", "全学科独立验收", "独立混合库及零题库的教师任务、反证与页面实景。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-全学科交付.md", "全学科集成交付", "现行使用说明、入口、截图及资产清单的核对方法。", CAT_DELIVERABLE),
+    ("outputs/handoff/V-全学科界面.md", "全学科独立审查", "来源确认、手动成卷与失败反馈的反证与核验。", CAT_DELIVERABLE),
+):
+    ASSETS.append({"path": path, "title": title, "description": description,
+                   "keywords": ["学科", "题库"], "category": [category], "stage": category})
+
+# 找题页的选题操作、回执和教师核对流程。
+for path, title, description, category in (
+    ("frontend/src/components/SearchSelectionBar.tsx", "选题操作与回执", "显示勾选数、提交状态、本次题数与卷名，结果待核对时可查看目标试卷。", CAT_WEBUI),
+    ("frontend/tests/unit/pages/SearchAddFeedback.test.tsx", "选题反馈交互测试", "检查重复点击、在途选择、键盘操作、回执、跨学科查看及未确认时的读取。", CAT_TEST),
+    ("docs/screenshots/09-search-selection.png", "勾选两题的桌面找题页", "交付库副本中，桌面视口滚到第 11、12 题后的批量操作。", CAT_DOC),
+    ("docs/screenshots/10-search-check-paper.png", "加题待核对的手机找题页", "手机视口保留勾选并提示查看目标卷。", CAT_DOC),
+    ("outputs/webui/使用说明.md", "本机教师使用说明", "本机启动、找题及收题卷核对，并保留早期交付记录。", CAT_DOC),
+    ("outputs/handoff/R-选题反馈.md", "选题反馈调查", "旧入口深滚和跨学科加题的复现。", CAT_DELIVERABLE),
+    ("outputs/handoff/P-选题反馈.md", "选题反馈需求", "教师选题、查看与继续阅读的验收任务。", CAT_DELIVERABLE),
+    ("outputs/handoff/A-选题反馈.md", "选题反馈契约", "加题反馈、键盘焦点及结果未确认时的目标卷核对。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-选题反馈.md", "选题反馈开发交接", "实现、自测与写入成功后回包丢失的验证。", CAT_DELIVERABLE),
+    ("outputs/handoff/T-选题反馈.md", "选题反馈独立验收", "两个视口的真实点击、收题卷归属及冷载复核。", CAT_DELIVERABLE),
+    ("outputs/handoff/V-选题反馈.md", "选题反馈独立审查", "异常回包、重复写入与主动查看的反证。", CAT_DELIVERABLE),
+    ("outputs/handoff/D-选题反馈交付.md", "选题反馈交付说明", "教师说明、正式入口、截图及清单的核对方法。", CAT_DELIVERABLE),
+):
+    ASSETS.append({"path": path, "title": title, "description": description,
+                   "keywords": ["找题", "组卷"], "category": [category], "stage": category})
 
 # 登记当前构建入口及其真实直接引用，不固定Vite内容散列文件名。
 ASSETS.append({'path': 'webui/static/index.html', 'title': '前端生产入口',

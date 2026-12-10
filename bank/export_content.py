@@ -1,4 +1,11 @@
 """只读导出内容审计与模式投影；源只证明锚点，正文始终取锁定快照。"""
+# ---------------------------------------------------------------------------
+# title: 导出内容检查与模式投影
+# description: 核对来源、快照与内容分支并生成逐题诊断，兼容历史空快照。
+# author: 待补充
+# version: 0.1.0
+# category: 阶段4-导出
+# ---------------------------------------------------------------------------
 from __future__ import annotations
 import copy, hashlib, json, re, zipfile
 from pathlib import Path
@@ -210,13 +217,28 @@ def inspect_paper(conn,paper_id:int)->dict:
     for it in items:
         ins=_inspect_snapshot(conn,it['snapshot'],paper_id=paper_id,item_id=it['id'],seq=it['seq'],_source_cache=cache)
         if it['snapshot'].get('question_id')!=it['question_id'] or int(it['snapshot'].get('version') or 0)!=it['question_version']:
-            ins['issues'].append({'kind':'snapshot_source_mismatch','severity':'blocker','blocked_modes':list(MODES),'paper_id':paper_id,'item_id':it['id'],'seq':it['seq'],'question_id':it['question_id'],'question_version':it['question_version'],'summary':(it['snapshot'].get('text') or '')[:100],'message':'锁定快照题目/版本身份与试卷条目不一致。','suggested_action':'核对并创建修订卷，不能篡改快照身份获得准入。','source':ins['source'],'instance_id':None})
+            message = '锁定快照题目/版本身份与试卷条目不一致。'
+            action = '核对并创建修订卷，不能篡改快照身份获得准入。'
+            if not it['snapshot']:
+                message = '历史试卷条目缺少可读的锁定快照。'
+                action = '请核对原题后刷新快照，或在组卷工作台移除此条目并重新选题。'
+            ins['issues'].append({'kind':'snapshot_source_mismatch','severity':'blocker','blocked_modes':list(MODES),'paper_id':paper_id,'item_id':it['id'],'seq':it['seq'],'question_id':it['question_id'],'question_version':it['question_version'],'summary':(it['snapshot'].get('text') or '')[:100],'message':message,'suggested_action':action,'source':ins['source'],'instance_id':None})
             ins['evidence_digest']=digest({'evidence_digest':ins['evidence_digest'],'identity_issue':ins['issues'][-1]})
         inspections[it['id']]=ins;issues.extend(ins['issues'])
-    context={'paper_id':paper_id,'paper':{k:row[k] for k in row.keys() if k not in ('created_at','updated_at','template','answer_mode')},'sections':[{k:r[k] for k in r.keys() if k not in ('created_at','updated_at')} for r in conn.execute('SELECT * FROM paper_sections WHERE paper_id=? ORDER BY seq,id',(paper_id,))],'items':[{'id':it['id'],'seq':it['seq'],'score':it['score'],'section_id':it['section_id'],'snapshot_sha256':hashlib.sha256(it['snapshot_json'].encode('utf8')).hexdigest() if 'snapshot_json' in it else digest(it['snapshot']),'evidence_digest':inspections[it['id']]['evidence_digest']} for it in items]}
-    # list_items的公开结构不含原JSON时直接读取，保证token覆盖原始字节。
+    # list_items 已解析 JSON；证据指纹另取原始文本，保留 NULL 与空串的区别。
     raw={r['id']:r['snapshot_json'] for r in conn.execute('SELECT id,snapshot_json FROM paper_questions WHERE paper_id=?',(paper_id,))}
-    for it in context['items']:it['snapshot_sha256']=hashlib.sha256(raw[it['id']].encode('utf8')).hexdigest()
+    context={'paper_id':paper_id,
+             'paper':{k:row[k] for k in row.keys() if k not in ('created_at','updated_at','template','answer_mode')},
+             'sections':[{k:r[k] for k in r.keys() if k not in ('created_at','updated_at')}
+                         for r in conn.execute('SELECT * FROM paper_sections WHERE paper_id=? ORDER BY seq,id',(paper_id,))],
+             'items':[]}
+    for it in items:
+        original = raw[it['id']]
+        context['items'].append({
+            'id':it['id'], 'seq':it['seq'], 'score':it['score'], 'section_id':it['section_id'],
+            'snapshot_sha256':hashlib.sha256(original.encode('utf8')).hexdigest() if original is not None else None,
+            'evidence_digest':inspections[it['id']]['evidence_digest'],
+        })
     return {'diagnostics':_diagnostics(issues,items,context),'inspections':inspections}
 
 def require_export_allowed(diagnostics:dict,answer_mode:str)->None:

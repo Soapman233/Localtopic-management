@@ -76,8 +76,15 @@ describe('CoverageBanner', () => {
   })
 
   it('明说「难度」全库未标注、暂不能按难度筛选', () => {
-    renderWithTheme(<CoverageBanner coverage={makeCoverage()} dismissed={false} onDismiss={vi.fn()} />)
+    const coverage = makeCoverage()
+    coverage.difficulty = { n: 0, total: coverage.questions_total, pct: 0 }
+    renderWithTheme(<CoverageBanner coverage={coverage} dismissed={false} onDismiss={vi.fn()} />)
     expect(screen.getByText(/暂不能按难度筛选/)).toBeInTheDocument()
+  })
+
+  it('已有部分人工难度时不再显示禁用提示', () => {
+    renderWithTheme(<CoverageBanner coverage={makeCoverage()} dismissed={false} onDismiss={vi.fn()} />)
+    expect(screen.queryByText(/暂不能按难度筛选/)).toBeNull()
   })
 
   it('T08：永久性说明**不再是 Alert**（尤其不是橙色 warning），改为中性一行', () => {

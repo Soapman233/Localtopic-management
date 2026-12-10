@@ -5,7 +5,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: webui 单题服务
-# description: 单题详情/编辑/版本/媒体/难度；调用 bank.query 与 bank.edit，映射 40001/40401/40901 等错误码。
+# description: 单题详情、编辑、版本、媒体与难度，版本历史读取前检查旧库是否需要迁移。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -49,15 +49,24 @@ def save(conn, question_id: int, patch: dict, *, force: bool = False) -> dict:
         raise errors.map_value_error(exc)
 
 
+def _require_version_schema(conn):
+    """历史版本接口需要完整版本列；迁移由启动器的写连接完成。"""
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(question_versions)")}
+    if any(name not in columns for name, _ in _edit.VERSION_SNAPSHOT_COLUMNS):
+        raise errors.schema_migration_required()
+
+
 def list_versions(conn, question_id: int) -> list[dict]:
     """版本历史（只读）。"""
     _require_question(conn, question_id)
+    _require_version_schema(conn)
     return _edit.list_versions(conn, question_id)
 
 
 def get_version(conn, question_id: int, version: int) -> dict:
     """某版本的完整快照（只读）。"""
     _require_question(conn, question_id)
+    _require_version_schema(conn)
     v = _edit.get_version(conn, question_id, version)
     if v is None:
         raise errors.not_found(errors.CODE_QUESTION_NOT_FOUND,

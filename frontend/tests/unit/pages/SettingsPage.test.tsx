@@ -77,7 +77,7 @@ describe('SettingsPage 页面级集成', () => {
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('未达 WCAG AA 4.5:1')
-    expect(alert).toHaveTextContent('3.96:1')
+    expect(alert).toHaveTextContent('4.03:1')
 
     fireEvent.click(screen.getByRole('button', { name: '使用推荐主色' }))
     expect(screen.getByDisplayValue('#2F63EA')).toBeInTheDocument()

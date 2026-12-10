@@ -34,13 +34,15 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import { useSearchParams } from 'react-router-dom'
 import EditIcon from '@mui/icons-material/Edit'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Accordion from '@mui/material/Accordion'
 import AccordionSummary from '@mui/material/AccordionSummary'
 import AccordionDetails from '@mui/material/AccordionDetails'
 import { useAppNavigate } from '../hooks/useAppNavigate'
-import { getSource, getSourceImpact, listSources, updateSourceMetadata } from '../api/sources'
+import { getSource, getSourceImpact, listSources, updateSourceMetadata, type SourceMetadataBody } from '../api/sources'
+import { SourceIngestGuide } from '../components/SourceIngestGuide'
 import type { SourceDetail, SourceFileMeta, SourceRow } from '../api/types'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EmptyState } from '../components/EmptyState'
@@ -73,6 +75,8 @@ function isMissing(v: string | null | undefined): boolean {
  * 取 25（规范给的区间是 20–50）——既能一屏看完，又不至于翻页过频。
  */
 const PAGE_SIZE = 25
+type MetadataPatch = Omit<SourceMetadataBody, 'confirm'>
+type SourceChange = { patch: MetadataPatch; confirmSubject?: boolean }
 
 function pctText(bucket?: { n: number; total: number; pct: number } | null): string {
   if (!bucket) return '—'
@@ -105,14 +109,12 @@ function SourceDetailDialog({
   // T25 只读态：只读账号无 `source.edit` → 文件级元数据回填不可用并说明原因。
   const canEdit = usePermission('source.edit')
   const editDenied = canEdit ? undefined : describeDenied('source.edit')
+  const [subject, setSubject] = useState('')
   const [grade, setGrade] = useState('')
   const [textbook, setTextbook] = useState('')
   const [inited, setInited] = useState(false)
   // 文件级元数据编辑的二次确认状态。
-  const [confirmState, setConfirmState] = useState<{
-    patch: { grade?: string; textbook?: string }
-    affected: number
-  } | null>(null)
+  const [confirmState, setConfirmState] = useState<(SourceChange & { affected: number }) | null>(null)
 
   const detailQ = useQuery({
     queryKey: qk.source(sourceId),
@@ -129,6 +131,7 @@ function SourceDetailDialog({
   //   ① 用 effect 回填（不在渲染期 setState）；② 父级以 `key={sourceId}` 重挂载（见文件末尾）。
   useEffect(() => {
     if (detail && !inited) {
+      setSubject(detail.source.subject ?? '')
       setGrade(detail.source.grade ?? '')
       setTextbook(detail.source.textbook ?? '')
       setInited(true)
@@ -136,16 +139,21 @@ function SourceDetailDialog({
   }, [detail, inited])
 
   const saveMut = useMutation({
-    mutationFn: (args: { patch: { grade?: string; textbook?: string } }) =>
+    mutationFn: (args: SourceChange) =>
       updateSourceMetadata(sourceId as number, { ...args.patch, confirm: true }),
-    onSuccess: (res) => {
-      onToast('success', `已更新文件级元数据，影响 ${res.affected_questions} 道题`)
+    onSuccess: (res, change) => {
+      const update = change.confirmSubject ? `已确认学科「${res.source.subject}」` : '已更新文件级元数据'
+      onToast('success', `${update}，影响 ${res.affected_questions} 道题`)
       setConfirmState(null)
+      qc.setQueryData<SourceDetail>(qk.source(sourceId), old => old && { ...old, source: res.source })
       qc.invalidateQueries({ queryKey: qk.source(sourceId) })
       qc.invalidateQueries({ queryKey: qk.sources() })
       qc.invalidateQueries({ queryKey: qk.coverage() })
       qc.invalidateQueries({ queryKey: qk.stats() })
       qc.invalidateQueries({ queryKey: qk.facetsRoot() })
+      qc.invalidateQueries({ queryKey: qk.searchRoot() })
+      qc.invalidateQueries({ queryKey: qk.questionRoot() })
+      qc.invalidateQueries({ queryKey: qk.blueprintOptions() })
     },
     onError: (err) => {
       onToast('error', `保存失败：${(err as Error).message}`)
@@ -153,10 +161,24 @@ function SourceDetailDialog({
     },
   })
 
-  /** 点击保存：先算变更字段，再预检影响题数，弹二次确认。 */
-  const handleSave = async () => {
+  const impactMut = useMutation({
+    mutationFn: ({ patch }: SourceChange) => {
+      const field = patch.subject !== undefined ? 'subject' : patch.grade !== undefined ? 'grade' : 'textbook'
+      return getSourceImpact(sourceId as number, field)
+    },
+  })
+  const busy = impactMut.isPending || saveMut.isPending
+  const preview = (change: SourceChange) => {
+    // 当前来源关闭或切换后，组件卸载，随本次 mutate 注册的回调也随之移除。
+    impactMut.mutate(change, {
+      onSuccess: impact => setConfirmState({ ...change, affected: impact.affected_questions }),
+    })
+  }
+
+  const handleSave = () => {
     if (!detail) return
-    const patch: { grade?: string; textbook?: string } = {}
+    const patch: MetadataPatch = {}
+    if (subject.trim() !== (detail.source.subject ?? '')) patch.subject = subject.trim()
     const g = grade.trim()
     const t = textbook.trim()
     if (g !== (detail.source.grade ?? '')) patch.grade = g
@@ -165,16 +187,13 @@ function SourceDetailDialog({
       onToast('error', '没有检测到变更')
       return
     }
-    try {
-      const field: 'grade' | 'textbook' = patch.grade !== undefined ? 'grade' : 'textbook'
-      const impact = await getSourceImpact(sourceId as number, field)
-      setConfirmState({ patch, affected: impact.affected_questions })
-    } catch (err) {
-      onToast('error', `预检失败：${(err as Error).message}`)
-    }
+    preview({ patch })
   }
 
   const src: SourceFileMeta | undefined = detail?.source
+  const storedSubject = src?.subject ?? ''
+  const canConfirmSubject = canEdit && !isMissing(storedSubject)
+    && src?.subject_source !== 'manual' && subject.trim() === storedSubject
 
   return (
     <>
@@ -192,7 +211,7 @@ function SourceDetailDialog({
           )}
           {detail && src && (
             <Box>
-              <Typography variant="subtitle1" component="h3" fontWeight={600} gutterBottom>
+              <Typography className="qb-panel-title" component="h3" gutterBottom>
                 {src.file_name}
               </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
@@ -203,7 +222,7 @@ function SourceDetailDialog({
                 {src.imported_at && <Chip size="small" variant="outlined" label={`导入 ${src.imported_at}`} />}
               </Stack>
               {/* 绝对路径默认折叠：首屏只给文件名与关键数值，路径按需展开（可读可复制）。 */}
-              <Accordion disableGutters elevation={0} sx={{ mt: 1, '&:before': { display: 'none' }, border: '1px solid', borderColor: 'divider' }}>
+              <Accordion className="qb-surface" disableGutters elevation={0} sx={{ mt: 1, '&:before': { display: 'none' } }}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ minHeight: 40, '& .MuiAccordionSummary-content': { my: 0.5 } }}>
                   <Typography variant="body2" color="text.secondary">文件位置</Typography>
                 </AccordionSummary>
@@ -215,7 +234,7 @@ function SourceDetailDialog({
               </Accordion>
 
               {/* 该来源内的覆盖率 */}
-              <Typography variant="subtitle2" component="h3" sx={{ mt: 2 }}>
+              <Typography className="qb-panel-title" component="h3" sx={{ mt: 2 }}>
                 该来源覆盖率
               </Typography>
               <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
@@ -225,16 +244,28 @@ function SourceDetailDialog({
               </Stack>
 
               {/* 文件级元数据编辑（P2-3） */}
-              <Paper variant="outlined" sx={{ p: 2, mt: 2 }}>
+              <Paper className="qb-surface" variant="outlined" sx={{ p: 2, mt: 2 }}>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                   <EditIcon fontSize="small" color="action" />
-                  <Typography variant="subtitle2" component="h3">文件级元数据（年级 / 教材）</Typography>
+                  <Typography className="qb-panel-title" component="h3">更正来源信息</Typography>
                 </Stack>
                 <Alert severity="warning" sx={{ mb: 1 }}>
-                  年级 / 教材属于<strong>来源文件级</strong>字段：修改将影响该文件下全部{' '}
-                  <strong>{detail.questions_count}</strong> 道题（不是只改一道）。保存前会再次确认。
+                  学科、年级和教材属于<strong>来源文件级</strong>字段。保存前请核对该文件下全部 <strong>{detail.questions_count}</strong> 道题的归属。
                 </Alert>
                 <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap alignItems="flex-end">
+                  <Stack spacing={0.5} alignItems="flex-start">
+                    <TextField size="small" label="学科" value={subject} disabled={!canEdit || busy}
+                      onChange={e => setSubject(e.target.value)} helperText="可填写自定义学科，留空表示待补充" />
+                    {src.subject_source === 'manual' && (
+                      <Typography variant="caption" color="text.secondary">教师已确认 · {src.subject || '学科待补充'}</Typography>
+                    )}
+                    {canConfirmSubject && (
+                      <Button size="small" variant="outlined" disabled={busy}
+                        onClick={() => preview({ patch: { subject: storedSubject }, confirmSubject: true })}>
+                        确认当前学科「{storedSubject}」
+                      </Button>
+                    )}
+                  </Stack>
                   <Box>
                     <Typography variant="caption" color="text.secondary">
                       年级
@@ -242,10 +273,10 @@ function SourceDetailDialog({
                     <TextField
                       size="small"
                       value={grade}
-                      disabled={!canEdit}
+                      disabled={!canEdit || busy}
                       onChange={(e) => setGrade(e.target.value)}
                       placeholder="如 八年级下册"
-                      sx={{ display: 'block', minWidth: 180 }}
+                      sx={{ display: 'block', width: '100%' }}
                     />
                     <Typography variant="caption" color="text.secondary">
                       当前来源：{src.grade_source ?? '（无）'}
@@ -258,10 +289,10 @@ function SourceDetailDialog({
                     <TextField
                       size="small"
                       value={textbook}
-                      disabled={!canEdit}
+                      disabled={!canEdit || busy}
                       onChange={(e) => setTextbook(e.target.value)}
                       placeholder="如 苏科版"
-                      sx={{ display: 'block', minWidth: 180 }}
+                      sx={{ display: 'block', width: '100%' }}
                     />
                     <Typography variant="caption" color="text.secondary">
                       当前来源：{src.textbook_source ?? '（无）'}
@@ -270,7 +301,7 @@ function SourceDetailDialog({
                   {hint(
                     <Button
                       variant="contained"
-                      disabled={!canEdit || saveMut.isPending}
+                      disabled={!canEdit || busy}
                       onClick={handleSave}
                     >
                       保存文件级元数据
@@ -278,10 +309,13 @@ function SourceDetailDialog({
                     editDenied,
                   )}
                 </Stack>
+                {impactMut.isError && <Alert severity="error" sx={{ mt: 1 }}>
+                  预检失败：{impactMut.error.message}
+                </Alert>}
               </Paper>
 
               {/* 题目 id 预览 */}
-              <Typography variant="subtitle2" component="h3" sx={{ mt: 2 }}>
+              <Typography className="qb-panel-title" component="h3" sx={{ mt: 2 }}>
                 题目预览（前 {detail.question_ids_preview.length} 题）
               </Typography>
               <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
@@ -307,18 +341,21 @@ function SourceDetailDialog({
       {/* 文件级元数据编辑：显示影响题数并二次确认（PRD 3.2） */}
       <ConfirmDialog
         open={confirmState !== null}
-        title="文件级元数据修改确认"
+        title={confirmState?.confirmSubject ? '确认来源学科' : '文件级元数据修改确认'}
         impactPrefix="将影响"
         impactCount={confirmState?.affected ?? 0}
         impactLabel="道题"
-        confirmText="确认修改"
+        confirmText={confirmState?.confirmSubject ? '确认学科' : '确认修改'}
         confirmColor="warning"
         loading={saveMut.isPending}
         onCancel={() => setConfirmState(null)}
-        onConfirm={() => confirmState && saveMut.mutate({ patch: confirmState.patch })}
+        onConfirm={() => confirmState && saveMut.mutate(confirmState)}
       >
-        年级 / 教材是<strong>来源文件级</strong>字段，本次修改将同步作用于该来源文件下的
-        全部 {confirmState?.affected ?? 0} 道题。若只想改单题，需新增「题目级覆盖」（待确认 Q3）。
+        {confirmState?.confirmSubject
+          ? <>确认「{src?.file_name}」的学科为「{confirmState.patch.subject}」，作为该来源的教师核对记录。</>
+          : <>本次修改会应用于「{src?.file_name}」下的全部 {confirmState?.affected ?? 0} 道题。
+              {confirmState?.patch.subject !== undefined && <>学科将更新为「{confirmState.patch.subject || '待补充'}」。</>}
+            </>}
       </ConfirmDialog>
     </>
   )
@@ -328,6 +365,13 @@ function SourceDetailDialog({
 /** 嵌入维护父页时主标题为 h2；独立使用保留 h1，不改变视觉排版。 */
 export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2 } = {}) {
   const pageHeading = headingLevel === 1 ? 'h1' : 'h2'
+  const [params, setParams] = useSearchParams()
+  const showGuide = () => {
+    const next = new URLSearchParams(params)
+    next.set('guide', '1')
+    setParams(next, { replace: true })
+    document.querySelector<HTMLElement>('#source-guide-title')?.focus()
+  }
   const [keyword, setKeyword] = useState('')
   const [onlyMissing, setOnlyMissing] = useState(false)
   const [page, setPage] = useState(1)
@@ -340,7 +384,7 @@ export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2
     const all = sourcesQ.data ?? []
     const kw = keyword.trim()
     return all.filter((r) => {
-      if (onlyMissing && !(isMissing(r.grade) || isMissing(r.textbook))) return false
+      if (onlyMissing && !(isMissing(r.subject) || isMissing(r.grade) || isMissing(r.textbook))) return false
       if (kw && !r.file_name.includes(kw)) return false
       return true
     })
@@ -348,19 +392,12 @@ export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2
 
   const totalFiles = sourcesQ.data?.length ?? 0
   const missingFiles = (sourcesQ.data ?? []).filter(
-    (r) => isMissing(r.grade) || isMissing(r.textbook),
+    (r) => isMissing(r.subject) || isMissing(r.grade) || isMissing(r.textbook),
   ).length
 
-  // T21：学段 / 学科是**全库级**属性——实测 209/209 份文件恒为「初中 / 物理」，
-  // 逐行打印同一个值没有信息量。改为页级 caption：先取全部文件的去重组合，
-  // 取值单一则明示「全库一致」；万一将来出现多种取值，也如实列出（不隐藏事实）。
-  const stageSubject = useMemo(() => {
-    const set = new Set(
-      (sourcesQ.data ?? []).map((r) => [r.stage, r.subject].filter(Boolean).join(' / ') || '—'),
-    )
-    return [...set]
-  }, [sourcesQ.data])
-
+  const common = sourcesQ.data?.[0]
+  const sameScope = Boolean(common && !isMissing(common.subject) &&
+    sourcesQ.data?.every(row => row.stage === common.stage && row.subject === common.subject))
   // T06：分页。筛选变化时回到第 1 页；`safePage` 兜底防止筛选后页码越界（不写状态、纯派生）。
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const safePage = Math.min(page, pageCount)
@@ -369,57 +406,25 @@ export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2
   return (
     <Box>
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }} flexWrap="wrap" useFlexGap>
-        <Typography variant="h6" component={pageHeading}>来源文件管理</Typography>
+        <Typography className={headingLevel === 1 ? 'qb-page-title' : 'qb-section-title'} component={pageHeading}>来源文件管理</Typography>
         <Chip size="small" variant="outlined" label={`文件 ${totalFiles}`} />
         {/* T04：「元数据缺失 N」是**聚合计数**，不是需要立刻行动的状态 → 中性描边，
             不再用橙色填充（语义色只留给单项状态，见设计规范 §2.1 铁律 2）。 */}
         <Chip size="small" variant="outlined" label={`元数据缺失 ${missingFiles}`} />
       </Stack>
 
-      {/* 主工具条：搜索 + 仅看缺失，保留 N/M 计数 */}
-      <Paper variant="outlined" sx={{ p: 1.5, mb: 1 }}>
-        <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-          <TextField
-            size="small"
-            placeholder="按文件名筛选…"
-            value={keyword}
-            onChange={(e) => {
-              setKeyword(e.target.value)
-              setPage(1)
-            }}
-            sx={{ minWidth: 260 }}
-          />
-          <FormControlLabel
-            control={
-              <Switch
-                checked={onlyMissing}
-                onChange={(e) => {
-                  setOnlyMissing(e.target.checked)
-                  setPage(1)
-                }}
-              />
-            }
-            label="仅看元数据缺失"
-          />
-          <Typography variant="body2" color="text.secondary">
-            显示 {rows.length} / {totalFiles}
-          </Typography>
-        </Stack>
-      </Paper>
-
-      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-        共 {totalFiles} 份来源文件；其中 <strong>{missingFiles}</strong> 份的<strong>年级 / 教材</strong>元数据缺失。
-        缺失不影响关键词检索，但无法按该维度筛出——可在此逐份回填。
-        {/* T21：学段 / 学科在全库恒定（实测 209/209 =「初中 / 物理」），逐行重复无信息量 →
-            提升为页级说明，撤掉表格里那一列。取值单一则明示「全库一致」。 */}
-        {stageSubject.length > 0 && (
-          <>
-            {' '}全部文件的<strong>学段 / 学科</strong>为 {stageSubject.join('、')}
-            {stageSubject.length === 1 ? '（全库一致，故未逐行重复）' : ''}。
-          </>
-        )}
-      </Typography>
-
+      <SourceIngestGuide onOpen={setActiveId} />
+      <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5} alignItems={{ sm: 'center' }} sx={{ mb: 1 }}>
+        <TextField size="small" label="按文件名筛选" placeholder="按文件名筛选…" value={keyword}
+          onChange={e => { setKeyword(e.target.value); setPage(1) }} sx={{ flex: 1, maxWidth: 500 }} />
+        <FormControlLabel control={<Switch checked={onlyMissing}
+          onChange={e => { setOnlyMissing(e.target.checked); setPage(1) }} />} label="仅看元数据缺失" />
+      </Stack>
+      {sourcesQ.data && <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
+        显示 {rows.length} / {totalFiles} 份
+        {sameScope && <> · 全库一致：{[common?.stage, common?.subject].filter(Boolean).join(' / ')}</>}
+        {missingFiles > 0 && <> · {missingFiles} 份待补充学科、年级或教材</>}
+      </Typography>}
       {toast && (
         <Alert severity={toast.kind} sx={{ mb: 1 }} onClose={() => setToast(null)}>
           {toast.text}
@@ -436,15 +441,16 @@ export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2
       )}
 
       {sourcesQ.data && (
-        <TableContainer component={Paper} variant="outlined">
+        <TableContainer component={Paper} className="qb-surface" variant="outlined">
           <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell>文件名</TableCell>
-                <TableCell>年级</TableCell>
-                <TableCell>教材</TableCell>
+                {!sameScope && <TableCell>学段 / 学科</TableCell>}
+                <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>年级</TableCell>
+                <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>教材</TableCell>
                 <TableCell align="right">题量</TableCell>
-                <TableCell align="right">公式</TableCell>
+                <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }} align="right">公式</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -461,21 +467,29 @@ export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2
                     sx={{ cursor: 'pointer' }}
                     onClick={() => setActiveId(r.id)}
                   >
-                    <TableCell sx={{ maxWidth: 320, wordBreak: 'break-all' }}>{r.file_name}</TableCell>
-                    <TableCell>
+                    <TableCell sx={{ maxWidth: 320, wordBreak: 'break-all' }}>
+                      <Button size="small" sx={{ textAlign: 'left', justifyContent: 'start', minWidth: 0, p: 0 }} onClick={() => setActiveId(r.id)}>
+                        {r.file_name}
+                      </Button>
+                    </TableCell>
+                    {!sameScope && <TableCell sx={{ minWidth: 74 }}>
+                      {r.stage && <Typography display="block" variant="caption" color="text.secondary">{r.stage}</Typography>}
+                      {isMissing(r.subject) ? '学科待补充' : r.subject}
+                    </TableCell>}
+                    <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                       {gMissing ? <MissingCell field="年级" /> : r.grade}
                     </TableCell>
-                    <TableCell>
+                    <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                       {tMissing ? <MissingCell field="教材" /> : r.textbook}
                     </TableCell>
                     <TableCell align="right">{r.questions_count}</TableCell>
-                    <TableCell align="right">{r.formulas_count}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }} align="right">{r.formulas_count}</TableCell>
                   </TableRow>
                 )
               })}
               {rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={sameScope ? 5 : 6}>
                     <EmptyState
                       dense
                       title="没有匹配的来源文件"
@@ -484,8 +498,9 @@ export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2
                           ? '试试清除筛选条件，或换个文件名关键词。'
                           : '当前题库还没有来源文件。'
                       }
-                      actionLabel={keyword.trim() || onlyMissing ? '清除筛选' : undefined}
+                      actionLabel={keyword.trim() || onlyMissing ? '清除筛选' : '查看接入步骤'}
                       onAction={() => {
+                        if (!keyword.trim() && !onlyMissing) { showGuide(); return }
                         setKeyword('')
                         setOnlyMissing(false)
                         setPage(1)
@@ -501,7 +516,7 @@ export default function SourcesPage({ headingLevel = 1 }: { headingLevel?: 1 | 2
 
       {/* T06：分页（默认每页 25 行）。计数为 1 页时不渲染，避免占位噪音。 */}
       {pageCount > 1 && (
-        <Stack direction="row" spacing={2} alignItems="center" justifyContent="center" sx={{ mt: 2 }}>
+        <Stack direction="row" spacing={2} alignItems="center" justifyContent="center" flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
           <Typography variant="caption" color="text.secondary">
             第 {safePage} / {pageCount} 页 · 本页 {pagedRows.length} 行
           </Typography>

@@ -8,7 +8,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: 切分修复测试
-# description: 覆盖阶段1 切分修复：章节号伪题与表格数据块的识别。
+# description: 覆盖章节号伪题、版头与调用级表格数值过滤，验证默认切分行为。
 # author: 待补充
 # version: 0.1.0
 # category: 测试
@@ -134,15 +134,11 @@ class TestSegmentationFix(unittest.TestCase):
         self.assertEqual(numbers(doc), ["1", "0", "2"])
 
     def test_table_numeric_filter_on(self):
-        """开启 FILTER_TABLE_NUMERIC 后，表格纯数值行被剔除。"""
-        old = segment.FILTER_TABLE_NUMERIC
-        segment.FILTER_TABLE_NUMERIC = True
-        try:
-            doc = make_doc(["1．题目一", "0.30", "2．题目二"],
-                           cells=[False, True, False])
-            self.assertEqual(numbers(doc), ["1", "2"])
-        finally:
-            segment.FILTER_TABLE_NUMERIC = old
+        """本次调用过滤表格数据，下次默认调用仍保留原始切分。"""
+        doc = make_doc(["1．题目一", "0.30", "2．题目二"], cells=[False, True, False])
+        result = segment.segment(doc, filter_table_numeric=True)
+        self.assertEqual([q.number for q in result.questions], ["1", "2"])
+        self.assertEqual(numbers(doc), ["1", "0", "2"])
 
 
 if __name__ == "__main__":

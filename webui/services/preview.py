@@ -19,7 +19,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: webui 像素级预览引擎
-# description: 预览渲染（DOCX→PDF→PNG）+ 内容指纹缓存；与导出共享渲染产物。
+# description: DOCX、PDF、逐页位图与内容指纹缓存，后台从只读事务重验渲染证据。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -32,12 +32,11 @@ import json
 import time
 from pathlib import Path
 
-from bank import db as _bdb
 from bank import export as _export
 from bank import paper as _paper
 from bank import export_content as _content
 
-from .. import config, errors
+from .. import config, db, errors
 
 #: 缓存根目录。
 CACHE_ROOT: Path = config.PREVIEW_CACHE_DIR
@@ -66,10 +65,8 @@ def payload_key(payload: dict) -> str:
 
 
 def current_payload(paper_id, answer_mode, template, *, key=None, expected_content_digest=None):
-    conn=_bdb.connect_readonly(config.get_db_path())
-    try:
+    with db.read_conn() as conn:
         payload=_paper.build_export_payload(conn,paper_id,answer_mode=answer_mode,template=template)
-    finally:conn.close()
     if (key is not None and payload_key(payload)!=key) or (expected_content_digest is not None and payload['content_digest']!=expected_content_digest):
         raise _content.ExportEvidenceStale(payload['diagnostics'])
     _content.require_export_allowed(payload['diagnostics'],payload['answer_mode'])
@@ -243,8 +240,7 @@ def render(paper_id: int, answer_mode: str | None, template: str | None,
     cdir = cache_dir(key)
     cdir.mkdir(parents=True, exist_ok=True)
 
-    conn = _bdb.connect_readonly(config.get_db_path())
-    try:
+    with db.read_conn() as conn:
         payload = _paper.build_export_payload(conn, paper_id, answer_mode=answer_mode, template=template)
         _content.require_export_allowed(payload['diagnostics'],payload['answer_mode'])
         if payload_key(payload)!=key:raise _content.ExportEvidenceStale(payload['diagnostics'])
@@ -254,8 +250,6 @@ def render(paper_id: int, answer_mode: str | None, template: str | None,
 
         plan = _export.build_document_plan(payload, template=template,
                                            media_resolver=_resolver)
-    finally:
-        conn.close()
 
     written, bridge = _generate_docx(plan, key)
 

@@ -95,8 +95,8 @@ function PaperExportPage({ paperId }: { paperId: number }) {
 
   if (paperId <= 0) {
     return (
-      <Box>
-        <Typography variant="h6" component="h1" gutterBottom>
+      <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
+        <Typography className="qb-page-title" variant="h5" component="h1" sx={{ mb: 2 }}>
           试卷预览
         </Typography>
         <EmptyState
@@ -118,9 +118,9 @@ function PaperExportPage({ paperId }: { paperId: number }) {
       : allQuestions.filter((q) => !q.answer || !q.answer.trim()).length
 
   return (
-    <Box sx={{ maxWidth: 1200 }}>
-      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 0.5 }}>
-        <Typography variant="h6" component="h1">
+    <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
+      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+        <Typography className="qb-page-title" variant="h5" component="h1">
           试卷预览 · {paperQ.data?.title ?? `试卷 #${paperId}`}
         </Typography>
         {/* 三态文案与导出抽屉**同源**（exportGateState + describeExportGate）。 */}
@@ -140,12 +140,12 @@ function PaperExportPage({ paperId }: { paperId: number }) {
           onClick={() => navigate({ pathname: '/builder', search: location.search }, { state: { ...(location.state ?? {}), openExportForPaperId: paperId } })}
           data-testid="back-to-builder"
         >
-          回到组卷工作台
+          到工作台导出
         </Button>
       </Stack>
 
       {summary && (
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
           <Chip size="small" variant="outlined" label={`题数 ${summary.item_count}`} />
           <Chip size="small" variant="outlined" label={`总分 ${summary.total_score}`} />
           {/* T04：这两个是**试卷内的聚合计数**，不是需要立刻行动的状态 → 中性描边，
@@ -156,30 +156,15 @@ function PaperExportPage({ paperId }: { paperId: number }) {
         </Stack>
       )}
 
-      {paperQ.isError && <ErrorState error={paperQ.error} title="指定试卷加载失败" onRetry={() => paperQ.refetch()} />}
-      {exportDataQ.isFetching && <Alert severity="info">正在检查当前锁定内容…</Alert>}
-      {exportDataQ.isError && (
-        <ErrorState
-          error={exportDataQ.error}
-          title="内容检查失败"
-          onRetry={refreshDiagnostics}
-        />
-      )}
-      {exportDataQ.data && <ExportDiagnosticsPanel paperId={paperId} data={exportDataQ.data} readOnly />}
-      {envFail !== null && contentAllowed && (
-        <Alert severity="warning" sx={{ mb: 1 }}>
-          当前环境无法生成像素预览（原因：{describeEnvFailure(envFail)}）。请查看下方结构预览，回到工作台后进行导出确认。
-          <Button onClick={() => setTab(1)}>查看当前结构预览</Button>
-        </Alert>
-      )}
       {/* 预览模式及模板只影响当前预览，不写回试卷。 */}
-      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+      <Paper className="qb-surface" elevation={0} component="section" sx={{ p: { xs: 2, sm: 2.5 }, mb: 2 }}>
+        <Typography component="h2" className="qb-section-title" variant="h6" sx={{ mb: 1.5 }}>预览版式</Typography>
         <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap alignItems="center">
           <Box>
             <Typography variant="caption" color="text.secondary">
               答案模式
             </Typography>
-            <Select size="small" value={answerMode ?? '学生版'} onChange={(e) => setAnswerMode(e.target.value)} sx={{ minWidth: 140, display: 'block' }}>
+            <Select inputProps={{ 'aria-label': '答案模式' }} size="small" value={answerMode ?? '学生版'} onChange={(e) => setAnswerMode(e.target.value)} sx={{ minWidth: 140, display: 'block' }}>
               {ANSWER_MODES.map((m) => (
                 <MenuItem key={m} value={m}>
                   {m}
@@ -191,7 +176,7 @@ function PaperExportPage({ paperId }: { paperId: number }) {
             <Typography variant="caption" color="text.secondary">
               模板
             </Typography>
-            <Select size="small" value={template ?? '考试'} onChange={(e) => setTemplate(e.target.value)} sx={{ minWidth: 120, display: 'block' }}>
+            <Select inputProps={{ 'aria-label': '模板' }} size="small" value={template ?? '考试'} onChange={(e) => setTemplate(e.target.value)} sx={{ minWidth: 120, display: 'block' }}>
               {TEMPLATES.map((t) => (
                 <MenuItem key={t} value={t}>
                   {t}
@@ -210,13 +195,29 @@ function PaperExportPage({ paperId }: { paperId: number }) {
           </Button>
         </Stack>
         {gateState === 'locked' && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>{describePreviewRetention()}</Typography>}
-        {paperQ.data?.answer_mode === '答案解析版' && noAnswerCount > 0 && (
+        {answerMode === '答案解析版' && noAnswerCount > 0 && (
           <Alert severity="warning" sx={{ mt: 1 }}>
             当前为「答案解析版」，但卷中有 {noAnswerCount} 题无答案；导出时这些题只会显示题干（库中无答案的题不会被硬造）。
           </Alert>
         )}
       </Paper>
 
+      {paperQ.isError && <ErrorState error={paperQ.error} title="指定试卷加载失败" onRetry={() => paperQ.refetch()} />}
+      {exportDataQ.isFetching && <Alert severity="info">正在检查当前锁定内容…</Alert>}
+      {exportDataQ.isError && (
+        <ErrorState
+          error={exportDataQ.error}
+          title="内容检查失败"
+          onRetry={refreshDiagnostics}
+        />
+      )}
+      {exportDataQ.data && <ExportDiagnosticsPanel paperId={paperId} data={exportDataQ.data} readOnly />}
+      {envFail !== null && contentAllowed && (
+        <Alert severity="warning" sx={{ mb: 1 }}>
+          当前环境无法生成像素预览（原因：{describeEnvFailure(envFail)}）。请查看下方结构预览，回到工作台后进行导出确认。
+          <Button onClick={() => setTab(1)}>查看当前结构预览</Button>
+        </Alert>
+      )}
       {/* 过期横幅：保留旧图 + 重新锁定（§Q4） */}
       {previewPages.length > 0 && !unlocked && (
         <Alert severity="warning" icon={<WarningAmberIcon />} sx={{ mb: 2 }}>
@@ -225,7 +226,7 @@ function PaperExportPage({ paperId }: { paperId: number }) {
       )}
 
       {/* 预览区（先预览再导出） */}
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper className="qb-surface" elevation={0} component="section" sx={{ px: { xs: 1, sm: 2 }, pb: 2, minWidth: 0 }}>
         <Tabs value={tab} onChange={(_e, v) => setTab(v)} sx={{ mb: 2 }}>
           <Tab label="像素预览" />
           <Tab label="内容结构预览" />

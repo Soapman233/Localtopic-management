@@ -25,7 +25,7 @@ vi.mock('../../src/app/auth/AuthProvider', () => ({
 
 // 只借用默认落地页常量，避免把整个 router（含 createHashRouter 副作用）拉进用例。
 vi.mock('../../src/router', () => ({
-  DEFAULT_LANDING_PATH: '/builder',
+  DEFAULT_LANDING_PATH: '/workbench',
 }))
 
 /** 基础上下文：线上版、已就绪、未登录。 */
@@ -44,7 +44,7 @@ function renderLogin() {
     <MemoryRouter initialEntries={['/login']}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/builder" element={<div>组卷工作台落地页</div>} />
+        <Route path="/workbench" element={<div>组卷工作台落地页</div>} />
       </Routes>
     </MemoryRouter>,
   )

@@ -25,6 +25,7 @@ export const ErrorCode = {
   InvalidCsv: 40005,
   InvalidSettings: 40006,
   InvalidRevision: 40007,
+  InvalidBlueprint: 40010,
   // ---- 401 未授权（线上部署版鉴权）----
   Unauthorized: 40101,
   // ---- 403 权限不足（线上部署版鉴权：已登录但角色不允许该操作）----
@@ -44,6 +45,9 @@ export const ErrorCode = {
   NeedConfirm: 40903,
   ExportContentBlocked: 40904,
   ExportEvidenceStale: 40905,
+  BlueprintShortage: 40907,
+  BlueprintChanged: 40908,
+  BlueprintIntent: 40909,
   // ---- 500 内部错误 ----
   Internal: 50001,
 } as const
@@ -58,6 +62,10 @@ const FALLBACK_MESSAGES: Record<number, string> = {
   [ErrorCode.InvalidScore]: '分值不合法。',
   [ErrorCode.InvalidCsv]: '导入的文件格式不正确，请检查后重试。',
   [ErrorCode.InvalidSettings]: '设置有误，请检查后重试。',
+  [ErrorCode.InvalidBlueprint]: '请核对蓝图名称、题型、题数和分值。',
+  [ErrorCode.BlueprintShortage]: '候选题不足，请调整要求后重新预览。',
+  [ErrorCode.BlueprintChanged]: '题库内容已变化，请重新预览配题。',
+  [ErrorCode.BlueprintIntent]: '原生成请求已失效，请重新预览并确认。',
   [ErrorCode.InvalidRevision]: '修订请求不合法。',
   [ErrorCode.Unauthorized]: '未授权：请确认访问权限后重试。',
   [ErrorCode.PermissionDenied]: '你的账号权限不足，不能执行这个操作。如需权限请联系管理员。',

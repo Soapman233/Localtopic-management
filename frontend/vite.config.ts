@@ -10,7 +10,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8720',
-        changeOrigin: true,
+        changeOrigin: false, // 本机导入校验浏览器 Origin 与 Host 的有效端口。
       },
     },
   },

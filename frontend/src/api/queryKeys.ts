@@ -31,6 +31,7 @@ export const ROOT = {
   questionVersion: 'question-version',
   paper: 'paper',
   papers: 'papers',
+  blueprintOptions: 'blueprint-options',
   exportData: 'export-data',
   job: 'job',
   labels: 'labels',
@@ -65,6 +66,8 @@ export const qk = {
   // ---- 试卷 / 组卷 ----
   paper: (id: number | null) => [ROOT.paper, id] as const,
   paperRoot: () => [ROOT.paper] as const,
+  blueprintOptions: (subject?: string) => subject === undefined
+    ? [ROOT.blueprintOptions] as const : [ROOT.blueprintOptions, subject] as const,
   papers: () => [ROOT.papers] as const,
   /** 导出数据域根前缀（失效整域）。 */
   exportDataRoot: () => [ROOT.exportData] as const,

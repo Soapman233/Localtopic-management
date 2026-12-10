@@ -12,19 +12,20 @@
  * 文案刻意**不区分**「用户名不存在」与「密码错误」——后端统一返回同一句话，
  * 避免被用来枚举用户名。
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
-import LoginIcon from '@mui/icons-material/Login'
+import ArrowForward from '@mui/icons-material/ArrowForward'
+import { BankBrand } from '../components/BankBrand'
+import { documentTitleForPath } from '../app/routeMetadata'
+import teachingDesk from '../assets/teaching-desk.webp'
 import { useAuth } from '../app/auth/AuthProvider'
 import { describeApiError } from '../api/errors'
 import { DEFAULT_LANDING_PATH } from '../router'
@@ -41,6 +42,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
 
   // 登录成功后回到「被拦下的那个页面」，而不是一律回首页。
+  useEffect(() => { document.title = documentTitleForPath('/login') }, [])
   const from = (location.state as { from?: string } | null)?.from ?? DEFAULT_LANDING_PATH
 
   const submit = async (e: React.FormEvent) => {
@@ -76,19 +78,19 @@ export default function LoginPage() {
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: 'background.default',
-        p: 2,
-      }}
-    >
-      <Card sx={{ width: '100%', maxWidth: 420 }}>
-        <CardContent>
-          <Typography variant="h5" component="h1" gutterBottom>
+    <Box component="main" sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', p: { xs: 2, md: 4 } }}>
+      <Box className="qb-surface" sx={{ width: '100%', maxWidth: 920, display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, overflow: 'hidden' }}>
+        <Box sx={{ bgcolor: 'var(--qb-hero)', display: { xs: 'none', md: 'flex' }, flexDirection: 'column', justifyContent: 'space-between' }}>
+          <Box sx={{ p: 4 }}><BankBrand />
+            <Typography className="qb-section-title" component="p" sx={{ mt: 4 }}>教师命题工作区</Typography>
+            <Typography color="text.secondary" sx={{ mt: 1 }}>检索校本题目，编排试卷，预览并导出。</Typography>
+          </Box>
+          <Box component="img" className="qb-brand-art" alt="" src={teachingDesk} width="840" height="560" sx={{ display: 'block', width: '100%', height: 'auto' }} />
+        </Box>
+        <Box sx={{ alignSelf: 'center', p: { xs: 3, sm: 5 } }}>
+          <Box sx={{ mb: 4, display: { md: 'none' } }}><BankBrand compact /></Box>
+          <Typography className="qb-page-title" component="h1" sx={{ mb: 2 }}>
             登录题库
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -124,7 +126,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 variant="contained"
-                startIcon={<LoginIcon />}
+                endIcon={<ArrowForward />}
                 disabled={submitting || !username.trim() || !password}
                 data-testid="login-submit"
               >
@@ -132,8 +134,8 @@ export default function LoginPage() {
               </Button>
             </Stack>
           </Box>
-        </CardContent>
-      </Card>
+        </Box>
+      </Box>
     </Box>
   )
 }

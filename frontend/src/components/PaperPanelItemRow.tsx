@@ -84,18 +84,16 @@ export function SortableItemRow({
         alignItems: 'flex-start',
         gap: 0.5,
         p: 0.75,
-        borderRadius: 1,
-        border: '1px solid',
-        borderColor: isStale(item) ? 'warning.main' : 'divider',
-        bgcolor: 'background.paper',
-        mb: 0.75,
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        '&:hover, &:focus-within': { bgcolor: 'action.hover' },
       }}
     >
       <Tooltip title="拖拽排序">
         <DragIndicatorIcon
           fontSize="small"
           // P5-3 触达尺寸（SC 2.5.8）：20×20 的拖拽把手补 2px 透明内边距到 24×24（content-box 不放大图标）。
-          sx={{ color: 'text.disabled', mt: 0.25, cursor: 'grab', boxSizing: 'content-box', p: 0.25 }}
+          sx={{ color: 'text.secondary', mt: 0.25, cursor: 'grab', boxSizing: 'content-box', p: 0.25 }}
           {...attributes}
           {...listeners}
         />
@@ -110,7 +108,7 @@ export function SortableItemRow({
           </Typography>
           <Chip
             size="small"
-            variant={item.score == null ? 'outlined' : 'filled'}
+            variant="outlined"
             color={item.score == null ? 'default' : 'primary'}
             label={item.score == null ? '未设分' : `${item.score} 分`}
             onClick={onScore}

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildTheme, tokens } from '../../src/theme'
+import matrix from '../visual/contrast-pairs.json'
 
 /**
  * 对比度漂移守卫（P5-2）。
@@ -42,6 +43,32 @@ function contrast(a: string, b: string): number {
 }
 
 const SEMANTIC = ['success', 'warning', 'error'] as const
+
+function cssRoles(theme: ReturnType<typeof buildTheme>) {
+  return (theme.components!.MuiCssBaseline!.styleOverrides as Record<string, Record<string, string>>)[':root']
+}
+
+describe('主色的界面角色', () => {
+  for (const dark of [false, true]) {
+    it(`${dark ? '深' : '浅'}色的品牌面、选中项与局部预览共享实际配色`, () => {
+      const blue = buildTheme({ dark })
+      const green = buildTheme({ primary: '#15803D', dark })
+      const colors = matrix.colors
+      const expected = dark
+        ? [colors.darkGreenText, colors.darkGreenHero, colors.darkGreenSelected]
+        : [colors.greenText, colors.greenHero, colors.greenSelected]
+      const css = cssRoles(green)
+      expect([css['--qb-accent'], css['--qb-hero'], css['--qb-select']]).toEqual(expected)
+      expect(cssRoles(blue)['--qb-hero']).toBe(dark ? colors.darkHero : colors.hero)
+      expect(cssRoles(blue)['--qb-select']).toBe(dark ? colors.darkSelected : colors.selected)
+      expect(green.components!.MuiScopedCssBaseline!.styleOverrides!.root).toMatchObject(css)
+      expect(green.components!.MuiMenuItem!.styleOverrides!.root).toMatchObject({
+        '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': { color: green.palette.primary.main, backgroundColor: css['--qb-select'] },
+      })
+      expect(css['--qb-fill']).toBe(green.palette.primary.dark)
+    })
+  }
+})
 
 describe('主题对比度（WCAG AA 4.5:1）', () => {
   for (const dark of [false, true]) {
@@ -109,6 +136,10 @@ describe('主题对比度（WCAG AA 4.5:1）', () => {
         // 作文字：承载底（卡片 + 页面底）上均达标
         expect(contrast(main, t.palette.background.paper), label).toBeGreaterThanOrEqual(4.5)
         expect(contrast(main, t.palette.background.default), label).toBeGreaterThanOrEqual(4.5)
+        for (const bg of ['--qb-select', '--qb-hero']) {
+          expect(contrast(main, cssRoles(t)[bg]), label + bg).toBeGreaterThanOrEqual(4.5)
+          expect(contrast(t.palette.text.secondary, cssRoles(t)[bg]), label + bg).toBeGreaterThanOrEqual(4.5)
+        }
         // 压主色底的字（顶栏/实心按钮/分页选中）达标
         expect(contrast(contrastText, fill), label).toBeGreaterThanOrEqual(4.5)
       }

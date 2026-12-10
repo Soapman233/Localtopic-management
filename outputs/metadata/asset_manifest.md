@@ -1,7 +1,7 @@
 # 交付资产元数据清单
 
-- 生成时间：2026-10-11T16:14:55.143853+08:00
-- 资产数量：168
+- 生成时间：2026-12-10T17:48:48.043308+08:00
+- 资产数量：254
 - 版本策略：**阶段制，暂用 0.x（首次交付 0.1.0）**
 - `author`：统一 `待补充`（用户明确要求）
 - `created` / `modified`：文件系统时间（ISO 8601，带时区），相同则如实写相同值。
@@ -11,7 +11,7 @@
 | outputs-handoff-R-复核公式分类-md | `outputs/handoff/R-复核公式分类.md` | R复核公式分类交接 | 交付报告 | 交付报告 | 0.1.0 | 15714 | 2026-10-10T15:05:41.936071+08:00 | 2026-10-10T15:06:56.081346+08:00 | 公式、交接 |
 | outputs-handoff-A-复核公式契约冻结-md | `outputs/handoff/A-复核公式契约冻结.md` | A复核公式契约冻结交接 | 交付报告 | 交付报告 | 0.1.0 | 9890 | 2026-10-10T15:07:33.759580+08:00 | 2026-10-10T16:14:35.748781+08:00 | 公式、交接 |
 | outputs-handoff-T-复核公式验证-md | `outputs/handoff/T-复核公式验证.md` | T复核公式独立验证交接 | 交付报告 | 交付报告 | 0.1.0 | 15440 | 2026-10-10T16:58:59.604810+08:00 | 2026-10-10T16:58:59.604810+08:00 | 公式、交接 |
-| frontend-src-pages-FormulaReviewPage-tsx | `frontend/src/pages/FormulaReviewPage.tsx` | 复核公式队列页 | Web界面 | Web界面 | 0.1.0 | 11991 | 2026-10-07T12:40:15.177934+08:00 | 2026-10-11T15:29:59.775251+08:00 | 复核、界面 |
+| frontend-src-pages-FormulaReviewPage-tsx | `frontend/src/pages/FormulaReviewPage.tsx` | 复核公式队列页 | Web界面 | Web界面 | 0.1.0 | 23152 | 2026-10-13T23:25:01.262771+08:00 | 2026-12-10T14:06:00.684738+08:00 | 复核、界面 |
 | tests-test-mtef-strict-records-py | `tests/test_mtef_strict_records.py` | 严格v5记录兼容测试 | 测试 | 测试 | 0.1.0 | 3517 | 2026-10-10T16:20:21.441657+08:00 | 2026-10-10T16:20:21.442663+08:00 | 公式、验证 |
 | outputs-handoff-D-复核公式修复-md | `outputs/handoff/D-复核公式修复.md` | D复核公式修复交接 | 交付报告 | 交付报告 | 0.1.0 | 12756 | 2026-10-10T16:35:19.168970+08:00 | 2026-10-10T17:01:38.856548+08:00 | 公式、交接 |
 | outputs-formula-rdt-20261010-README-md | `outputs/formula-rdt-20261010/README.md` | 复核公式分类与修复索引 | 交付报告 | 交付报告 | 0.1.0 | 4861 | 2026-10-10T16:35:19.012677+08:00 | 2026-10-10T17:03:28.854785+08:00 | 公式、验证 |
@@ -30,15 +30,15 @@
 | pipeline-docx-scan-py | `pipeline/docx_scan.py` | DOCX 结构扫描 | 阶段1-预处理 | 阶段1 | 0.1.0 | 12780 | 2026-10-06T13:48:43.039615+08:00 | 2026-10-10T11:39:46.451066+08:00 | DOCX、扫描、OMML、MathType、公式统计 |
 | pipeline-omml-py | `pipeline/omml.py` | OMML 解析与转换 | 阶段1-预处理 | 阶段1 | 0.1.0 | 11240 | 2026-10-06T13:46:50.391500+08:00 | 2026-10-06T13:46:50.392500+08:00 | OMML、公式、LaTeX、解析 |
 | pipeline-mtef-conv-py | `pipeline/mtef_conv.py` | MTEF / MathType 转换 | 阶段1-预处理 | 阶段1 | 0.1.0 | 9138 | 2026-10-06T13:48:29.355584+08:00 | 2026-10-10T16:18:14.763401+08:00 | MathType、MTEF、公式转换、待复核 |
-| pipeline-segment-py | `pipeline/segment.py` | 题目切分 | 阶段1-预处理 | 阶段1 | 0.1.0 | 11281 | 2026-10-06T13:49:19.933114+08:00 | 2026-10-11T08:02:05.954380+08:00 | 切分、题号、分段、结构化 |
-| pipeline-stage1-py | `pipeline/stage1.py` | 阶段1 主管线 | 阶段1-预处理 | 阶段1 | 0.1.0 | 7057 | 2026-10-06T13:49:28.522004+08:00 | 2026-10-06T14:53:02.253909+08:00 | 阶段1、主管线、DOCX、结构化JSON |
-| pipeline-README-md | `pipeline/README.md` | pipeline 模块说明 | 阶段1-预处理/文档 | 阶段1 | 0.1.0 | 6030 | 2026-10-06T13:51:18.938989+08:00 | 2026-10-06T15:04:52.532122+08:00 | 阶段1、预处理、说明文档 |
+| pipeline-segment-py | `pipeline/segment.py` | 题目切分 | 阶段1-预处理 | 阶段1 | 0.1.0 | 10769 | 2026-10-06T13:49:19.933114+08:00 | 2026-12-09T22:00:49.430128+08:00 | 切分、题号、分段、结构化 |
+| pipeline-stage1-py | `pipeline/stage1.py` | 阶段1 主管线 | 阶段1-预处理 | 阶段1 | 0.1.0 | 7171 | 2026-10-06T13:49:28.522004+08:00 | 2026-12-10T00:12:04.769796+08:00 | 阶段1、主管线、DOCX、结构化JSON |
+| pipeline-README-md | `pipeline/README.md` | pipeline 模块说明 | 阶段1-预处理/文档 | 阶段1 | 0.1.0 | 7250 | 2026-10-06T13:51:18.938989+08:00 | 2026-12-09T22:31:51.977466+08:00 | 阶段1、预处理、说明文档 |
 | bank-init-py | `bank/__init__.py` | bank 包入口 | 阶段2-题库 | 阶段2 | 0.1.0 | 1816 | 2026-10-06T14:56:12.357852+08:00 | 2026-10-06T23:09:38.805887+08:00 | 阶段2、题库、包入口 |
 | bank-db-py | `bank/db.py` | SQLite 数据模型 | 阶段2-题库 | 阶段2 | 0.1.0 | 14687 | 2026-10-06T14:56:36.920172+08:00 | 2026-10-07T00:02:02.750025+08:00 | SQLite、schema、数据模型、建库、试卷表 |
-| bank-importer-py | `bank/importer.py` | JSON 导入器 | 阶段2-题库 | 阶段2 | 0.1.0 | 19690 | 2026-10-06T14:56:58.494880+08:00 | 2026-10-07T09:01:17.666119+08:00 | 导入、幂等、版本管理、待复核 |
+| bank-importer-py | `bank/importer.py` | JSON 导入器 | 阶段2-题库 | 阶段2 | 0.1.0 | 22418 | 2026-10-06T14:56:58.494880+08:00 | 2026-12-09T22:36:20.208135+08:00 | 导入、幂等、版本管理、待复核 |
 | bank-latexnorm-py | `bank/latexnorm.py` | LaTeX 表示规范化 | 阶段2-题库 | 阶段2 | 0.1.0 | 9882 | 2026-10-07T09:00:50.609890+08:00 | 2026-10-10T11:44:54.664665+08:00 | LaTeX、规范化、U+转义、定界符、幂等迁移 |
-| bank-metadata-py | `bank/metadata.py` | 元数据提取 | 阶段2-题库 | 阶段2 | 0.1.0 | 7472 | 2026-10-06T14:56:27.140830+08:00 | 2026-10-06T15:00:49.877696+08:00 | 元数据、年级、教材、章节、题型 |
-| bank-enrich-py | `bank/enrich.py` | 元数据补全 | 阶段2-题库 | 阶段2 | 0.1.0 | 38712 | 2026-10-06T19:09:10.638957+08:00 | 2026-10-07T12:45:38.639956+08:00 | 元数据补全、provenance、知识点、幂等迁移、覆盖率口径 |
+| bank-metadata-py | `bank/metadata.py` | 元数据提取 | 阶段2-题库 | 阶段2 | 0.1.0 | 8606 | 2026-10-06T14:56:27.140830+08:00 | 2026-12-10T00:12:04.767792+08:00 | 元数据、年级、教材、章节、题型 |
+| bank-enrich-py | `bank/enrich.py` | 元数据补全 | 阶段2-题库 | 阶段2 | 0.1.0 | 40032 | 2026-10-06T19:09:10.638957+08:00 | 2026-12-10T00:12:04.768796+08:00 | 元数据补全、provenance、知识点、幂等迁移、覆盖率口径 |
 | bank-labels-py | `bank/labels.py` | 知识点复核工作流 | 阶段2-题库 | 阶段2 | 0.1.0 | 20859 | 2026-10-06T21:16:37.386085+08:00 | 2026-10-07T11:21:08.868513+08:00 | 知识点复核、review_status、确认否决、CSV导出导入 |
 | bank-query-py | `bank/query.py` | 查询接口 | 阶段2-题库 | 阶段2 | 0.1.0 | 32450 | 2026-10-06T14:57:46.318827+08:00 | 2026-10-10T13:12:35.561954+08:00 | 检索、中文分词、筛选、统计、查询计划、FTS、has_answer、LIKE转义 |
 | bank-answers-py | `bank/answers.py` | 答案 / 解析抽取 | 阶段2-题库 | 阶段2 | 0.1.0 | 29026 | 2026-10-06T21:59:26.518520+08:00 | 2026-10-06T22:34:12.988914+08:00 | 答案抽取、解析抽取、内联拆分、配对对齐、题号佐证、可疑复核、provenance |
@@ -47,46 +47,46 @@
 | bank-paper-py | `bank/paper.py` | 组卷 | 阶段3-组卷 | 阶段3 | 0.1.0 | 55526 | 2026-10-06T21:37:50.704384+08:00 | 2026-10-10T22:02:43.857078+08:00 | 组卷、试卷、大题分组、题序、分值、快照锁定、导出数据 |
 | bank-export-py | `bank/export.py` | 试卷导出 | 阶段4-导出 | 阶段4 | 0.5.0 | 107931 | 2026-10-06T22:46:30.311375+08:00 | 2026-10-11T13:39:36.363935+08:00 | 导出、DOCX、PDF、OMML、公式可编辑、模板、双客户端验证、WPS、Word、进程内HTTP、瞬时错误重试、页边距、行距、页码页脚、图片自适应尺寸、宽高比、keepNext、图片不居中、图片不分页、空段合并、题间距、段后间距、图片留白、间距常量、控制字符、制表符、TAB、哨兵、bridge_safe_text、w:tab、制表位停靠点、选项标签、is_option_label_segments、选项与配图同页 |
 | bank-README-md | `bank/README.md` | bank 模块说明 | 阶段2-题库/文档 | 阶段2 | 0.1.0 | 43287 | 2026-10-06T15:04:43.976422+08:00 | 2026-10-09T11:05:13.254884+08:00 | 阶段2、题库、说明文档、元数据补全、组卷 |
-| bank-edit-py | `bank/edit.py` | 题目编辑与留版 | Web界面/阶段2-题库 | Web界面 | 0.1.0 | 26633 | 2026-10-07T11:20:52.380855+08:00 | 2026-10-07T11:27:02.349855+08:00 | 在线编辑、留版、版本快照、content_hash 冲突、FTS、难度标注 |
+| bank-edit-py | `bank/edit.py` | 题目编辑与留版 | Web界面/阶段2-题库 | Web界面 | 0.1.0 | 27159 | 2026-10-07T11:20:52.380855+08:00 | 2026-12-10T00:12:04.767792+08:00 | 在线编辑、留版、版本快照、content_hash 冲突、FTS、难度标注 |
 | bank-review-py | `bank/review.py` | 待复核公式队列 | Web界面/阶段2-题库 | Web界面 | 0.1.0 | 2605 | 2026-10-07T11:20:52.380855+08:00 | 2026-10-07T11:20:52.380855+08:00 | 待复核、review_queue、公式、标记已处理 |
 | webui-init-py | `webui/__init__.py` | webui 包入口 | Web界面 | Web界面 | 0.1.0 | 1606 | 2026-10-07T11:18:38.098820+08:00 | 2026-10-07T11:18:38.098820+08:00 | Web界面、FastAPI、包入口 |
 | webui-config-py | `webui/config.py` | webui 配置与环境自检 | Web界面 | Web界面 | 0.1.0 | 11378 | 2026-10-07T11:18:38.098820+08:00 | 2026-10-11T15:36:47.087573+08:00 | 配置、设置、环境自检、editor_sdk、Office、降级 |
-| webui-db-py | `webui/db.py` | webui 连接工厂 | Web界面 | Web界面 | 0.1.0 | 3529 | 2026-10-07T11:18:38.098820+08:00 | 2026-10-07T11:18:38.101822+08:00 | 连接工厂、写锁、busy_timeout、SQLite |
-| webui-errors-py | `webui/errors.py` | webui 统一错误处理 | Web界面 | Web界面 | 0.1.0 | 11110 | 2026-10-07T11:18:38.098820+08:00 | 2026-10-10T21:51:51.112910+08:00 | 错误处理、统一响应、异常处理器、错误码 |
-| webui-schemas-py | `webui/schemas.py` | webui 请求/响应模型 | Web界面 | Web界面 | 0.1.0 | 8245 | 2026-10-07T11:18:38.098820+08:00 | 2026-10-10T21:51:51.798892+08:00 | Pydantic、请求模型、响应模型、契约 |
+| webui-db-py | `webui/db.py` | webui 连接工厂 | Web界面 | Web界面 | 0.1.0 | 4067 | 2026-10-07T11:18:38.098820+08:00 | 2026-12-09T21:51:04.508725+08:00 | 连接工厂、写锁、busy_timeout、SQLite |
+| webui-errors-py | `webui/errors.py` | webui 统一错误处理 | Web界面 | Web界面 | 0.1.0 | 17730 | 2026-10-11T20:16:11.423350+08:00 | 2026-12-09T21:49:23.205394+08:00 | 错误处理、统一响应、异常处理器、错误码 |
+| webui-schemas-py | `webui/schemas.py` | webui 请求/响应模型 | Web界面 | Web界面 | 0.1.0 | 9492 | 2026-10-07T11:18:38.098820+08:00 | 2026-12-10T00:12:04.769796+08:00 | Pydantic、请求模型、响应模型、契约 |
 | webui-jobs-py | `webui/jobs.py` | webui 作业管理器 | Web界面 | Web界面 | 0.1.0 | 5191 | 2026-10-07T11:18:38.098820+08:00 | 2026-10-07T11:33:00.529856+08:00 | 作业队列、单线程、预览导出、串行 |
-| webui-app-py | `webui/app.py` | webui FastAPI 应用工厂 | Web界面 | Web界面 | 0.1.0 | 4621 | 2026-10-07T11:18:49.655335+08:00 | 2026-10-11T15:06:41.741040+08:00 | FastAPI、应用工厂、静态托管、健康检查 |
+| webui-app-py | `webui/app.py` | webui FastAPI 应用工厂 | Web界面 | Web界面 | 0.1.0 | 10326 | 2026-10-11T20:16:11.332471+08:00 | 2026-12-10T00:12:04.769796+08:00 | FastAPI、应用工厂、静态托管、健康检查 |
 | webui-main-py | `webui/__main__.py` | webui 一键启动器 | Web界面 | Web界面 | 0.1.0 | 5560 | 2026-10-07T11:18:49.655335+08:00 | 2026-10-11T15:06:57.470339+08:00 | 一键启动、uvicorn、幂等迁移、环境自检 |
-| webui-routers-init-py | `webui/routers/__init__.py` | webui 路由聚合 | Web界面 | Web界面 | 0.1.0 | 1024 | 2026-10-07T11:18:49.656335+08:00 | 2026-10-07T11:35:42.341576+08:00 | 路由、聚合、包入口、47端点 |
+| webui-routers-init-py | `webui/routers/__init__.py` | webui 路由聚合 | Web界面 | Web界面 | 0.1.0 | 1082 | 2026-10-07T11:18:49.656335+08:00 | 2026-12-09T21:39:28.316982+08:00 | 路由、聚合、包入口、47端点 |
 | webui-routers-search-py | `webui/routers/search.py` | webui 检索路由 | Web界面 | Web界面 | 0.1.0 | 3595 | 2026-10-07T11:35:01.763194+08:00 | 2026-10-07T11:54:59.492650+08:00 | 检索路由、search、facets、待补充桶 |
 | webui-routers-questions-py | `webui/routers/questions.py` | webui 单题路由 | Web界面 | Web界面 | 0.1.0 | 3109 | 2026-10-07T11:35:06.654727+08:00 | 2026-10-07T11:35:06.654727+08:00 | 单题路由、编辑、版本、媒体、难度 |
-| webui-routers-papers-py | `webui/routers/papers.py` | webui 试卷路由 | Web界面 | Web界面 | 0.1.0 | 6214 | 2026-10-07T11:35:13.331931+08:00 | 2026-10-10T21:51:51.569773+08:00 | 试卷路由、组卷、分值、大题、快照 |
+| webui-routers-papers-py | `webui/routers/papers.py` | webui 试卷路由 | Web界面 | Web界面 | 0.1.0 | 6267 | 2026-10-07T11:35:13.331931+08:00 | 2026-12-09T21:49:23.206394+08:00 | 试卷路由、组卷、分值、大题、快照 |
 | webui-routers-export-py | `webui/routers/export.py` | webui 预览/导出路由 | Web界面 | Web界面 | 0.1.0 | 3033 | 2026-10-07T11:35:19.487111+08:00 | 2026-10-10T21:52:54.719825+08:00 | 预览路由、导出路由、作业轮询、PNG |
 | webui-routers-labels-py | `webui/routers/labels.py` | webui 知识点复核路由 | Web界面 | Web界面 | 0.1.0 | 3410 | 2026-10-07T11:35:24.800579+08:00 | 2026-10-07T11:35:24.801577+08:00 | 知识点路由、复核、决策、CSV |
 | webui-routers-review-py | `webui/routers/review.py` | webui 待复核队列路由 | Web界面 | Web界面 | 0.1.0 | 1978 | 2026-10-07T11:35:28.344817+08:00 | 2026-10-09T11:05:14.824809+08:00 | 待复核路由、队列、resolve |
-| webui-routers-sources-py | `webui/routers/sources.py` | webui 来源文件路由 | Web界面 | Web界面 | 0.1.0 | 1689 | 2026-10-07T11:35:31.808854+08:00 | 2026-10-07T11:35:31.809859+08:00 | 来源路由、影响预检、文件级元数据 |
+| webui-routers-sources-py | `webui/routers/sources.py` | webui 来源文件路由 | Web界面 | Web界面 | 0.1.0 | 2380 | 2026-10-07T11:35:31.808854+08:00 | 2026-12-10T00:12:04.769796+08:00 | 来源路由、影响预检、文件级元数据 |
 | webui-routers-stats-py | `webui/routers/stats.py` | webui 统计路由 | Web界面 | Web界面 | 0.1.0 | 969 | 2026-10-07T11:35:35.212704+08:00 | 2026-10-07T11:35:35.212704+08:00 | 统计路由、覆盖率 |
 | webui-routers-settings-py | `webui/routers/settings.py` | webui 系统设置路由 | Web界面 | Web界面 | 0.1.0 | 933 | 2026-10-07T11:35:38.899147+08:00 | 2026-10-07T11:35:38.899147+08:00 | 设置路由、settings |
 | webui-services-init-py | `webui/services/__init__.py` | webui 服务层包入口 | Web界面 | Web界面 | 0.1.0 | 1863 | 2026-10-07T11:18:49.655335+08:00 | 2026-10-07T11:33:55.399039+08:00 | 服务层、包入口、编排 |
 | webui-services-search-py | `webui/services/search.py` | webui 检索服务 | Web界面 | Web界面 | 0.1.0 | 7124 | 2026-10-07T11:34:00.301809+08:00 | 2026-10-10T13:12:35.563955+08:00 | 检索服务、筛选栏、严格模式、待补充桶、_missing、内容标志 |
-| webui-services-questions-py | `webui/services/questions.py` | webui 单题服务 | Web界面 | Web界面 | 0.1.0 | 4045 | 2026-10-07T11:34:06.037043+08:00 | 2026-10-07T11:34:06.037043+08:00 | 单题服务、编辑保存、媒体解析、难度 |
-| webui-services-papers-py | `webui/services/papers.py` | webui 试卷服务 | Web界面 | Web界面 | 0.1.0 | 13351 | 2026-10-07T11:34:15.588549+08:00 | 2026-10-10T21:51:51.347084+08:00 | 试卷服务、组卷、分值、快照、stale |
-| webui-services-preview-py | `webui/services/preview.py` | webui 像素级预览引擎 | Web界面 | Web界面 | 0.1.0 | 12182 | 2026-10-07T11:34:25.568365+08:00 | 2026-10-11T07:47:04.926253+08:00 | 预览引擎、像素级、缓存指纹、pypdfium2、PNG |
-| webui-services-export-svc-py | `webui/services/export_svc.py` | webui 预览/导出编排 | Web界面 | Web界面 | 0.1.0 | 10111 | 2026-10-07T11:34:34.751638+08:00 | 2026-10-10T22:02:02.256008+08:00 | 导出编排、作业、降级、缓存复用 |
+| webui-services-questions-py | `webui/services/questions.py` | webui 单题服务 | Web界面 | Web界面 | 0.1.0 | 4450 | 2026-10-07T11:34:06.037043+08:00 | 2026-12-09T21:49:23.206394+08:00 | 单题服务、编辑保存、媒体解析、难度 |
+| webui-services-papers-py | `webui/services/papers.py` | webui 试卷服务 | Web界面 | Web界面 | 0.1.0 | 12752 | 2026-10-07T11:34:15.588549+08:00 | 2026-12-09T21:49:23.206394+08:00 | 试卷服务、组卷、分值、快照、stale |
+| webui-services-preview-py | `webui/services/preview.py` | webui 像素级预览引擎 | Web界面 | Web界面 | 0.1.0 | 12043 | 2026-10-07T11:34:25.568365+08:00 | 2026-12-09T21:49:23.206394+08:00 | 预览引擎、像素级、缓存指纹、pypdfium2、PNG |
+| webui-services-export-svc-py | `webui/services/export_svc.py` | webui 预览/导出编排 | Web界面 | Web界面 | 0.1.0 | 9908 | 2026-10-07T11:34:34.751638+08:00 | 2026-12-09T21:49:23.207394+08:00 | 导出编排、作业、降级、缓存复用 |
 | webui-services-labels-svc-py | `webui/services/labels_svc.py` | webui 知识点复核服务 | Web界面 | Web界面 | 0.1.0 | 6627 | 2026-10-07T11:34:41.614964+08:00 | 2026-10-07T11:37:09.540989+08:00 | 复核服务、决策、CSV、归一化 |
 | webui-services-review-svc-py | `webui/services/review_svc.py` | webui 待复核队列服务 | Web界面 | Web界面 | 0.1.0 | 2525 | 2026-10-07T11:34:45.467910+08:00 | 2026-10-09T11:05:14.824809+08:00 | 待复核服务、队列、resolve |
-| webui-services-sources-svc-py | `webui/services/sources_svc.py` | webui 来源文件服务 | Web界面 | Web界面 | 0.1.0 | 2895 | 2026-10-07T11:34:50.350726+08:00 | 2026-10-07T11:34:50.350726+08:00 | 来源服务、影响预检、二次确认 |
+| webui-services-sources-svc-py | `webui/services/sources_svc.py` | webui 来源文件服务 | Web界面 | Web界面 | 0.1.0 | 2841 | 2026-10-07T11:34:50.350726+08:00 | 2026-12-10T00:12:04.769796+08:00 | 来源服务、影响预检、二次确认 |
 | webui-services-stats-svc-py | `webui/services/stats_svc.py` | webui 统计服务 | Web界面 | Web界面 | 0.1.0 | 1250 | 2026-10-07T11:34:53.693890+08:00 | 2026-10-07T11:34:53.693890+08:00 | 统计服务、覆盖率、分布 |
 | webui-services-settings-svc-py | `webui/services/settings_svc.py` | webui 系统设置服务 | Web界面 | Web界面 | 0.1.0 | 1035 | 2026-10-07T11:34:57.010226+08:00 | 2026-10-07T11:34:57.010226+08:00 | 设置服务、settings.json |
 | editions-local-启动题库-bat | `editions/local/启动题库.bat` | 题库一键启动脚本（本地运行版） | Web界面 | Web界面 | 0.1.0 | 1422 | 2026-10-11T15:07:31.471918+08:00 | 2026-10-11T15:08:55.232261+08:00 | 一键启动、批处理、双击、BANK_PY、本地运行版、editions |
 | webui-edition-py | `webui/edition.py` | 版本（edition）配置 | Web界面 | Web界面 | 0.1.0 | 4943 | 2026-10-11T15:06:33.753265+08:00 | 2026-10-11T15:06:33.753265+08:00 | 版本、edition、本地版、线上版、环境变量、鉴权开关 |
 | editions-README-md | `editions/README.md` | 版本分类总览 | Web界面 | Web界面 | 0.1.0 | 4207 | 2026-10-11T15:07:31.469918+08:00 | 2026-10-11T15:07:31.470918+08:00 | 版本分类、editions、本地版、线上版、对照 |
 | editions-local-README-md | `editions/local/README.md` | 本地运行版使用说明 | Web界面 | Web界面 | 0.1.0 | 3229 | 2026-10-11T15:07:31.469918+08:00 | 2026-10-11T15:07:31.470918+08:00 | 本地版、使用说明、一键启动、排障 |
-| editions-online-README-md | `editions/online/README.md` | 线上部署版部署指南 | Web界面 | Web界面 | 0.1.0 | 6373 | 2026-10-11T15:07:58.032974+08:00 | 2026-10-11T15:07:58.032974+08:00 | 线上版、部署、nginx、Basic Auth、Docker、并发限制 |
+| editions-online-README-md | `editions/online/README.md` | 线上部署版部署指南 | Web界面 | Web界面 | 0.1.0 | 12829 | 2026-10-11T15:07:58.032974+08:00 | 2026-10-11T21:00:17.978978+08:00 | 线上版、部署、nginx、Basic Auth、Docker、并发限制 |
 | tests-init-py | `tests/__init__.py` | 测试包入口 | 测试 | 阶段2 | 0.1.0 | 340 | 2026-10-06T14:59:27.597809+08:00 | 2026-10-06T14:59:27.597809+08:00 | 测试、包入口、单元测试 |
-| tests-test-bank-py | `tests/test_bank.py` | 题库测试 | 测试 | 阶段2 | 0.1.0 | 18116 | 2026-10-06T14:59:48.625988+08:00 | 2026-10-07T12:45:38.650951+08:00 | 单元测试、幂等、检索、版本、LIKE转义 |
-| tests-test-segment-fix-py | `tests/test_segment_fix.py` | 切分修复测试 | 测试 | 阶段1 | 0.1.0 | 7285 | 2026-10-06T14:59:34.755055+08:00 | 2026-10-06T15:12:50.975724+08:00 | 单元测试、切分、伪题 |
-| tests-test-enrich-py | `tests/test_enrich.py` | 元数据补全测试 | 测试 | 阶段2 | 0.1.0 | 23301 | 2026-10-06T19:12:34.802026+08:00 | 2026-10-07T12:45:38.650951+08:00 | 单元测试、元数据补全、幂等、难度、覆盖率口径 |
+| tests-test-bank-py | `tests/test_bank.py` | 题库测试 | 测试 | 阶段2 | 0.1.0 | 18265 | 2026-10-06T14:59:48.625988+08:00 | 2026-12-09T22:29:01.117560+08:00 | 单元测试、幂等、检索、版本、LIKE转义 |
+| tests-test-segment-fix-py | `tests/test_segment_fix.py` | 切分修复测试 | 测试 | 阶段1 | 0.1.0 | 7254 | 2026-10-06T14:59:34.755055+08:00 | 2026-12-09T22:00:49.430673+08:00 | 单元测试、切分、伪题 |
+| tests-test-enrich-py | `tests/test_enrich.py` | 元数据补全测试 | 测试 | 阶段2 | 0.1.0 | 23223 | 2026-10-06T19:12:34.802026+08:00 | 2026-12-10T00:12:04.768796+08:00 | 单元测试、元数据补全、幂等、难度、覆盖率口径 |
 | tests-test-labels-py | `tests/test_labels.py` | 知识点复核测试 | 测试 | 阶段2 | 0.1.0 | 12682 | 2026-10-06T21:18:31.569232+08:00 | 2026-10-06T21:20:00.071243+08:00 | 单元测试、知识点复核、review_status、CSV |
 | tests-test-paper-py | `tests/test_paper.py` | 组卷测试 | 测试 | 阶段3 | 0.1.0 | 26934 | 2026-10-06T21:39:05.044682+08:00 | 2026-10-10T21:59:03.742321+08:00 | 单元测试、组卷、快照锁定、题序、大题分组、导出数据 |
 | tests-test-answers-py | `tests/test_answers.py` | 答案抽取测试 | 测试 | 阶段2 | 0.1.0 | 24502 | 2026-10-06T22:02:17.468927+08:00 | 2026-10-06T22:34:16.977806+08:00 | 单元测试、答案抽取、内联拆分、配对对齐、题号佐证、可疑复核、幂等 |
@@ -112,22 +112,22 @@
 | workbuddy-ai-verify-stages-py | `.workbuddy-ai/verify_stages.py` | 阶段验证脚本 | 工具脚本 | 工具 | 0.1.0 | 25757 | 2026-10-06T17:20:53.094400+08:00 | 2026-10-06T21:12:03.292699+08:00 | 验证、阶段1、阶段2 |
 | workbuddy-ai-wps-validation-py | `.workbuddy-ai/wps_validation.py` | WPS 验证脚本 | 工具脚本 | 工具 | 0.1.0 | 10864 | 2026-10-05T11:31:27.491637+08:00 | 2026-10-05T11:38:36.181514+08:00 | WPS、验证、公式 |
 | workbuddy-ai-xkw-probe-py | `.workbuddy-ai/xkw_probe.py` | 学科网探测脚本 | 工具脚本 | 工具 | 0.1.0 | 2396 | 2026-10-06T11:40:14.865524+08:00 | 2026-10-06T11:40:14.866524+08:00 | 学科网、探测、结构 |
-| workbuddy-ai-build-asset-manifest-py | `.workbuddy-ai/build_asset_manifest.py` | 资产清单构建脚本 | 工具脚本 | 工具 | 0.1.0 | 74108 | 2026-10-06T19:14:26.529269+08:00 | 2026-10-11T15:09:34.650344+08:00 | 资产清单、元数据、构建 |
+| workbuddy-ai-build-asset-manifest-py | `.workbuddy-ai/build_asset_manifest.py` | 资产清单构建脚本 | 工具脚本 | 工具 | 0.1.0 | 87325 | 2026-10-06T19:14:26.529269+08:00 | 2026-12-10T17:48:06.150311+08:00 | 资产清单、元数据、构建 |
 | workbuddy-ai-embed-metadata-py | `.workbuddy-ai/embed_metadata.py` | 元数据嵌入脚本 | 工具脚本 | 工具 | 0.1.0 | 11517 | 2026-10-06T19:14:41.697054+08:00 | 2026-10-11T10:55:57.392806+08:00 | 元数据嵌入、front-matter、备份、校验 |
 | workbuddy-ai-docmeta-py | `.workbuddy-ai/docmeta.py` | 文档元数据块生成 | 工具脚本 | 工具 | 0.1.0 | 7449 | 2026-10-06T21:20:40.911941+08:00 | 2026-10-06T21:24:53.316711+08:00 | 元数据块、front-matter、生成脚本、created |
-| outputs-bank-db | `outputs/bank.db` | 题库数据库 | 数据产物 | 数据 | 0.1.0 | 64815104 | 2026-10-06T15:16:39.461146+08:00 | 2026-10-10T17:31:17.972759+08:00 | SQLite、题库、数据产物 |
+| outputs-bank-db | `outputs/bank.db` | 题库数据库 | 数据产物 | 数据 | 0.1.0 | 59625472 | 2026-10-06T15:16:39.461146+08:00 | 2026-10-14T00:33:55.012074+08:00 | SQLite、题库、数据产物 |
 | outputs-material-diagnostics-20261005-json | `outputs/material_diagnostics_20261005.json` | 素材诊断数据 | 数据产物 | 数据 | 0.1.0 | 1126488 | 2026-10-05T11:04:32.315072+08:00 | 2026-10-05T11:04:32.317067+08:00 | 素材诊断、JSON、数据产物 |
-| outputs-preprocess-final-summary-json | `outputs/preprocess_final/_summary.json` | 阶段1 产出汇总 | 数据产物 | 数据 | 0.1.0 | 305878 | 2026-10-06T14:40:39.025115+08:00 | 2026-10-06T15:14:27.125073+08:00 | 阶段1、汇总、预处理、数据产物 |
+| outputs-preprocess-final-summary-json | `outputs/preprocess_final/_summary.json` | 阶段1 产出汇总 | 数据产物 | 数据 | 0.1.0 | 336793 | 2026-10-14T00:25:09.787555+08:00 | 2026-10-14T00:25:09.787555+08:00 | 阶段1、汇总、预处理、数据产物 |
 | bank-media-py | `bank/media.py` | 题库媒体信息与复核预览 | Web界面 | Web界面 | 0.1.0 | 5843 | 2026-10-09T10:43:35.797735+08:00 | 2026-10-10T21:51:50.886041+08:00 | 媒体、快照、WMF、PNG |
-| frontend-tests-preview-and-theme-test-cjs | `frontend/tests/preview-and-theme.test.cjs` | 预览门禁与主题回归测试 | 测试 | Web界面 | 0.1.0 | 14239 | 2026-10-09T10:56:56.353494+08:00 | 2026-10-11T16:04:47.122280+08:00 | 前端测试、预览门禁、主题 |
+| frontend-tests-preview-and-theme-test-cjs | `frontend/tests/preview-and-theme.test.cjs` | 预览门禁与主题回归测试 | 测试 | Web界面 | 0.1.0 | 14828 | 2026-10-09T10:56:56.353494+08:00 | 2026-12-09T23:34:56.436984+08:00 | 前端测试、预览门禁、主题 |
 | outputs-续作验证报告-20261009-md | `outputs/续作验证报告-20261009.md` | 续作与验证报告（2026-10-09） | 交付报告 | Web界面 | 0.1.0 | 5755 | 2026-10-09T11:02:44.307282+08:00 | 2026-10-09T11:09:42.925527+08:00 | 续作、验证、待办 |
 | outputs-backlog-20261010-README-md | `outputs/backlog-20261010/README.md` | 本轮交付与余项 | 交付报告 | 交付报告 | 0.1.0 | 3212 | 2026-10-10T11:56:47.036385+08:00 | 2026-10-10T11:59:26.505696+08:00 | 续作、验证 |
 | outputs-backlog-20261010-T4-超长单题跨页评估-md | `outputs/backlog-20261010/T4-超长单题跨页评估.md` | T4 超长单题跨页评估 | 交付报告 | 交付报告 | 0.1.0 | 3577 | 2026-10-10T11:54:51.606419+08:00 | 2026-10-10T11:59:26.505696+08:00 | 续作、验证 |
 | outputs-backlog-20261010-T5-多人部署方案比较-md | `outputs/backlog-20261010/T5-多人部署方案比较.md` | T5 多人部署方案比较 | 交付报告 | 交付报告 | 0.1.0 | 5683 | 2026-10-10T11:54:51.757308+08:00 | 2026-10-10T11:59:26.505696+08:00 | 续作、验证 |
 | frontend-src-components-formulaDisplay-ts | `frontend/src/components/formulaDisplay.ts` | 公式显示字形清洗 | Web界面 | Web界面 | 0.1.0 | 570 | 2026-10-10T11:44:55.098542+08:00 | 2026-10-10T11:44:55.098542+08:00 | 续作、验证 |
-| frontend-src-components-KatexFormula-tsx | `frontend/src/components/KatexFormula.tsx` | KaTeX 公式显示 | Web界面 | Web界面 | 0.1.0 | 5885 | 2026-10-07T11:30:46.124831+08:00 | 2026-10-11T10:33:55.014335+08:00 | 续作、验证 |
-| frontend-src-components-CoverageBanner-tsx | `frontend/src/components/CoverageBanner.tsx` | 覆盖率风险提示 | Web界面 | Web界面 | 0.1.0 | 4200 | 2026-10-07T11:30:46.124831+08:00 | 2026-10-11T16:01:32.441144+08:00 | 续作、验证 |
-| frontend-src-components-FilterSidebar-tsx | `frontend/src/components/FilterSidebar.tsx` | 筛选侧栏 | Web界面 | Web界面 | 0.1.0 | 14214 | 2026-10-11T16:02:53.285957+08:00 | 2026-10-11T16:11:32.014135+08:00 | 续作、验证 |
+| frontend-src-components-KatexFormula-tsx | `frontend/src/components/KatexFormula.tsx` | KaTeX 公式显示 | Web界面 | Web界面 | 0.1.0 | 6984 | 2026-10-07T11:30:46.124831+08:00 | 2026-12-09T22:09:10.873995+08:00 | 续作、验证 |
+| frontend-src-components-CoverageBanner-tsx | `frontend/src/components/CoverageBanner.tsx` | 覆盖率风险提示 | Web界面 | Web界面 | 0.1.0 | 6006 | 2026-10-13T15:51:50.612768+08:00 | 2026-12-09T23:42:34.477604+08:00 | 续作、验证 |
+| frontend-src-components-FilterSidebar-tsx | `frontend/src/components/FilterSidebar.tsx` | 筛选侧栏 | Web界面 | Web界面 | 0.1.0 | 17118 | 2026-10-12T16:51:23.500018+08:00 | 2026-12-10T14:05:27.706235+08:00 | 续作、验证 |
 | outputs-backlog-20261010-t2-approved-json | `outputs/backlog-20261010/t2-approved.json` | T2 逐项准入清单 | 数据产物 | 数据产物 | 0.1.0 | 16770 | 2026-10-10T11:41:23.113218+08:00 | 2026-10-10T11:42:25.436166+08:00 | 续作、验证 |
 | outputs-backlog-20261010-t2-applied-json | `outputs/backlog-20261010/t2-applied.json` | T2 正式写入与备份核验 | 数据产物 | 数据产物 | 0.1.0 | 2858 | 2026-10-10T11:42:26.370857+08:00 | 2026-10-10T11:42:26.370857+08:00 | 续作、验证 |
 | outputs-backlog-20261010-t2-copy-validation-json | `outputs/backlog-20261010/t2-copy-validation.json` | T2 副本演练 | 数据产物 | 数据产物 | 0.1.0 | 797 | 2026-10-10T11:41:23.570727+08:00 | 2026-10-10T11:41:23.570727+08:00 | 续作、验证 |
@@ -146,7 +146,7 @@
 | outputs-acceptance-followup-20261010-D-多人部署三档方案-md | `outputs/acceptance-followup-20261010/D-多人部署三档方案.md` | 多人部署三档方案 | 交付报告 | 交付报告 | 0.1.0 | 12229 | 2026-10-10T13:06:34.649730+08:00 | 2026-10-10T13:12:35.602953+08:00 | 验收、验证 |
 | tests-test-grade-gap-py | `tests/test_grade_gap.py` | 年级筛选漏题提示测试 | 测试 | 测试 | 0.1.0 | 4493 | 2026-10-10T12:53:22.131235+08:00 | 2026-10-10T13:12:35.579955+08:00 | 验收、验证 |
 | frontend-src-components-GradeGapNotice-tsx | `frontend/src/components/GradeGapNotice.tsx` | 年级筛选漏题提示 | Web界面 | Web界面 | 0.1.0 | 1418 | 2026-10-10T12:51:41.749301+08:00 | 2026-10-10T13:00:18.089292+08:00 | 验收、验证 |
-| frontend-src-pages-SearchPage-tsx | `frontend/src/pages/SearchPage.tsx` | 题库检索页 | Web界面 | Web界面 | 0.1.0 | 15914 | 2026-10-07T11:32:28.764636+08:00 | 2026-10-11T15:32:27.596925+08:00 | 验收、验证 |
+| frontend-src-pages-SearchPage-tsx | `frontend/src/pages/SearchPage.tsx` | 题库检索页 | Web界面 | Web界面 | 0.1.0 | 25715 | 2026-10-13T23:25:01.264771+08:00 | 2026-12-10T17:36:44.645963+08:00 | 验收、验证 |
 | frontend-src-api-types-ts | `frontend/src/api/types.ts` | 前端 API 类型 | Web界面 | Web界面 | 0.1.0 | 599 | 2026-10-07T11:19:16.186150+08:00 | 2026-10-11T10:39:05.746906+08:00 | 验收、验证 |
 | outputs-acceptance-followup-20261010-A-逐来源年级诊断-csv | `outputs/acceptance-followup-20261010/A-逐来源年级诊断.csv` | 逐来源年级诊断 | 数据产物 | 数据产物 | 0.1.0 | 32815 | 2026-10-10T12:50:34.612524+08:00 | 2026-10-10T12:53:30.943436+08:00 | 验收、验证 |
 | outputs-acceptance-followup-20261010-A-年级诊断-json | `outputs/acceptance-followup-20261010/A-年级诊断.json` | 年级解析比例与覆盖率 | 数据产物 | 数据产物 | 0.1.0 | 1643 | 2026-10-10T12:50:34.613522+08:00 | 2026-10-10T12:53:30.944429+08:00 | 验收、验证 |
@@ -157,25 +157,111 @@
 | outputs-acceptance-followup-20261010-A-点击后结果-jpg | `outputs/acceptance-followup-20261010/A-点击后结果.jpg` | 点击查看后浏览器截图 | 数据产物 | 数据产物 | 0.1.0 | 170586 | 2026-10-10T13:01:24.792998+08:00 | 2026-10-10T13:01:24.792998+08:00 | 验收、验证 |
 | outputs-acceptance-followup-20261010-A-零结果仍可查看-jpg | `outputs/acceptance-followup-20261010/A-零结果仍可查看.jpg` | 零结果仍可查看缺失题截图 | 数据产物 | 数据产物 | 0.1.0 | 87279 | 2026-10-10T13:09:58.419391+08:00 | 2026-10-10T13:10:25.939464+08:00 | 验收、验证 |
 | outputs-acceptance-followup-20261010-final-audit-json | `outputs/acceptance-followup-20261010/final-audit.json` | 本轮收尾数据安全审计 | 数据产物 | 数据产物 | 0.1.0 | 422 | 2026-10-10T13:09:40.807753+08:00 | 2026-10-10T13:12:35.957098+08:00 | 验收、验证 |
-| frontend-src-hooks-useExportGate-ts | `frontend/src/hooks/useExportGate.ts` | 导出预览门禁共享 hook | Web界面 | Web界面 | 0.1.0 | 17304 | 2026-10-11T10:31:39.859127+08:00 | 2026-10-11T15:28:20.128205+08:00 | 门禁、预览、导出、重构、Web界面 |
-| frontend-src-hooks-exportGateShared-ts | `frontend/src/hooks/exportGateShared.ts` | 导出门禁纯函数 | Web界面 | Web界面 | 0.1.0 | 2229 | 2026-10-11T10:40:34.439775+08:00 | 2026-10-11T10:40:34.439775+08:00 | 门禁、环境降级、editor_sdk、Web界面 |
-| frontend-src-components-ExportResultPanel-tsx | `frontend/src/components/ExportResultPanel.tsx` | 导出结果面板 | Web界面 | Web界面 | 0.1.0 | 2483 | 2026-10-11T10:38:10.773354+08:00 | 2026-10-11T10:38:10.773354+08:00 | 导出、结果、Web界面 |
-| frontend-src-components-PaperPanelItemRow-tsx | `frontend/src/components/PaperPanelItemRow.tsx` | 试卷题目行组件 | Web界面 | Web界面 | 0.1.0 | 6644 | 2026-10-11T10:39:23.846790+08:00 | 2026-10-11T16:07:18.345037+08:00 | 组卷、排序、Web界面 |
-| frontend-src-api-types-core-ts | `frontend/src/api/types/core.ts` | 前端类型·核心 | Web界面 | Web界面 | 0.1.0 | 5992 | 2026-10-11T10:38:45.032404+08:00 | 2026-10-11T10:38:45.032404+08:00 | 类型、Web界面 |
-| frontend-src-api-types-paper-ts | `frontend/src/api/types/paper.ts` | 前端类型·试卷 | Web界面 | Web界面 | 0.1.0 | 8300 | 2026-10-11T10:38:53.717217+08:00 | 2026-10-11T10:38:53.717217+08:00 | 类型、组卷、Web界面 |
-| frontend-src-api-types-governance-ts | `frontend/src/api/types/governance.ts` | 前端类型·治理 | Web界面 | Web界面 | 0.1.0 | 7686 | 2026-10-11T10:39:01.597722+08:00 | 2026-10-11T10:39:01.597722+08:00 | 类型、治理、Web界面 |
+| frontend-src-hooks-useExportGate-ts | `frontend/src/hooks/useExportGate.ts` | 导出预览门禁共享 hook | Web界面 | Web界面 | 0.1.0 | 21290 | 2026-10-13T12:19:10.550593+08:00 | 2026-10-13T12:19:10.550593+08:00 | 门禁、预览、导出、重构、Web界面 |
+| frontend-src-hooks-exportGateShared-ts | `frontend/src/hooks/exportGateShared.ts` | 导出门禁纯函数 | Web界面 | Web界面 | 0.1.0 | 7370 | 2026-10-13T12:19:10.549592+08:00 | 2026-10-13T12:19:10.549592+08:00 | 门禁、环境降级、editor_sdk、Web界面 |
+| frontend-src-components-ExportResultPanel-tsx | `frontend/src/components/ExportResultPanel.tsx` | 导出结果面板 | Web界面 | Web界面 | 0.1.0 | 3279 | 2026-10-11T10:38:10.773354+08:00 | 2026-12-09T23:39:27.107126+08:00 | 导出、结果、Web界面 |
+| frontend-src-components-PaperPanelItemRow-tsx | `frontend/src/components/PaperPanelItemRow.tsx` | 试卷题目行组件 | Web界面 | Web界面 | 0.1.0 | 6739 | 2026-10-11T10:39:23.846790+08:00 | 2026-12-10T14:06:32.467419+08:00 | 组卷、排序、Web界面 |
+| frontend-src-api-types-core-ts | `frontend/src/api/types/core.ts` | 前端类型·核心 | Web界面 | Web界面 | 0.1.0 | 6023 | 2026-10-11T10:38:45.032404+08:00 | 2026-12-09T23:56:34.851113+08:00 | 类型、Web界面 |
+| frontend-src-api-types-paper-ts | `frontend/src/api/types/paper.ts` | 前端类型·试卷 | Web界面 | Web界面 | 0.1.0 | 8324 | 2026-10-11T10:38:53.717217+08:00 | 2026-12-09T21:41:30.185784+08:00 | 类型、组卷、Web界面 |
+| frontend-src-api-types-governance-ts | `frontend/src/api/types/governance.ts` | 前端类型·治理 | Web界面 | Web界面 | 0.1.0 | 7745 | 2026-10-11T10:39:01.597722+08:00 | 2026-12-10T00:17:13.083399+08:00 | 类型、治理、Web界面 |
 | frontend-src-api-searchParams-ts | `frontend/src/api/searchParams.ts` | 检索条件 URL 编解码 | Web界面 | Web界面 | 0.1.0 | 1694 | 2026-10-11T10:36:34.337569+08:00 | 2026-10-11T10:36:34.337569+08:00 | 检索、URL、Web界面 |
 | frontend-src-api-paperRestore-ts | `frontend/src/api/paperRestore.ts` | 试卷副本重建 | Web界面 | Web界面 | 0.1.0 | 1843 | 2026-10-11T10:40:45.257304+08:00 | 2026-10-11T10:40:45.257304+08:00 | 组卷、撤销、Web界面 |
 | frontend-src-store-settingsStore-ts | `frontend/src/store/settingsStore.ts` | 设置镜像 store | Web界面 | Web界面 | 0.1.0 | 1748 | 2026-10-11T10:33:44.174073+08:00 | 2026-10-11T10:33:44.174073+08:00 | 设置、KaTeX、Web界面 |
-| frontend-tests-frontend-fixes-test-cjs | `frontend/tests/frontend-fixes.test.cjs` | 前端修复回归测试 | 测试 | Web界面 | 0.1.0 | 12128 | 2026-10-11T10:41:33.016214+08:00 | 2026-10-11T10:44:23.893483+08:00 | 测试、前端、回归 |
-| frontend-scripts-prune-stale-assets-mjs | `frontend/scripts/prune-stale-assets.mjs` | 构建产物清理脚本 | 工具脚本 | Web界面 | 0.1.0 | 2378 | 2026-10-11T10:48:30.790470+08:00 | 2026-10-11T10:48:30.790470+08:00 | 构建、清理、工具 |
+| frontend-tests-frontend-fixes-test-cjs | `frontend/tests/frontend-fixes.test.cjs` | 前端修复回归测试 | 测试 | Web界面 | 0.1.0 | 12073 | 2026-10-11T10:41:33.016214+08:00 | 2026-10-12T15:56:54.617549+08:00 | 测试、前端、回归 |
+| frontend-scripts-prune-stale-assets-mjs | `frontend/scripts/prune-stale-assets.mjs` | 构建产物清理脚本 | 工具脚本 | Web界面 | 0.1.0 | 5196 | 2026-10-11T10:48:30.790470+08:00 | 2026-10-11T17:35:50.897373+08:00 | 构建、清理、工具 |
 | outputs-handoff-D-导出P0最终交接-md | `outputs/handoff/D-导出P0最终交接.md` | 导出 P0 最终交接（D） | 交付报告 | 交付报告 | 0.1.0 | 7307 | 2026-10-11T10:36:13.086617+08:00 | 2026-10-11T10:36:13.086617+08:00 | 导出、交接、控制字符、TAB、修订 |
 | outputs-handoff-D-前端修复与重构-md | `outputs/handoff/D-前端修复与重构.md` | 前端修复与重构交接（D） | 交付报告 | 交付报告 | 0.1.0 | 10214 | 2026-10-11T10:46:26.150680+08:00 | 2026-10-11T10:46:26.150680+08:00 | 前端、交接、重构、易用性 |
 | outputs-handoff-T-本轮独立验收-md | `outputs/handoff/T-本轮独立验收.md` | 本轮独立验收（T） | 交付报告 | 交付报告 | 0.1.0 | 10289 | 2026-10-11T10:54:35.545335+08:00 | 2026-10-11T10:54:35.546364+08:00 | 验收、独立、反证 |
 | outputs-export-upgrade-20261010-README-md | `outputs/export-upgrade-20261010/README.md` | 导出 P0 阶段收口索引 | 交付报告 | 交付报告 | 0.1.0 | 4638 | 2026-10-11T10:38:35.832263+08:00 | 2026-10-11T10:38:35.832263+08:00 | 导出、索引、阶段 |
-| webui-static-index-html | `webui/static/index.html` | 前端生产入口 | 数据产物 | Web界面 | 0.1.0 | 419 | 2026-10-07T11:35:17.501401+08:00 | 2026-10-11T16:12:48.195075+08:00 | 前端、构建 |
-| webui-static-assets-index-BOQOZ8LG-css | `webui/static/assets/index-BOQOZ8LG.css` | 前端生产资源 index-BOQOZ8LG.css | 数据产物 | Web界面 | 0.1.0 | 35987 | 2026-10-11T10:45:14.263730+08:00 | 2026-10-11T16:12:48.195075+08:00 | 前端、构建 |
-| webui-static-assets-index-3rSU5EJ-js | `webui/static/assets/index-_3rSU5EJ.js` | 前端生产资源 index-_3rSU5EJ.js | 数据产物 | Web界面 | 0.1.0 | 1110339 | 2026-10-11T16:12:48.193078+08:00 | 2026-10-11T16:12:48.199592+08:00 | 前端、构建 |
+| bank-blueprints-py | `bank/blueprints.py` | 命题蓝图 | 阶段3-组卷 | 阶段3-组卷 | 0.1.0 | 11520 | 2026-12-09T21:39:15.066692+08:00 | 2026-12-10T00:12:04.767792+08:00 | 命题、组卷 |
+| bank-snapshot-status-py | `bank/snapshot_status.py` | 试卷快照状态 | 阶段3-组卷 | 阶段3-组卷 | 0.1.0 | 1448 | 2026-12-09T21:43:38.779334+08:00 | 2026-12-09T21:43:38.780338+08:00 | 命题、组卷 |
+| bank-export-content-py | `bank/export_content.py` | 导出内容检查与模式投影 | 阶段4-导出 | 阶段4-导出 | 0.1.0 | 20038 | 2026-10-10T21:49:16.723022+08:00 | 2026-12-09T21:44:25.378786+08:00 | 命题、组卷 |
+| webui-auth-py | `webui/auth.py` | webui 用户与权限体系 | Web界面 | Web界面 | 0.1.0 | 40170 | 2026-10-11T20:16:11.384057+08:00 | 2026-12-09T21:39:28.316982+08:00 | 命题、组卷 |
+| webui-routers-blueprints-py | `webui/routers/blueprints.py` | webui 命题蓝图路由 | Web界面 | Web界面 | 0.1.0 | 3186 | 2026-12-09T21:39:28.315981+08:00 | 2026-12-10T00:12:04.768796+08:00 | 命题、组卷 |
+| tests-test-blueprints-py | `tests/test_blueprints.py` | 命题蓝图领域与接口测试 | 测试 | 测试 | 0.1.0 | 15268 | 2026-12-09T21:40:27.734548+08:00 | 2026-12-10T00:12:04.768796+08:00 | 命题、组卷 |
+| tests-test-workflow-kernel-py | `tests/test_workflow_kernel.py` | 命题工作流内核回归 | 测试 | 测试 | 0.1.0 | 8500 | 2026-12-09T21:46:08.452707+08:00 | 2026-12-09T21:51:04.508725+08:00 | 命题、组卷 |
+| frontend-src-pages-WorkbenchPage-tsx | `frontend/src/pages/WorkbenchPage.tsx` | 教师命题工作台 | Web界面 | Web界面 | 0.1.0 | 8669 | 2026-12-09T21:39:20.009339+08:00 | 2026-12-10T14:05:27.700197+08:00 | 命题、组卷 |
+| frontend-src-pages-BlueprintPage-tsx | `frontend/src/pages/BlueprintPage.tsx` | 蓝图组卷页面 | Web界面 | Web界面 | 0.1.0 | 14163 | 2026-12-09T21:40:57.382766+08:00 | 2026-12-10T14:05:27.701197+08:00 | 命题、组卷 |
+| frontend-src-api-blueprints-ts | `frontend/src/api/blueprints.ts` | 命题蓝图请求 | Web界面 | Web界面 | 0.1.0 | 3137 | 2026-12-09T21:39:58.363686+08:00 | 2026-12-09T23:32:12.331918+08:00 | 命题、组卷 |
+| frontend-src-components-BlueprintPreviewPanel-tsx | `frontend/src/components/BlueprintPreviewPanel.tsx` | 命题蓝图预览面板 | Web界面 | Web界面 | 0.1.0 | 3502 | 2026-12-09T21:39:58.737344+08:00 | 2026-12-10T14:05:27.702197+08:00 | 命题、组卷 |
+| frontend-src-components-PaperVersionNotice-tsx | `frontend/src/components/PaperVersionNotice.tsx` | 试卷版本更新确认 | Web界面 | Web界面 | 0.1.0 | 1329 | 2026-12-09T21:47:51.784688+08:00 | 2026-12-09T21:47:51.785689+08:00 | 命题、组卷 |
+| frontend-src-hooks-usePaperMutations-ts | `frontend/src/hooks/usePaperMutations.ts` | 组卷写操作 | Web界面 | Web界面 | 0.1.0 | 4336 | 2026-12-09T21:45:07.349700+08:00 | 2026-12-09T21:47:52.902114+08:00 | 命题、组卷 |
+| frontend-tests-unit-PaperVersionNotice-test-tsx | `frontend/tests/unit/PaperVersionNotice.test.tsx` | 试卷版本确认测试 | 测试 | 测试 | 0.1.0 | 2190 | 2026-12-09T21:48:13.418957+08:00 | 2026-12-09T21:48:13.419461+08:00 | 命题、组卷 |
+| frontend-tests-unit-pages-BlueprintPage-test-tsx | `frontend/tests/unit/pages/BlueprintPage.test.tsx` | 蓝图组卷页面测试 | 测试 | 测试 | 0.1.0 | 9036 | 2026-12-09T21:46:22.030924+08:00 | 2026-12-09T23:37:27.128898+08:00 | 命题、组卷 |
+| frontend-scripts-gate-dark-mjs | `frontend/scripts/gate-dark.mjs` | 深色模式门禁 | 工具脚本 | 工具脚本 | 0.1.0 | 10752 | 2026-10-13T15:59:02.156850+08:00 | 2026-12-09T22:13:24.687345+08:00 | 命题、组卷 |
+| docs-screenshots-00-workbench-png | `docs/screenshots/00-workbench.png` | 命题工作区截图 | 文档 | 文档 | 0.1.0 | 286115 | 2026-12-09T21:53:12.057362+08:00 | 2026-12-10T14:29:34.284924+08:00 | 命题、组卷 |
+| outputs-handoff-R-产品重构-md | `outputs/handoff/R-产品重构.md` | 命题工作流调查 | 交付报告 | 交付报告 | 0.1.0 | 6723 | 2026-12-09T21:33:31.380315+08:00 | 2026-12-09T21:52:26.079420+08:00 | 命题、组卷 |
+| outputs-handoff-R-内核重构-md | `outputs/handoff/R-内核重构.md` | 内核调查 | 交付报告 | 交付报告 | 0.1.0 | 3834 | 2026-12-09T21:33:37.359883+08:00 | 2026-12-09T21:33:37.360877+08:00 | 命题、组卷 |
+| outputs-handoff-P-产品重构-md | `outputs/handoff/P-产品重构.md` | 命题工作流需求 | 交付报告 | 交付报告 | 0.1.0 | 8457 | 2026-12-09T21:34:38.500680+08:00 | 2026-12-09T21:34:38.500680+08:00 | 命题、组卷 |
+| outputs-handoff-A-产品重构-md | `outputs/handoff/A-产品重构.md` | 命题工作流契约 | 交付报告 | 交付报告 | 0.1.0 | 17173 | 2026-12-09T21:38:02.213356+08:00 | 2026-12-09T22:03:56.289954+08:00 | 命题、组卷 |
+| outputs-handoff-D-蓝图领域-md | `outputs/handoff/D-蓝图领域.md` | 命题蓝图领域交接 | 交付报告 | 交付报告 | 0.1.0 | 4528 | 2026-12-09T21:42:40.439067+08:00 | 2026-12-09T21:42:40.439067+08:00 | 命题、组卷 |
+| outputs-handoff-D-命题工作区-md | `outputs/handoff/D-命题工作区.md` | 命题工作区开发交接 | 交付报告 | 交付报告 | 0.1.0 | 6218 | 2026-12-09T21:53:47.940797+08:00 | 2026-12-09T22:16:29.125207+08:00 | 命题、组卷 |
+| outputs-handoff-D-内核交付-md | `outputs/handoff/D-内核交付.md` | 内核开发交接 | 交付报告 | 交付报告 | 0.1.0 | 4730 | 2026-12-09T21:52:11.875094+08:00 | 2026-12-09T21:53:10.339216+08:00 | 命题、组卷 |
+| outputs-handoff-T-产品重构-md | `outputs/handoff/T-产品重构.md` | 教师命题独立验收 | 交付报告 | 交付报告 | 0.1.0 | 8141 | 2026-12-09T22:09:55.144995+08:00 | 2026-12-09T22:13:32.739593+08:00 | 命题、组卷 |
+| outputs-handoff-V-全项目重构-md | `outputs/handoff/V-全项目重构.md` | 项目独立审查 | 交付报告 | 交付报告 | 0.1.0 | 8663 | 2026-12-09T22:37:16.578299+08:00 | 2026-12-09T22:37:16.578299+08:00 | 命题、组卷 |
+| pipeline-source-batch-py | `pipeline/source_batch.py` | 原卷批次与来源留存 | 阶段1-预处理 | 阶段1-预处理 | 0.1.0 | 4104 | 2026-12-09T22:01:19.708091+08:00 | 2026-12-09T22:06:46.628312+08:00 | 来源、入库 |
+| bank-ingest-py | `bank/ingest.py` | 原卷一步入库 | 阶段2-题库 | 阶段2-题库 | 0.1.0 | 7649 | 2026-12-09T22:02:50.069222+08:00 | 2026-12-10T00:12:04.767792+08:00 | 来源、入库 |
+| tests-test-source-ingest-py | `tests/test_source_ingest.py` | 原卷来源接入回归 | 测试 | 测试 | 0.1.0 | 20729 | 2026-12-09T22:05:11.024626+08:00 | 2026-12-09T22:34:08.035890+08:00 | 来源、入库 |
+| outputs-handoff-R-来源接入重构-md | `outputs/handoff/R-来源接入重构.md` | 来源接入调查 | 交付报告 | 交付报告 | 0.1.0 | 4940 | 2026-12-09T21:52:26.079420+08:00 | 2026-12-09T21:52:26.079420+08:00 | 来源、入库 |
+| outputs-handoff-P-来源接入重构-md | `outputs/handoff/P-来源接入重构.md` | 来源接入需求 | 交付报告 | 交付报告 | 0.1.0 | 5102 | 2026-12-09T21:55:40.692226+08:00 | 2026-12-09T21:55:40.692226+08:00 | 来源、入库 |
+| outputs-handoff-A-来源接入重构-md | `outputs/handoff/A-来源接入重构.md` | 来源接入契约 | 交付报告 | 交付报告 | 0.1.0 | 16295 | 2026-12-09T21:59:16.164652+08:00 | 2026-12-09T22:25:26.021467+08:00 | 来源、入库 |
+| outputs-handoff-D-来源接入重构-md | `outputs/handoff/D-来源接入重构.md` | 来源接入开发交接 | 交付报告 | 交付报告 | 0.1.0 | 7063 | 2026-12-09T22:10:21.668636+08:00 | 2026-12-09T22:38:54.241737+08:00 | 来源、入库 |
+| outputs-handoff-T-来源接入重构-md | `outputs/handoff/T-来源接入重构.md` | 来源接入独立验收 | 交付报告 | 交付报告 | 0.1.0 | 9611 | 2026-12-09T22:21:54.239609+08:00 | 2026-12-09T22:36:38.850045+08:00 | 来源、入库 |
+| webui-services-source-import-py | `webui/services/source_import.py` | 网页原卷导入服务 | Web界面 | Web界面 | 0.1.0 | 9274 | 2026-12-09T23:56:03.266553+08:00 | 2026-12-10T00:03:10.351990+08:00 | 学科、题库 |
+| tests-test-web-source-import-py | `tests/test_web_source_import.py` | 网页原卷导入测试 | 测试 | 测试 | 0.1.0 | 7534 | 2026-12-09T23:58:42.994433+08:00 | 2026-12-09T23:58:42.994433+08:00 | 学科、题库 |
+| tests-test-source-subject-py | `tests/test_source_subject.py` | 来源学科回归 | 测试 | 测试 | 0.1.0 | 9288 | 2026-12-09T23:38:44.257924+08:00 | 2026-12-10T00:12:04.768796+08:00 | 学科、题库 |
+| frontend-src-components-BankBrand-tsx | `frontend/src/components/BankBrand.tsx` | 校本题库标识 | Web界面 | Web界面 | 0.1.0 | 740 | 2026-12-09T23:35:50.687315+08:00 | 2026-12-09T23:35:50.687315+08:00 | 学科、题库 |
+| frontend-src-assets-teaching-desk-webp | `frontend/src/assets/teaching-desk.webp` | 工作区教学插画 | Web界面 | Web界面 | 0.1.0 | 60486 | 2026-12-09T23:31:31.229788+08:00 | 2026-12-09T23:31:31.297020+08:00 | 学科、题库 |
+| frontend-src-pages-workbench-css | `frontend/src/pages/workbench.css` | 命题工作区样式 | Web界面 | Web界面 | 0.1.0 | 3953 | 2026-12-09T23:34:08.259757+08:00 | 2026-12-10T14:05:27.701197+08:00 | 学科、题库 |
+| frontend-src-components-SubjectField-tsx | `frontend/src/components/SubjectField.tsx` | 学科选择器 | Web界面 | Web界面 | 0.1.0 | 1170 | 2026-12-09T23:33:04.902794+08:00 | 2026-12-09T23:33:04.903771+08:00 | 学科、题库 |
+| frontend-src-components-NewManualPaperDialog-tsx | `frontend/src/components/NewManualPaperDialog.tsx` | 手动新建试卷 | Web界面 | Web界面 | 0.1.0 | 3479 | 2026-12-10T00:16:52.202774+08:00 | 2026-12-10T14:26:01.657090+08:00 | 学科、题库 |
+| frontend-src-components-SourceIngestGuide-tsx | `frontend/src/components/SourceIngestGuide.tsx` | 原卷接入指引 | Web界面 | Web界面 | 0.1.0 | 4305 | 2026-12-09T23:34:54.422833+08:00 | 2026-12-10T14:06:00.690747+08:00 | 学科、题库 |
+| frontend-src-components-SourceUpload-tsx | `frontend/src/components/SourceUpload.tsx` | 原卷导入确认与结果 | Web界面 | Web界面 | 0.1.0 | 5989 | 2026-12-09T23:57:24.841792+08:00 | 2026-12-10T00:02:03.013634+08:00 | 学科、题库 |
+| frontend-tests-unit-pages-WorkbenchPage-test-tsx | `frontend/tests/unit/pages/WorkbenchPage.test.tsx` | 命题工作区交互测试 | 测试 | 测试 | 0.1.0 | 7046 | 2026-12-09T23:44:13.759804+08:00 | 2026-12-10T00:17:51.417039+08:00 | 学科、题库 |
+| frontend-tests-unit-pages-SourcesPage-test-tsx | `frontend/tests/unit/pages/SourcesPage.test.tsx` | 来源页面交互测试 | 测试 | 测试 | 0.1.0 | 7341 | 2026-10-13T15:51:50.616769+08:00 | 2026-12-10T00:17:53.436065+08:00 | 学科、题库 |
+| README-md | `README.md` | 校本题库使用说明 | 文档 | 文档 | 0.1.0 | 24482 | 2026-10-11T18:06:41.780205+08:00 | 2026-12-10T17:47:11.495782+08:00 | 学科、题库 |
+| AGENTS-md | `AGENTS.md` | 开发与验收约定 | 文档 | 文档 | 0.1.0 | 44065 | 2026-10-11T18:06:41.773202+08:00 | 2026-12-10T17:47:11.495782+08:00 | 学科、题库 |
+| deliverables-设计语言与人机交互规范-2026-10-13-md | `deliverables/设计语言与人机交互规范-2026-10-13.md` | 设计语言与人机交互规范 | 文档 | 文档 | 0.1.0 | 28661 | 2026-10-13T12:05:12.785523+08:00 | 2026-12-10T17:48:16.976210+08:00 | 学科、题库 |
+| docs-screenshots-00-workbench-mobile-png | `docs/screenshots/00-workbench-mobile.png` | 手机命题工作区 | 文档 | 文档 | 0.1.0 | 127642 | 2026-12-10T00:27:58.449142+08:00 | 2026-12-10T14:29:34.292998+08:00 | 学科、题库 |
+| docs-screenshots-01-builder-png | `docs/screenshots/01-builder.png` | 组卷工作台实景 | 文档 | 文档 | 0.1.0 | 189554 | 2026-10-14T01:01:28.206708+08:00 | 2026-12-10T14:29:34.297001+08:00 | 学科、题库 |
+| docs-screenshots-02-search-png | `docs/screenshots/02-search.png` | 按学科找题实景 | 文档 | 文档 | 0.1.0 | 116296 | 2026-10-14T01:01:34.329450+08:00 | 2026-12-10T14:29:34.314046+08:00 | 学科、题库 |
+| docs-screenshots-03-question-detail-png | `docs/screenshots/03-question-detail.png` | 题目详情实景 | 文档 | 文档 | 0.1.0 | 76718 | 2026-10-14T01:01:40.437629+08:00 | 2026-12-10T14:29:34.321044+08:00 | 学科、题库 |
+| docs-screenshots-04-export-png | `docs/screenshots/04-export.png` | 试卷导出预览实景 | 文档 | 文档 | 0.1.0 | 172064 | 2026-10-14T01:01:46.547250+08:00 | 2026-12-10T14:29:34.328186+08:00 | 学科、题库 |
+| docs-screenshots-05-stats-png | `docs/screenshots/05-stats.png` | 题库统计实景 | 文档 | 文档 | 0.1.0 | 132883 | 2026-10-14T01:01:52.655039+08:00 | 2026-12-10T14:29:34.306999+08:00 | 学科、题库 |
+| docs-screenshots-06-formula-review-png | `docs/screenshots/06-formula-review.png` | 公式复核实景 | 文档 | 文档 | 0.1.0 | 151497 | 2026-10-14T01:01:58.771231+08:00 | 2026-12-10T14:29:34.300917+08:00 | 学科、题库 |
+| docs-screenshots-07-manual-paper-png | `docs/screenshots/07-manual-paper.png` | 新卷命名实景 | 文档 | 文档 | 0.1.0 | 249354 | 2026-12-10T00:27:58.458667+08:00 | 2026-12-10T14:29:34.334706+08:00 | 学科、题库 |
+| docs-screenshots-08-source-subject-png | `docs/screenshots/08-source-subject.png` | 历史学科确认实景 | 文档 | 文档 | 0.1.0 | 99692 | 2026-12-10T00:27:58.463191+08:00 | 2026-12-10T14:29:34.340704+08:00 | 学科、题库 |
+| outputs-handoff-R-全学科界面-md | `outputs/handoff/R-全学科界面.md` | 全学科界面调查 | 交付报告 | 交付报告 | 0.1.0 | 4089 | 2026-12-09T23:25:30.864393+08:00 | 2026-12-09T23:25:30.864393+08:00 | 学科、题库 |
+| outputs-handoff-P-全学科界面-md | `outputs/handoff/P-全学科界面.md` | 全学科产品需求 | 交付报告 | 交付报告 | 0.1.0 | 9412 | 2026-12-09T23:27:00.242394+08:00 | 2026-12-09T23:49:00.641305+08:00 | 学科、题库 |
+| outputs-handoff-A-全学科界面-md | `outputs/handoff/A-全学科界面.md` | 全学科架构契约 | 交付报告 | 交付报告 | 0.1.0 | 21395 | 2026-12-09T23:29:00.913844+08:00 | 2026-12-10T00:14:10.485342+08:00 | 学科、题库 |
+| outputs-handoff-D-全学科外观-md | `outputs/handoff/D-全学科外观.md` | 教师工作区与登录外观交接 | 交付报告 | 交付报告 | 0.1.0 | 4780 | 2026-12-09T23:48:08.437788+08:00 | 2026-12-09T23:48:08.437788+08:00 | 学科、题库 |
+| outputs-handoff-D-全学科维护-md | `outputs/handoff/D-全学科维护.md` | 全学科数据维护交接 | 交付报告 | 交付报告 | 0.1.0 | 4340 | 2026-12-09T23:46:42.557377+08:00 | 2026-12-09T23:46:42.557377+08:00 | 学科、题库 |
+| outputs-handoff-D-全学科命题-md | `outputs/handoff/D-全学科命题.md` | 全学科命题交接 | 交付报告 | 交付报告 | 0.1.0 | 7473 | 2026-12-09T23:49:23.162892+08:00 | 2026-12-10T00:20:37.564493+08:00 | 学科、题库 |
+| outputs-handoff-D-网页原卷接入-md | `outputs/handoff/D-网页原卷接入.md` | 网页原卷导入交接 | 交付报告 | 交付报告 | 0.1.0 | 4612 | 2026-12-10T00:05:56.710004+08:00 | 2026-12-10T00:05:56.710004+08:00 | 学科、题库 |
+| outputs-handoff-D-学科补全依据-md | `outputs/handoff/D-学科补全依据.md` | 学科补全依据交接 | 交付报告 | 交付报告 | 0.1.0 | 5911 | 2026-12-10T00:06:10.994996+08:00 | 2026-12-10T00:23:02.132384+08:00 | 学科、题库 |
+| outputs-handoff-T-全学科界面-md | `outputs/handoff/T-全学科界面.md` | 全学科独立验收 | 交付报告 | 交付报告 | 0.1.0 | 12255 | 2026-12-10T00:10:17.647554+08:00 | 2026-12-10T00:24:53.695791+08:00 | 学科、题库 |
+| outputs-handoff-D-全学科交付-md | `outputs/handoff/D-全学科交付.md` | 全学科集成交付 | 交付报告 | 交付报告 | 0.1.0 | 3733 | 2026-12-10T00:29:52.807856+08:00 | 2026-12-10T00:30:36.659544+08:00 | 学科、题库 |
+| outputs-handoff-V-全学科界面-md | `outputs/handoff/V-全学科界面.md` | 全学科独立审查 | 交付报告 | 交付报告 | 0.1.0 | 4681 | 2026-12-10T00:12:55.388373+08:00 | 2026-12-10T00:27:58.363239+08:00 | 学科、题库 |
+| frontend-src-components-SearchSelectionBar-tsx | `frontend/src/components/SearchSelectionBar.tsx` | 选题操作与回执 | Web界面 | Web界面 | 0.1.0 | 5079 | 2026-12-10T17:18:08.757451+08:00 | 2026-12-10T17:37:06.765039+08:00 | 找题、组卷 |
+| frontend-tests-unit-pages-SearchAddFeedback-test-tsx | `frontend/tests/unit/pages/SearchAddFeedback.test.tsx` | 选题反馈交互测试 | 测试 | 测试 | 0.1.0 | 8759 | 2026-12-10T17:20:40.845010+08:00 | 2026-12-10T17:39:18.085668+08:00 | 找题、组卷 |
+| docs-screenshots-09-search-selection-png | `docs/screenshots/09-search-selection.png` | 勾选两题的桌面找题页 | 文档 | 文档 | 0.1.0 | 156936 | 2026-12-10T17:47:11.496781+08:00 | 2026-12-10T17:47:11.496781+08:00 | 找题、组卷 |
+| docs-screenshots-10-search-check-paper-png | `docs/screenshots/10-search-check-paper.png` | 加题待核对的手机找题页 | 文档 | 文档 | 0.1.0 | 92825 | 2026-12-10T17:47:11.500283+08:00 | 2026-12-10T17:47:11.501288+08:00 | 找题、组卷 |
+| outputs-webui-使用说明-md | `outputs/webui/使用说明.md` | 本机教师使用说明 | 文档 | 文档 | 0.1.0 | 7916 | 2026-10-07T13:05:51.781921+08:00 | 2026-12-10T17:47:11.496781+08:00 | 找题、组卷 |
+| outputs-handoff-R-选题反馈-md | `outputs/handoff/R-选题反馈.md` | 选题反馈调查 | 交付报告 | 交付报告 | 0.1.0 | 3677 | 2026-12-10T17:10:15.312982+08:00 | 2026-12-10T17:10:15.314155+08:00 | 找题、组卷 |
+| outputs-handoff-P-选题反馈-md | `outputs/handoff/P-选题反馈.md` | 选题反馈需求 | 交付报告 | 交付报告 | 0.1.0 | 4592 | 2026-12-10T17:08:51.319251+08:00 | 2026-12-10T17:08:51.319251+08:00 | 找题、组卷 |
+| outputs-handoff-A-选题反馈-md | `outputs/handoff/A-选题反馈.md` | 选题反馈契约 | 交付报告 | 交付报告 | 0.1.0 | 9642 | 2026-12-10T17:12:05.096595+08:00 | 2026-12-10T17:30:54.337419+08:00 | 找题、组卷 |
+| outputs-handoff-D-选题反馈-md | `outputs/handoff/D-选题反馈.md` | 选题反馈开发交接 | 交付报告 | 交付报告 | 0.1.0 | 7021 | 2026-12-10T17:26:43.680365+08:00 | 2026-12-10T17:40:38.470494+08:00 | 找题、组卷 |
+| outputs-handoff-T-选题反馈-md | `outputs/handoff/T-选题反馈.md` | 选题反馈独立验收 | 交付报告 | 交付报告 | 0.1.0 | 7882 | 2026-12-10T17:43:23.720456+08:00 | 2026-12-10T17:43:23.720456+08:00 | 找题、组卷 |
+| outputs-handoff-V-选题反馈-md | `outputs/handoff/V-选题反馈.md` | 选题反馈独立审查 | 交付报告 | 交付报告 | 0.1.0 | 5784 | 2026-12-10T17:44:32.363616+08:00 | 2026-12-10T17:44:32.363616+08:00 | 找题、组卷 |
+| outputs-handoff-D-选题反馈交付-md | `outputs/handoff/D-选题反馈交付.md` | 选题反馈交付说明 | 交付报告 | 交付报告 | 0.1.0 | 2254 | 2026-12-10T17:48:38.840427+08:00 | 2026-12-10T17:48:38.840427+08:00 | 找题、组卷 |
+| webui-static-index-html | `webui/static/index.html` | 前端生产入口 | 数据产物 | Web界面 | 0.1.0 | 821 | 2026-10-07T11:35:17.501401+08:00 | 2026-12-10T17:38:42.860697+08:00 | 前端、构建 |
+| webui-static-assets-app-common-CnSen0dh-js | `webui/static/assets/app-common-CnSen0dh.js` | 前端生产资源 app-common-CnSen0dh.js | 数据产物 | Web界面 | 0.1.0 | 17136 | 2026-12-10T17:38:42.857696+08:00 | 2026-12-10T17:38:42.859704+08:00 | 前端、构建 |
+| webui-static-assets-index-DK3-Y-sJ-js | `webui/static/assets/index-DK3-Y_sJ.js` | 前端生产资源 index-DK3-Y_sJ.js | 数据产物 | Web界面 | 0.1.0 | 23799 | 2026-12-10T17:38:42.857696+08:00 | 2026-12-10T17:38:42.859704+08:00 | 前端、构建 |
+| webui-static-assets-index-DYkaEGCD-css | `webui/static/assets/index-DYkaEGCD.css` | 前端生产资源 index-DYkaEGCD.css | 数据产物 | Web界面 | 0.1.0 | 32105 | 2026-12-10T14:12:32.239630+08:00 | 2026-12-10T17:38:42.859704+08:00 | 前端、构建 |
+| webui-static-assets-vendor-data-IwIFHBih-js | `webui/static/assets/vendor-data-IwIFHBih.js` | 前端生产资源 vendor-data-IwIFHBih.js | 数据产物 | Web界面 | 0.1.0 | 91807 | 2026-12-09T21:49:36.218135+08:00 | 2026-12-10T17:38:42.859704+08:00 | 前端、构建 |
+| webui-static-assets-vendor-misc-KexYCi8R-js | `webui/static/assets/vendor-misc-KexYCi8R.js` | 前端生产资源 vendor-misc-KexYCi8R.js | 数据产物 | Web界面 | 0.1.0 | 63575 | 2026-12-09T21:49:36.218135+08:00 | 2026-12-10T17:38:42.859704+08:00 | 前端、构建 |
+| webui-static-assets-vendor-mui-BHGS7I0Q-js | `webui/static/assets/vendor-mui-BHGS7I0Q.js` | 前端生产资源 vendor-mui-BHGS7I0Q.js | 数据产物 | Web界面 | 0.1.0 | 321560 | 2026-12-10T17:19:06.006518+08:00 | 2026-12-10T17:38:42.859704+08:00 | 前端、构建 |
+| webui-static-assets-vendor-react-fY3RqaNC-js | `webui/static/assets/vendor-react-fY3RqaNC.js` | 前端生产资源 vendor-react-fY3RqaNC.js | 数据产物 | Web界面 | 0.1.0 | 204955 | 2026-12-09T21:49:36.218135+08:00 | 2026-12-10T17:38:42.859704+08:00 | 前端、构建 |
 
 ## 逐条说明
 
@@ -216,8 +302,8 @@
 - **keywords**：复核、界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T12:40:15.177934+08:00　**modified**：2026-10-11T15:29:59.775251+08:00
-- **size_bytes**：11991
+- **created**：2026-10-13T23:25:01.262771+08:00　**modified**：2026-12-10T14:06:00.684738+08:00
+- **size_bytes**：23152
 
 ### 严格v5记录兼容测试 (`tests/test_mtef_strict_records.py`)
 
@@ -402,22 +488,22 @@
 ### 题目切分 (`pipeline/segment.py`)
 
 - **id**：`pipeline-segment-py`
-- **description**：按题号把文档切分为结构化题目，识别章节号伪题与表格数据块。
+- **description**：按题号切分结构化题目，识别章节号伪题，按本次调用选项过滤表格数据。
 - **keywords**：切分、题号、分段、结构化
 - **category**：阶段1-预处理　**stage**：阶段1
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T13:49:19.933114+08:00　**modified**：2026-10-11T08:02:05.954380+08:00
-- **size_bytes**：11281
+- **created**：2026-10-06T13:49:19.933114+08:00　**modified**：2026-12-09T22:00:49.430128+08:00
+- **size_bytes**：10769
 
 ### 阶段1 主管线 (`pipeline/stage1.py`)
 
 - **id**：`pipeline-stage1-py`
-- **description**：串联扫描、公式转换与切分，把真实试卷 DOCX 批量转成结构化 JSON。
+- **description**：按批次解析原卷并写入配对凭据，保留输入路径、留存路径、摘要及解析失败原因。
 - **keywords**：阶段1、主管线、DOCX、结构化JSON
 - **category**：阶段1-预处理　**stage**：阶段1
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T13:49:28.522004+08:00　**modified**：2026-10-06T14:53:02.253909+08:00
-- **size_bytes**：7057
+- **created**：2026-10-06T13:49:28.522004+08:00　**modified**：2026-12-10T00:12:04.769796+08:00
+- **size_bytes**：7171
 
 ### pipeline 模块说明 (`pipeline/README.md`)
 
@@ -426,8 +512,8 @@
 - **keywords**：阶段1、预处理、说明文档
 - **category**：阶段1-预处理、文档　**stage**：阶段1
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T13:51:18.938989+08:00　**modified**：2026-10-06T15:04:52.532122+08:00
-- **size_bytes**：6030
+- **created**：2026-10-06T13:51:18.938989+08:00　**modified**：2026-12-09T22:31:51.977466+08:00
+- **size_bytes**：7250
 
 ### bank 包入口 (`bank/__init__.py`)
 
@@ -452,12 +538,12 @@
 ### JSON 导入器 (`bank/importer.py`)
 
 - **id**：`bank-importer-py`
-- **description**：把阶段1 的结构化 JSON 幂等导入 SQLite，含版本管理与待复核入队。
+- **description**：核验配对来源和同一份 DOCX 字节，按原路径提取元数据并原子导入题目及媒体。
 - **keywords**：导入、幂等、版本管理、待复核
 - **category**：阶段2-题库　**stage**：阶段2
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T14:56:58.494880+08:00　**modified**：2026-10-07T09:01:17.666119+08:00
-- **size_bytes**：19690
+- **created**：2026-10-06T14:56:58.494880+08:00　**modified**：2026-12-09T22:36:20.208135+08:00
+- **size_bytes**：22418
 
 ### LaTeX 表示规范化 (`bank/latexnorm.py`)
 
@@ -472,22 +558,22 @@
 ### 元数据提取 (`bank/metadata.py`)
 
 - **id**：`bank-metadata-py`
-- **description**：从文件名 / 标题 / 路径提取学段、年级、教材、章节、学科与题型。
+- **description**：由原卷名、标题及可信原始路径提取元数据，学科冲突留空，识别为物理后可使用物理章节映射。
 - **keywords**：元数据、年级、教材、章节、题型
 - **category**：阶段2-题库　**stage**：阶段2
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T14:56:27.140830+08:00　**modified**：2026-10-06T15:00:49.877696+08:00
-- **size_bytes**：7472
+- **created**：2026-10-06T14:56:27.140830+08:00　**modified**：2026-12-10T00:12:04.767792+08:00
+- **size_bytes**：8606
 
 ### 元数据补全 (`bank/enrich.py`)
 
 - **id**：`bank-enrich-py`
-- **description**：保守推断 grade / textbook / chapter / 知识点并记录 provenance；含幂等迁移与备份校验；覆盖率统计统一为题目级口径（grade/textbook 与其它维度一致，修正文件级分母导致的高估）。
+- **description**：按来源证据补全年级及知识点，记录人工与推断依据，统计按题覆盖率并核验备份。
 - **keywords**：元数据补全、provenance、知识点、幂等迁移、覆盖率口径
 - **category**：阶段2-题库　**stage**：阶段2
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T19:09:10.638957+08:00　**modified**：2026-10-07T12:45:38.639956+08:00
-- **size_bytes**：38712
+- **created**：2026-10-06T19:09:10.638957+08:00　**modified**：2026-12-10T00:12:04.768796+08:00
+- **size_bytes**：40032
 
 ### 知识点复核工作流 (`bank/labels.py`)
 
@@ -572,12 +658,12 @@
 ### 题目编辑与留版 (`bank/edit.py`)
 
 - **id**：`bank-edit-py`
-- **description**：ensure_version_snapshot_columns 幂等迁移、save_question（留版/冲突/FTS/公式/标签）、文件级元数据、难度标注与版本查询。
+- **description**：题目编辑与留版、难度标注及来源信息编辑，确认或清空学科时记录来源依据。
 - **keywords**：在线编辑、留版、版本快照、content_hash 冲突、FTS、难度标注
 - **category**：Web界面、阶段2-题库　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:20:52.380855+08:00　**modified**：2026-10-07T11:27:02.349855+08:00
-- **size_bytes**：26633
+- **created**：2026-10-07T11:20:52.380855+08:00　**modified**：2026-12-10T00:12:04.767792+08:00
+- **size_bytes**：27159
 
 ### 待复核公式队列 (`bank/review.py`)
 
@@ -612,32 +698,32 @@
 ### webui 连接工厂 (`webui/db.py`)
 
 - **id**：`webui-db-py`
-- **description**：读/写连接工厂（busy_timeout=5000）与应用级写锁；write_txn 单事务上下文。
+- **description**：SQLite 物理只读连接、请求级读视图与迁移检查，独立写连接及写事务锁。
 - **keywords**：连接工厂、写锁、busy_timeout、SQLite
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:18:38.098820+08:00　**modified**：2026-10-07T11:18:38.101822+08:00
-- **size_bytes**：3529
+- **created**：2026-10-07T11:18:38.098820+08:00　**modified**：2026-12-09T21:51:04.508725+08:00
+- **size_bytes**：4067
 
 ### webui 统一错误处理 (`webui/errors.py`)
 
 - **id**：`webui-errors-py`
-- **description**：ApiError 体系与异常处理器；把 bank 的 ValueError/冲突/桥接错误映射为统一响应。
+- **description**：API 统一异常信封，映射参数、资源、冲突、依赖与历史题库迁移错误。
 - **keywords**：错误处理、统一响应、异常处理器、错误码
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:18:38.098820+08:00　**modified**：2026-10-10T21:51:51.112910+08:00
-- **size_bytes**：11110
+- **created**：2026-10-11T20:16:11.423350+08:00　**modified**：2026-12-09T21:49:23.205394+08:00
+- **size_bytes**：17730
 
 ### webui 请求/响应模型 (`webui/schemas.py`)
 
 - **id**：`webui-schemas-py`
-- **description**：搜索、编辑、难度、试卷、预览/导出、复核、来源元数据、设置等接口的 Pydantic v1 模型。
+- **description**：定义检索、试卷、预览、复核、来源学科与设置等 API 的 Pydantic 请求和响应模型。
 - **keywords**：Pydantic、请求模型、响应模型、契约
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:18:38.098820+08:00　**modified**：2026-10-10T21:51:51.798892+08:00
-- **size_bytes**：8245
+- **created**：2026-10-07T11:18:38.098820+08:00　**modified**：2026-12-10T00:12:04.769796+08:00
+- **size_bytes**：9492
 
 ### webui 作业管理器 (`webui/jobs.py`)
 
@@ -652,12 +738,12 @@
 ### webui FastAPI 应用工厂 (`webui/app.py`)
 
 - **id**：`webui-app-py`
-- **description**：创建 FastAPI 应用，注册异常处理器、可选路由与静态资源，暴露 /api/health。
+- **description**：创建 FastAPI 实例，绑定运行版本、错误处理、鉴权和接口，提供健康检查与前端静态资源。
 - **keywords**：FastAPI、应用工厂、静态托管、健康检查
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:18:49.655335+08:00　**modified**：2026-10-11T15:06:41.741040+08:00
-- **size_bytes**：4621
+- **created**：2026-10-11T20:16:11.332471+08:00　**modified**：2026-12-10T00:12:04.769796+08:00
+- **size_bytes**：10326
 
 ### webui 一键启动器 (`webui/__main__.py`)
 
@@ -676,8 +762,8 @@
 - **keywords**：路由、聚合、包入口、47端点
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:18:49.656335+08:00　**modified**：2026-10-07T11:35:42.341576+08:00
-- **size_bytes**：1024
+- **created**：2026-10-07T11:18:49.656335+08:00　**modified**：2026-12-09T21:39:28.316982+08:00
+- **size_bytes**：1082
 
 ### webui 检索路由 (`webui/routers/search.py`)
 
@@ -702,12 +788,12 @@
 ### webui 试卷路由 (`webui/routers/papers.py`)
 
 - **id**：`webui-routers-papers-py`
-- **description**：/api/papers* —— 试卷 CRUD、题目条目、分值、大题、快照刷新与导出数据。
+- **description**：试卷 CRUD、分值、大题、导出数据及按卷显式采用题库当前版本的快照刷新。
 - **keywords**：试卷路由、组卷、分值、大题、快照
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:35:13.331931+08:00　**modified**：2026-10-10T21:51:51.569773+08:00
-- **size_bytes**：6214
+- **created**：2026-10-07T11:35:13.331931+08:00　**modified**：2026-12-09T21:49:23.206394+08:00
+- **size_bytes**：6267
 
 ### webui 预览/导出路由 (`webui/routers/export.py`)
 
@@ -742,12 +828,12 @@
 ### webui 来源文件路由 (`webui/routers/sources.py`)
 
 - **id**：`webui-routers-sources-py`
-- **description**：/api/sources* —— 列表、详情、影响题数预检、文件级元数据编辑。
+- **description**：原卷列表、来源详情、影响预检、来源元数据编辑与本机单份 DOCX 导入。
 - **keywords**：来源路由、影响预检、文件级元数据
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:35:31.808854+08:00　**modified**：2026-10-07T11:35:31.809859+08:00
-- **size_bytes**：1689
+- **created**：2026-10-07T11:35:31.808854+08:00　**modified**：2026-12-10T00:12:04.769796+08:00
+- **size_bytes**：2380
 
 ### webui 统计路由 (`webui/routers/stats.py`)
 
@@ -792,42 +878,42 @@
 ### webui 单题服务 (`webui/services/questions.py`)
 
 - **id**：`webui-services-questions-py`
-- **description**：单题详情/编辑/版本/媒体/难度；调用 bank.query 与 bank.edit，映射 40001/40401/40901 等错误码。
+- **description**：单题详情、编辑、版本、媒体与难度，版本历史读取前检查旧库是否需要迁移。
 - **keywords**：单题服务、编辑保存、媒体解析、难度
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:34:06.037043+08:00　**modified**：2026-10-07T11:34:06.037043+08:00
-- **size_bytes**：4045
+- **created**：2026-10-07T11:34:06.037043+08:00　**modified**：2026-12-09T21:49:23.206394+08:00
+- **size_bytes**：4450
 
 ### webui 试卷服务 (`webui/services/papers.py`)
 
 - **id**：`webui-services-papers-py`
-- **description**：试卷 CRUD、组卷、分值、大题、快照刷新与导出数据；调用 bank.paper/media；详情附 stale 标志，导出数据补快照匹配图片直链及尺寸。
+- **description**：试卷编辑及导出数据，列表和详情共享快照状态，支持按卷显式采用题库当前版本。
 - **keywords**：试卷服务、组卷、分值、快照、stale
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:34:15.588549+08:00　**modified**：2026-10-10T21:51:51.347084+08:00
-- **size_bytes**：13351
+- **created**：2026-10-07T11:34:15.588549+08:00　**modified**：2026-12-09T21:49:23.206394+08:00
+- **size_bytes**：12752
 
 ### webui 像素级预览引擎 (`webui/services/preview.py`)
 
 - **id**：`webui-services-preview-py`
-- **description**：预览渲染（DOCX→PDF→PNG）+ 内容指纹缓存；与导出共享渲染产物。
+- **description**：DOCX、PDF、逐页位图与内容指纹缓存，后台从只读事务重验渲染证据。
 - **keywords**：预览引擎、像素级、缓存指纹、pypdfium2、PNG
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:34:25.568365+08:00　**modified**：2026-10-11T07:47:04.926253+08:00
-- **size_bytes**：12182
+- **created**：2026-10-07T11:34:25.568365+08:00　**modified**：2026-12-09T21:49:23.206394+08:00
+- **size_bytes**：12043
 
 ### webui 预览/导出编排 (`webui/services/export_svc.py`)
 
 - **id**：`webui-services-export-svc-py`
-- **description**：预览/导出作业提交与执行；环境自检与降级（M3）；复用 preview 缓存产物。
+- **description**：预览和导出共享同步准入及缓存键，按环境提交后台作业与降级格式。
 - **keywords**：导出编排、作业、降级、缓存复用
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:34:34.751638+08:00　**modified**：2026-10-10T22:02:02.256008+08:00
-- **size_bytes**：10111
+- **created**：2026-10-07T11:34:34.751638+08:00　**modified**：2026-12-09T21:49:23.207394+08:00
+- **size_bytes**：9908
 
 ### webui 知识点复核服务 (`webui/services/labels_svc.py`)
 
@@ -852,12 +938,12 @@
 ### webui 来源文件服务 (`webui/services/sources_svc.py`)
 
 - **id**：`webui-services-sources-svc-py`
-- **description**：来源列表/详情/影响题数预检/文件级元数据编辑；调用 bank.query 与 bank.edit。
+- **description**：查询来源与影响题数，并将经确认的来源学科、年级及教材交由题库层保存。
 - **keywords**：来源服务、影响预检、二次确认
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:34:50.350726+08:00　**modified**：2026-10-07T11:34:50.350726+08:00
-- **size_bytes**：2895
+- **created**：2026-10-07T11:34:50.350726+08:00　**modified**：2026-12-10T00:12:04.769796+08:00
+- **size_bytes**：2841
 
 ### webui 统计服务 (`webui/services/stats_svc.py`)
 
@@ -926,8 +1012,8 @@
 - **keywords**：线上版、部署、nginx、Basic Auth、Docker、并发限制
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T15:07:58.032974+08:00　**modified**：2026-10-11T15:07:58.032974+08:00
-- **size_bytes**：6373
+- **created**：2026-10-11T15:07:58.032974+08:00　**modified**：2026-10-11T21:00:17.978978+08:00
+- **size_bytes**：12829
 
 ### 测试包入口 (`tests/__init__.py`)
 
@@ -942,32 +1028,32 @@
 ### 题库测试 (`tests/test_bank.py`)
 
 - **id**：`tests-test-bank-py`
-- **description**：覆盖导入幂等、章节筛选、中文关键词、待复核队列、题目版本与元数据提取；含 LIKE 通配符转义回归（%/_ 按字面匹配，不再命中全表）。
+- **description**：验证可读原卷的版本历史与锁定、导入幂等、中文检索、通配符转义及元数据提取。
 - **keywords**：单元测试、幂等、检索、版本、LIKE转义
 - **category**：测试　**stage**：阶段2
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T14:59:48.625988+08:00　**modified**：2026-10-07T12:45:38.650951+08:00
-- **size_bytes**：18116
+- **created**：2026-10-06T14:59:48.625988+08:00　**modified**：2026-12-09T22:29:01.117560+08:00
+- **size_bytes**：18265
 
 ### 切分修复测试 (`tests/test_segment_fix.py`)
 
 - **id**：`tests-test-segment-fix-py`
-- **description**：覆盖阶段1 切分修复：章节号伪题与表格数据块的识别。
+- **description**：覆盖章节号伪题、版头与调用级表格数值过滤，验证默认切分行为。
 - **keywords**：单元测试、切分、伪题
 - **category**：测试　**stage**：阶段1
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T14:59:34.755055+08:00　**modified**：2026-10-06T15:12:50.975724+08:00
-- **size_bytes**：7285
+- **created**：2026-10-06T14:59:34.755055+08:00　**modified**：2026-12-09T22:00:49.430673+08:00
+- **size_bytes**：7254
 
 ### 元数据补全测试 (`tests/test_enrich.py`)
 
 - **id**：`tests-test-enrich-py`
-- **description**：覆盖 enrich 的推断规则、迁移幂等、不覆盖、难度不猜与端到端补全；含覆盖率题目级口径回归（grade/textbook 分母为题目数）。
+- **description**：验证元数据推断、幂等迁移、覆盖率、教师修订保留与备份核验。
 - **keywords**：单元测试、元数据补全、幂等、难度、覆盖率口径
 - **category**：测试　**stage**：阶段2
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T19:12:34.802026+08:00　**modified**：2026-10-07T12:45:38.650951+08:00
-- **size_bytes**：23301
+- **created**：2026-10-06T19:12:34.802026+08:00　**modified**：2026-12-10T00:12:04.768796+08:00
+- **size_bytes**：23223
 
 ### 知识点复核测试 (`tests/test_labels.py`)
 
@@ -1222,12 +1308,12 @@
 ### 资产清单构建脚本 (`.workbuddy-ai/build_asset_manifest.py`)
 
 - **id**：`workbuddy-ai-build-asset-manifest-py`
-- **description**：生成交付资产清单，覆盖R/A/D/T交接、复核页及当前静态入口引用，按实际文件同步尺寸和时间。
+- **description**：登记交付资产、选题反馈组件、测试与操作截图，按当前生产入口收集直接引用的 JS 与 CSS。
 - **keywords**：资产清单、元数据、构建
 - **category**：工具脚本　**stage**：工具
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T19:14:26.529269+08:00　**modified**：2026-10-11T15:09:34.650344+08:00
-- **size_bytes**：74108
+- **created**：2026-10-06T19:14:26.529269+08:00　**modified**：2026-12-10T17:48:06.150311+08:00
+- **size_bytes**：87325
 
 ### 元数据嵌入脚本 (`.workbuddy-ai/embed_metadata.py`)
 
@@ -1256,8 +1342,8 @@
 - **keywords**：SQLite、题库、数据产物
 - **category**：数据产物　**stage**：数据
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T15:16:39.461146+08:00　**modified**：2026-10-10T17:31:17.972759+08:00
-- **size_bytes**：64815104
+- **created**：2026-10-06T15:16:39.461146+08:00　**modified**：2026-10-14T00:33:55.012074+08:00
+- **size_bytes**：59625472
 
 ### 素材诊断数据 (`outputs/material_diagnostics_20261005.json`)
 
@@ -1276,8 +1362,8 @@
 - **keywords**：阶段1、汇总、预处理、数据产物
 - **category**：数据产物　**stage**：数据
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-06T14:40:39.025115+08:00　**modified**：2026-10-06T15:14:27.125073+08:00
-- **size_bytes**：305878
+- **created**：2026-10-14T00:25:09.787555+08:00　**modified**：2026-10-14T00:25:09.787555+08:00
+- **size_bytes**：336793
 
 ### 题库媒体信息与复核预览 (`bank/media.py`)
 
@@ -1296,8 +1382,8 @@
 - **keywords**：前端测试、预览门禁、主题
 - **category**：测试　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-09T10:56:56.353494+08:00　**modified**：2026-10-11T16:04:47.122280+08:00
-- **size_bytes**：14239
+- **created**：2026-10-09T10:56:56.353494+08:00　**modified**：2026-12-09T23:34:56.436984+08:00
+- **size_bytes**：14828
 
 ### 续作与验证报告（2026-10-09） (`outputs/续作验证报告-20261009.md`)
 
@@ -1356,8 +1442,8 @@
 - **keywords**：续作、验证
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:30:46.124831+08:00　**modified**：2026-10-11T10:33:55.014335+08:00
-- **size_bytes**：5885
+- **created**：2026-10-07T11:30:46.124831+08:00　**modified**：2026-12-09T22:09:10.873995+08:00
+- **size_bytes**：6984
 
 ### 覆盖率风险提示 (`frontend/src/components/CoverageBanner.tsx`)
 
@@ -1366,8 +1452,8 @@
 - **keywords**：续作、验证
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:30:46.124831+08:00　**modified**：2026-10-11T16:01:32.441144+08:00
-- **size_bytes**：4200
+- **created**：2026-10-13T15:51:50.612768+08:00　**modified**：2026-12-09T23:42:34.477604+08:00
+- **size_bytes**：6006
 
 ### 筛选侧栏 (`frontend/src/components/FilterSidebar.tsx`)
 
@@ -1376,8 +1462,8 @@
 - **keywords**：续作、验证
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T16:02:53.285957+08:00　**modified**：2026-10-11T16:11:32.014135+08:00
-- **size_bytes**：14214
+- **created**：2026-10-12T16:51:23.500018+08:00　**modified**：2026-12-10T14:05:27.706235+08:00
+- **size_bytes**：17118
 
 ### T2 逐项准入清单 (`outputs/backlog-20261010/t2-approved.json`)
 
@@ -1562,12 +1648,12 @@
 ### 题库检索页 (`frontend/src/pages/SearchPage.tsx`)
 
 - **id**：`frontend-src-pages-SearchPage-tsx`
-- **description**：关键词、筛选、分页和当前条件下的年级漏题查看入口。
+- **description**：关键词、筛选、分页、年级漏题查看，以及单题与批量加题后的回执和试卷核对。
 - **keywords**：验收、验证
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:32:28.764636+08:00　**modified**：2026-10-11T15:32:27.596925+08:00
-- **size_bytes**：15914
+- **created**：2026-10-13T23:25:01.264771+08:00　**modified**：2026-12-10T17:36:44.645963+08:00
+- **size_bytes**：25715
 
 ### 前端 API 类型 (`frontend/src/api/types.ts`)
 
@@ -1676,8 +1762,8 @@
 - **keywords**：门禁、预览、导出、重构、Web界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:31:39.859127+08:00　**modified**：2026-10-11T15:28:20.128205+08:00
-- **size_bytes**：17304
+- **created**：2026-10-13T12:19:10.550593+08:00　**modified**：2026-10-13T12:19:10.550593+08:00
+- **size_bytes**：21290
 
 ### 导出门禁纯函数 (`frontend/src/hooks/exportGateShared.ts`)
 
@@ -1686,8 +1772,8 @@
 - **keywords**：门禁、环境降级、editor_sdk、Web界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:40:34.439775+08:00　**modified**：2026-10-11T10:40:34.439775+08:00
-- **size_bytes**：2229
+- **created**：2026-10-13T12:19:10.549592+08:00　**modified**：2026-10-13T12:19:10.549592+08:00
+- **size_bytes**：7370
 
 ### 导出结果面板 (`frontend/src/components/ExportResultPanel.tsx`)
 
@@ -1696,8 +1782,8 @@
 - **keywords**：导出、结果、Web界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:38:10.773354+08:00　**modified**：2026-10-11T10:38:10.773354+08:00
-- **size_bytes**：2483
+- **created**：2026-10-11T10:38:10.773354+08:00　**modified**：2026-12-09T23:39:27.107126+08:00
+- **size_bytes**：3279
 
 ### 试卷题目行组件 (`frontend/src/components/PaperPanelItemRow.tsx`)
 
@@ -1706,8 +1792,8 @@
 - **keywords**：组卷、排序、Web界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:39:23.846790+08:00　**modified**：2026-10-11T16:07:18.345037+08:00
-- **size_bytes**：6644
+- **created**：2026-10-11T10:39:23.846790+08:00　**modified**：2026-12-10T14:06:32.467419+08:00
+- **size_bytes**：6739
 
 ### 前端类型·核心 (`frontend/src/api/types/core.ts`)
 
@@ -1716,8 +1802,8 @@
 - **keywords**：类型、Web界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:38:45.032404+08:00　**modified**：2026-10-11T10:38:45.032404+08:00
-- **size_bytes**：5992
+- **created**：2026-10-11T10:38:45.032404+08:00　**modified**：2026-12-09T23:56:34.851113+08:00
+- **size_bytes**：6023
 
 ### 前端类型·试卷 (`frontend/src/api/types/paper.ts`)
 
@@ -1726,8 +1812,8 @@
 - **keywords**：类型、组卷、Web界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:38:53.717217+08:00　**modified**：2026-10-11T10:38:53.717217+08:00
-- **size_bytes**：8300
+- **created**：2026-10-11T10:38:53.717217+08:00　**modified**：2026-12-09T21:41:30.185784+08:00
+- **size_bytes**：8324
 
 ### 前端类型·治理 (`frontend/src/api/types/governance.ts`)
 
@@ -1736,8 +1822,8 @@
 - **keywords**：类型、治理、Web界面
 - **category**：Web界面　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:39:01.597722+08:00　**modified**：2026-10-11T10:39:01.597722+08:00
-- **size_bytes**：7686
+- **created**：2026-10-11T10:39:01.597722+08:00　**modified**：2026-12-10T00:17:13.083399+08:00
+- **size_bytes**：7745
 
 ### 检索条件 URL 编解码 (`frontend/src/api/searchParams.ts`)
 
@@ -1776,8 +1862,8 @@
 - **keywords**：测试、前端、回归
 - **category**：测试　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:41:33.016214+08:00　**modified**：2026-10-11T10:44:23.893483+08:00
-- **size_bytes**：12128
+- **created**：2026-10-11T10:41:33.016214+08:00　**modified**：2026-10-12T15:56:54.617549+08:00
+- **size_bytes**：12073
 
 ### 构建产物清理脚本 (`frontend/scripts/prune-stale-assets.mjs`)
 
@@ -1786,8 +1872,8 @@
 - **keywords**：构建、清理、工具
 - **category**：工具脚本　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:48:30.790470+08:00　**modified**：2026-10-11T10:48:30.790470+08:00
-- **size_bytes**：2378
+- **created**：2026-10-11T10:48:30.790470+08:00　**modified**：2026-10-11T17:35:50.897373+08:00
+- **size_bytes**：5196
 
 ### 导出 P0 最终交接（D） (`outputs/handoff/D-导出P0最终交接.md`)
 
@@ -1829,6 +1915,816 @@
 - **created**：2026-10-11T10:38:35.832263+08:00　**modified**：2026-10-11T10:38:35.832263+08:00
 - **size_bytes**：4638
 
+### 命题蓝图 (`bank/blueprints.py`)
+
+- **id**：`bank-blueprints-py`
+- **description**：在选定学科的真实题型与答案条件内试配，按预览摘要和请求标识原子成卷。
+- **keywords**：命题、组卷
+- **category**：阶段3-组卷　**stage**：阶段3-组卷
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:39:15.066692+08:00　**modified**：2026-12-10T00:12:04.767792+08:00
+- **size_bytes**：11520
+
+### 试卷快照状态 (`bank/snapshot_status.py`)
+
+- **id**：`bank-snapshot-status-py`
+- **description**：按相同版本规则批量统计试卷陈旧项并定位单卷条目。
+- **keywords**：命题、组卷
+- **category**：阶段3-组卷　**stage**：阶段3-组卷
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:43:38.779334+08:00　**modified**：2026-12-09T21:43:38.780338+08:00
+- **size_bytes**：1448
+
+### 导出内容检查与模式投影 (`bank/export_content.py`)
+
+- **id**：`bank-export-content-py`
+- **description**：核对来源、快照与内容分支并生成逐题诊断，兼容历史空快照。
+- **keywords**：命题、组卷
+- **category**：阶段4-导出　**stage**：阶段4-导出
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-10T21:49:16.723022+08:00　**modified**：2026-12-09T21:44:25.378786+08:00
+- **size_bytes**：20038
+
+### webui 用户与权限体系 (`webui/auth.py`)
+
+- **id**：`webui-auth-py`
+- **description**：独立 auth.db 的账号/角色/会话；pbkdf2 密码哈希；声明式权限矩阵；模式解析；CLI。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-11T20:16:11.384057+08:00　**modified**：2026-12-09T21:39:28.316982+08:00
+- **size_bytes**：40170
+
+### webui 命题蓝图路由 (`webui/routers/blueprints.py`)
+
+- **id**：`webui-routers-blueprints-py`
+- **description**：读取全库或分科题型，接收预览与确认成卷请求并返回统一响应。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:39:28.315981+08:00　**modified**：2026-12-10T00:12:04.768796+08:00
+- **size_bytes**：3186
+
+### 命题蓝图领域与接口测试 (`tests/test_blueprints.py`)
+
+- **id**：`tests-test-blueprints-py`
+- **description**：核实分学科试配、旧请求兼容、快照确认、回滚、幂等和线上权限。
+- **keywords**：命题、组卷
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:40:27.734548+08:00　**modified**：2026-12-10T00:12:04.768796+08:00
+- **size_bytes**：15268
+
+### 命题工作流内核回归 (`tests/test_workflow_kernel.py`)
+
+- **id**：`tests-test-workflow-kernel-py`
+- **description**：在临时库验证物理只读、迁移恢复、版本状态和预览导出准入。
+- **keywords**：命题、组卷
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:46:08.452707+08:00　**modified**：2026-12-09T21:51:04.508725+08:00
+- **size_bytes**：8500
+
+### 教师命题工作台 (`frontend/src/pages/WorkbenchPage.tsx`)
+
+- **id**：`frontend-src-pages-WorkbenchPage-tsx`
+- **description**：开始命题、续编已有卷与手选入口。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:39:20.009339+08:00　**modified**：2026-12-10T14:05:27.700197+08:00
+- **size_bytes**：8669
+
+### 蓝图组卷页面 (`frontend/src/pages/BlueprintPage.tsx`)
+
+- **id**：`frontend-src-pages-BlueprintPage-tsx`
+- **description**：配置按题型选题、分值、答案条件并确认试卷。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:40:57.382766+08:00　**modified**：2026-12-10T14:05:27.701197+08:00
+- **size_bytes**：14163
+
+### 命题蓝图请求 (`frontend/src/api/blueprints.ts`)
+
+- **id**：`frontend-src-api-blueprints-ts`
+- **description**：获取题型、预览和确认试卷的类型及客户端。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:39:58.363686+08:00　**modified**：2026-12-09T23:32:12.331918+08:00
+- **size_bytes**：3137
+
+### 命题蓝图预览面板 (`frontend/src/components/BlueprintPreviewPanel.tsx`)
+
+- **id**：`frontend-src-components-BlueprintPreviewPanel-tsx`
+- **description**：候选数、配额缺口、题干及来源。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:39:58.737344+08:00　**modified**：2026-12-10T14:05:27.702197+08:00
+- **size_bytes**：3502
+
+### 试卷版本更新确认 (`frontend/src/components/PaperVersionNotice.tsx`)
+
+- **id**：`frontend-src-components-PaperVersionNotice-tsx`
+- **description**：显示落后条目并确认是否采用当前版本。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:47:51.784688+08:00　**modified**：2026-12-09T21:47:51.785689+08:00
+- **size_bytes**：1329
+
+### 组卷写操作 (`frontend/src/hooks/usePaperMutations.ts`)
+
+- **id**：`frontend-src-hooks-usePaperMutations-ts`
+- **description**：协调单卷写入、数据刷新及重新预览。
+- **keywords**：命题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:45:07.349700+08:00　**modified**：2026-12-09T21:47:52.902114+08:00
+- **size_bytes**：4336
+
+### 试卷版本确认测试 (`frontend/tests/unit/PaperVersionNotice.test.tsx`)
+
+- **id**：`frontend-tests-unit-PaperVersionNotice-test-tsx`
+- **description**：验证更新版本的显式确认。
+- **keywords**：命题、组卷
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:48:13.418957+08:00　**modified**：2026-12-09T21:48:13.419461+08:00
+- **size_bytes**：2190
+
+### 蓝图组卷页面测试 (`frontend/tests/unit/pages/BlueprintPage.test.tsx`)
+
+- **id**：`frontend-tests-unit-pages-BlueprintPage-test-tsx`
+- **description**：蓝图编辑、试配、提交与恢复。
+- **keywords**：命题、组卷
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:46:22.030924+08:00　**modified**：2026-12-09T23:37:27.128898+08:00
+- **size_bytes**：9036
+
+### 深色模式门禁 (`frontend/scripts/gate-dark.mjs`)
+
+- **id**：`frontend-scripts-gate-dark-mjs`
+- **description**：检查包括命题工作区与蓝图在内的各路由深色模式表现。
+- **keywords**：命题、组卷
+- **category**：工具脚本　**stage**：工具脚本
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-13T15:59:02.156850+08:00　**modified**：2026-12-09T22:13:24.687345+08:00
+- **size_bytes**：10752
+
+### 命题工作区截图 (`docs/screenshots/00-workbench.png`)
+
+- **id**：`docs-screenshots-00-workbench-png`
+- **description**：用于 README 的工作区入口和试卷续编实景。
+- **keywords**：命题、组卷
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:53:12.057362+08:00　**modified**：2026-12-10T14:29:34.284924+08:00
+- **size_bytes**：286115
+
+### 命题工作流调查 (`outputs/handoff/R-产品重构.md`)
+
+- **id**：`outputs-handoff-R-产品重构-md`
+- **description**：已有教师操作流程及其局限。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:33:31.380315+08:00　**modified**：2026-12-09T21:52:26.079420+08:00
+- **size_bytes**：6723
+
+### 内核调查 (`outputs/handoff/R-内核重构.md`)
+
+- **id**：`outputs-handoff-R-内核重构-md`
+- **description**：既有读写、快照与交付路径。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:33:37.359883+08:00　**modified**：2026-12-09T21:33:37.360877+08:00
+- **size_bytes**：3834
+
+### 命题工作流需求 (`outputs/handoff/P-产品重构.md`)
+
+- **id**：`outputs-handoff-P-产品重构-md`
+- **description**：教师配置、预览及确认成卷的验收条件。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:34:38.500680+08:00　**modified**：2026-12-09T21:34:38.500680+08:00
+- **size_bytes**：8457
+
+### 命题工作流契约 (`outputs/handoff/A-产品重构.md`)
+
+- **id**：`outputs-handoff-A-产品重构-md`
+- **description**：蓝图成卷、版本采用和行内公式契约。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:38:02.213356+08:00　**modified**：2026-12-09T22:03:56.289954+08:00
+- **size_bytes**：17173
+
+### 命题蓝图领域交接 (`outputs/handoff/D-蓝图领域.md`)
+
+- **id**：`outputs-handoff-D-蓝图领域-md`
+- **description**：候选试配、快照与确认成卷的实现及验证。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:42:40.439067+08:00　**modified**：2026-12-09T21:42:40.439067+08:00
+- **size_bytes**：4528
+
+### 命题工作区开发交接 (`outputs/handoff/D-命题工作区.md`)
+
+- **id**：`outputs-handoff-D-命题工作区-md`
+- **description**：教师操作、前端实现与构建验证。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:53:47.940797+08:00　**modified**：2026-12-09T22:16:29.125207+08:00
+- **size_bytes**：6218
+
+### 内核开发交接 (`outputs/handoff/D-内核交付.md`)
+
+- **id**：`outputs-handoff-D-内核交付-md`
+- **description**：只读、迁移、快照与导出的一致性验证。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:52:11.875094+08:00　**modified**：2026-12-09T21:53:10.339216+08:00
+- **size_bytes**：4730
+
+### 教师命题独立验收 (`outputs/handoff/T-产品重构.md`)
+
+- **id**：`outputs-handoff-T-产品重构-md`
+- **description**：独立浏览器验证、缺陷及修订复验。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T22:09:55.144995+08:00　**modified**：2026-12-09T22:13:32.739593+08:00
+- **size_bytes**：8141
+
+### 项目独立审查 (`outputs/handoff/V-全项目重构.md`)
+
+- **id**：`outputs-handoff-V-全项目重构-md`
+- **description**：来源及命题工作流的反证、数据口径与修复复核。
+- **keywords**：命题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T22:37:16.578299+08:00　**modified**：2026-12-09T22:37:16.578299+08:00
+- **size_bytes**：8663
+
+### 原卷批次与来源留存 (`pipeline/source_batch.py`)
+
+- **id**：`pipeline-source-batch-py`
+- **description**：枚举独立输入、按内容留存原卷并原子发布批次凭据。
+- **keywords**：来源、入库
+- **category**：阶段1-预处理　**stage**：阶段1-预处理
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T22:01:19.708091+08:00　**modified**：2026-12-09T22:06:46.628312+08:00
+- **size_bytes**：4104
+
+### 原卷一步入库 (`bank/ingest.py`)
+
+- **id**：`bank-ingest-py`
+- **description**：为 CLI 和网页作业接入原卷，核对来源指纹、留存原件，重试时保留教师修订。
+- **keywords**：来源、入库
+- **category**：阶段2-题库　**stage**：阶段2-题库
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T22:02:50.069222+08:00　**modified**：2026-12-10T00:12:04.767792+08:00
+- **size_bytes**：7649
+
+### 原卷来源接入回归 (`tests/test_source_ingest.py`)
+
+- **id**：`tests-test-source-ingest-py`
+- **description**：验证原路径分类、旧库来源接管、各代凭据、媒体指纹与原子失败恢复。
+- **keywords**：来源、入库
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T22:05:11.024626+08:00　**modified**：2026-12-09T22:34:08.035890+08:00
+- **size_bytes**：20729
+
+### 来源接入调查 (`outputs/handoff/R-来源接入重构.md`)
+
+- **id**：`outputs-handoff-R-来源接入重构-md`
+- **description**：同名文件、历史结果误导入与切分开关的复现。
+- **keywords**：来源、入库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:52:26.079420+08:00　**modified**：2026-12-09T21:52:26.079420+08:00
+- **size_bytes**：4940
+
+### 来源接入需求 (`outputs/handoff/P-来源接入重构.md`)
+
+- **id**：`outputs-handoff-P-来源接入重构-md`
+- **description**：本地原卷接入、失败恢复与接续组卷验收。
+- **keywords**：来源、入库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:55:40.692226+08:00　**modified**：2026-12-09T21:55:40.692226+08:00
+- **size_bytes**：5102
+
+### 来源接入契约 (`outputs/handoff/A-来源接入重构.md`)
+
+- **id**：`outputs-handoff-A-来源接入重构-md`
+- **description**：批次与原卷身份、参数、返回码及报告字段。
+- **keywords**：来源、入库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:59:16.164652+08:00　**modified**：2026-12-09T22:25:26.021467+08:00
+- **size_bytes**：16295
+
+### 来源接入开发交接 (`outputs/handoff/D-来源接入重构.md`)
+
+- **id**：`outputs-handoff-D-来源接入重构-md`
+- **description**：实现、真实来源及重试反例的验证证据。
+- **keywords**：来源、入库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T22:10:21.668636+08:00　**modified**：2026-12-09T22:38:54.241737+08:00
+- **size_bytes**：7063
+
+### 来源接入独立验收 (`outputs/handoff/T-来源接入重构.md`)
+
+- **id**：`outputs-handoff-T-来源接入重构-md`
+- **description**：原卷归属、旧包兼容、坏件及跨目录接管独立复验。
+- **keywords**：来源、入库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T22:21:54.239609+08:00　**modified**：2026-12-09T22:36:38.850045+08:00
+- **size_bytes**：9611
+
+### 网页原卷导入服务 (`webui/services/source_import.py`)
+
+- **id**：`webui-services-source-import-py`
+- **description**：校验本机同源、目标题库及原卷大小，暂存 DOCX 并提交单份接入作业。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:56:03.266553+08:00　**modified**：2026-12-10T00:03:10.351990+08:00
+- **size_bytes**：9274
+
+### 网页原卷导入测试 (`tests/test_web_source_import.py`)
+
+- **id**：`tests-test-web-source-import-py`
+- **description**：用隔离库核验本机上传、确认、重试、目标变化及异常清理。
+- **keywords**：学科、题库
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:58:42.994433+08:00　**modified**：2026-12-09T23:58:42.994433+08:00
+- **size_bytes**：7534
+
+### 来源学科回归 (`tests/test_source_subject.py`)
+
+- **id**：`tests-test-source-subject-py`
+- **description**：验证学科证据、歧义、物理规则边界和教师确认、改科及清空。
+- **keywords**：学科、题库
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:38:44.257924+08:00　**modified**：2026-12-10T00:12:04.768796+08:00
+- **size_bytes**：9288
+
+### 校本题库标识 (`frontend/src/components/BankBrand.tsx`)
+
+- **id**：`frontend-src-components-BankBrand-tsx`
+- **description**：登录页和工作区共用的产品标识。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:35:50.687315+08:00　**modified**：2026-12-09T23:35:50.687315+08:00
+- **size_bytes**：740
+
+### 工作区教学插画 (`frontend/src/assets/teaching-desk.webp`)
+
+- **id**：`frontend-src-assets-teaching-desk-webp`
+- **description**：工作区新卷入口使用的本地教学桌面插画。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:31:31.229788+08:00　**modified**：2026-12-09T23:31:31.297020+08:00
+- **size_bytes**：60486
+
+### 命题工作区样式 (`frontend/src/pages/workbench.css`)
+
+- **id**：`frontend-src-pages-workbench-css`
+- **description**：首页学科选择、教案插画和近期试卷的响应式布局。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:34:08.259757+08:00　**modified**：2026-12-10T14:05:27.701197+08:00
+- **size_bytes**：3953
+
+### 学科选择器 (`frontend/src/components/SubjectField.tsx`)
+
+- **id**：`frontend-src-components-SubjectField-tsx`
+- **description**：展示已收录学科及数量，保留当前无候选的选择。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:33:04.902794+08:00　**modified**：2026-12-09T23:33:04.903771+08:00
+- **size_bytes**：1170
+
+### 手动新建试卷 (`frontend/src/components/NewManualPaperDialog.tsx`)
+
+- **id**：`frontend-src-components-NewManualPaperDialog-tsx`
+- **description**：按教师确认的卷名与学科创建新卷，再进入选题，创建结果未知时支持按卷名查找。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:16:52.202774+08:00　**modified**：2026-12-10T14:26:01.657090+08:00
+- **size_bytes**：3479
+
+### 原卷接入指引 (`frontend/src/components/SourceIngestGuide.tsx`)
+
+- **id**：`frontend-src-components-SourceIngestGuide-tsx`
+- **description**：按本机或线上环境提供选卷、管理员接入及批量命令。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:34:54.422833+08:00　**modified**：2026-12-10T14:06:00.690747+08:00
+- **size_bytes**：4305
+
+### 原卷导入确认与结果 (`frontend/src/components/SourceUpload.tsx`)
+
+- **id**：`frontend-src-components-SourceUpload-tsx`
+- **description**：核对目标后上传单份 DOCX、恢复作业状态并打开来源详情。
+- **keywords**：学科、题库
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:57:24.841792+08:00　**modified**：2026-12-10T00:02:03.013634+08:00
+- **size_bytes**：5989
+
+### 命题工作区交互测试 (`frontend/tests/unit/pages/WorkbenchPage.test.tsx`)
+
+- **id**：`frontend-tests-unit-pages-WorkbenchPage-test-tsx`
+- **description**：核实学科范围、手动新建卷、失败恢复、只读浏览与已有卷选择。
+- **keywords**：学科、题库
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:44:13.759804+08:00　**modified**：2026-12-10T00:17:51.417039+08:00
+- **size_bytes**：7046
+
+### 来源页面交互测试 (`frontend/tests/unit/pages/SourcesPage.test.tsx`)
+
+- **id**：`frontend-tests-unit-pages-SourcesPage-test-tsx`
+- **description**：验证学科编辑、历史原值确认、只读账户与预检取消。
+- **keywords**：学科、题库
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-13T15:51:50.616769+08:00　**modified**：2026-12-10T00:17:53.436065+08:00
+- **size_bytes**：7341
+
+### 校本题库使用说明 (`README.md`)
+
+- **id**：`README-md`
+- **description**：本机安装、原卷接入、学科选择、组卷及导出指引。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-11T18:06:41.780205+08:00　**modified**：2026-12-10T17:47:11.495782+08:00
+- **size_bytes**：24482
+
+### 开发与验收约定 (`AGENTS.md`)
+
+- **id**：`AGENTS-md`
+- **description**：角色交接、门禁、数据保护与当前项目基线。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-11T18:06:41.773202+08:00　**modified**：2026-12-10T17:47:11.495782+08:00
+- **size_bytes**：44065
+
+### 设计语言与人机交互规范 (`deliverables/设计语言与人机交互规范-2026-10-13.md`)
+
+- **id**：`deliverables-设计语言与人机交互规范-2026-10-13-md`
+- **description**：教师工作区的视觉、交互与首屏预算。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-13T12:05:12.785523+08:00　**modified**：2026-12-10T17:48:16.976210+08:00
+- **size_bytes**：28661
+
+### 手机命题工作区 (`docs/screenshots/00-workbench-mobile.png`)
+
+- **id**：`docs-screenshots-00-workbench-mobile-png`
+- **description**：交付库副本的窄屏首页。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:27:58.449142+08:00　**modified**：2026-12-10T14:29:34.292998+08:00
+- **size_bytes**：127642
+
+### 组卷工作台实景 (`docs/screenshots/01-builder.png`)
+
+- **id**：`docs-screenshots-01-builder-png`
+- **description**：交付物理库副本的组卷工作台和白纸结构预览。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-14T01:01:28.206708+08:00　**modified**：2026-12-10T14:29:34.297001+08:00
+- **size_bytes**：189554
+
+### 按学科找题实景 (`docs/screenshots/02-search.png`)
+
+- **id**：`docs-screenshots-02-search-png`
+- **description**：混合库中检索语文题目。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-14T01:01:34.329450+08:00　**modified**：2026-12-10T14:29:34.314046+08:00
+- **size_bytes**：116296
+
+### 题目详情实景 (`docs/screenshots/03-question-detail.png`)
+
+- **id**：`docs-screenshots-03-question-detail-png`
+- **description**：语文样题、原卷和版本信息。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-14T01:01:40.437629+08:00　**modified**：2026-12-10T14:29:34.321044+08:00
+- **size_bytes**：76718
+
+### 试卷导出预览实景 (`docs/screenshots/04-export.png`)
+
+- **id**：`docs-screenshots-04-export-png`
+- **description**：样卷在组卷工作台的导出抽屉。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-14T01:01:46.547250+08:00　**modified**：2026-12-10T14:29:34.328186+08:00
+- **size_bytes**：172064
+
+### 题库统计实景 (`docs/screenshots/05-stats.png`)
+
+- **id**：`docs-screenshots-05-stats-png`
+- **description**：交付物理库副本的覆盖率与治理进度。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-14T01:01:52.655039+08:00　**modified**：2026-12-10T14:29:34.306999+08:00
+- **size_bytes**：132883
+
+### 公式复核实景 (`docs/screenshots/06-formula-review.png`)
+
+- **id**：`docs-screenshots-06-formula-review-png`
+- **description**：待复核队列及源预览。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-14T01:01:58.771231+08:00　**modified**：2026-12-10T14:29:34.300917+08:00
+- **size_bytes**：151497
+
+### 新卷命名实景 (`docs/screenshots/07-manual-paper.png`)
+
+- **id**：`docs-screenshots-07-manual-paper-png`
+- **description**：进入手动找题前确认新卷名称与范围。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:27:58.458667+08:00　**modified**：2026-12-10T14:29:34.334706+08:00
+- **size_bytes**：249354
+
+### 历史学科确认实景 (`docs/screenshots/08-source-subject.png`)
+
+- **id**：`docs-screenshots-08-source-subject-png`
+- **description**：核对旧标签与来源影响题数。
+- **keywords**：学科、题库
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:27:58.463191+08:00　**modified**：2026-12-10T14:29:34.340704+08:00
+- **size_bytes**：99692
+
+### 全学科界面调查 (`outputs/handoff/R-全学科界面.md`)
+
+- **id**：`outputs-handoff-R-全学科界面-md`
+- **description**：教师入口、历史专科默认值及公开设计参考。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:25:30.864393+08:00　**modified**：2026-12-09T23:25:30.864393+08:00
+- **size_bytes**：4089
+
+### 全学科产品需求 (`outputs/handoff/P-全学科界面.md`)
+
+- **id**：`outputs-handoff-P-全学科界面-md`
+- **description**：教师首次出卷、检索、来源接入与页面验收任务。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:27:00.242394+08:00　**modified**：2026-12-09T23:49:00.641305+08:00
+- **size_bytes**：9412
+
+### 全学科架构契约 (`outputs/handoff/A-全学科界面.md`)
+
+- **id**：`outputs-handoff-A-全学科界面-md`
+- **description**：学科范围、来源维护、网页接入及各开发包的具体契约。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:29:00.913844+08:00　**modified**：2026-12-10T00:14:10.485342+08:00
+- **size_bytes**：21395
+
+### 教师工作区与登录外观交接 (`outputs/handoff/D-全学科外观.md`)
+
+- **id**：`outputs-handoff-D-全学科外观-md`
+- **description**：响应式入口、主题、插画与实际页面证据。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:48:08.437788+08:00　**modified**：2026-12-09T23:48:08.437788+08:00
+- **size_bytes**：4780
+
+### 全学科数据维护交接 (`outputs/handoff/D-全学科维护.md`)
+
+- **id**：`outputs-handoff-D-全学科维护-md`
+- **description**：来源归属、知识点和公式复核、统计及设置的验证。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:46:42.557377+08:00　**modified**：2026-12-09T23:46:42.557377+08:00
+- **size_bytes**：4340
+
+### 全学科命题交接 (`outputs/handoff/D-全学科命题.md`)
+
+- **id**：`outputs-handoff-D-全学科命题-md`
+- **description**：分学科检索、配题、组卷与预览路径。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T23:49:23.162892+08:00　**modified**：2026-12-10T00:20:37.564493+08:00
+- **size_bytes**：7473
+
+### 网页原卷导入交接 (`outputs/handoff/D-网页原卷接入.md`)
+
+- **id**：`outputs-handoff-D-网页原卷接入-md`
+- **description**：单份上传、重复接入、后台作业与修订保留的验证。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:05:56.710004+08:00　**modified**：2026-12-10T00:05:56.710004+08:00
+- **size_bytes**：4612
+
+### 学科补全依据交接 (`outputs/handoff/D-学科补全依据.md`)
+
+- **id**：`outputs-handoff-D-学科补全依据-md`
+- **description**：教材章号推断、知识点匹配和教师学科修订边界。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:06:10.994996+08:00　**modified**：2026-12-10T00:23:02.132384+08:00
+- **size_bytes**：5911
+
+### 全学科独立验收 (`outputs/handoff/T-全学科界面.md`)
+
+- **id**：`outputs-handoff-T-全学科界面-md`
+- **description**：独立混合库及零题库的教师任务、反证与页面实景。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:10:17.647554+08:00　**modified**：2026-12-10T00:24:53.695791+08:00
+- **size_bytes**：12255
+
+### 全学科集成交付 (`outputs/handoff/D-全学科交付.md`)
+
+- **id**：`outputs-handoff-D-全学科交付-md`
+- **description**：现行使用说明、入口、截图及资产清单的核对方法。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:29:52.807856+08:00　**modified**：2026-12-10T00:30:36.659544+08:00
+- **size_bytes**：3733
+
+### 全学科独立审查 (`outputs/handoff/V-全学科界面.md`)
+
+- **id**：`outputs-handoff-V-全学科界面-md`
+- **description**：来源确认、手动成卷与失败反馈的反证与核验。
+- **keywords**：学科、题库
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T00:12:55.388373+08:00　**modified**：2026-12-10T00:27:58.363239+08:00
+- **size_bytes**：4681
+
+### 选题操作与回执 (`frontend/src/components/SearchSelectionBar.tsx`)
+
+- **id**：`frontend-src-components-SearchSelectionBar-tsx`
+- **description**：显示勾选数、提交状态、本次题数与卷名，结果待核对时可查看目标试卷。
+- **keywords**：找题、组卷
+- **category**：Web界面　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:18:08.757451+08:00　**modified**：2026-12-10T17:37:06.765039+08:00
+- **size_bytes**：5079
+
+### 选题反馈交互测试 (`frontend/tests/unit/pages/SearchAddFeedback.test.tsx`)
+
+- **id**：`frontend-tests-unit-pages-SearchAddFeedback-test-tsx`
+- **description**：检查重复点击、在途选择、键盘操作、回执、跨学科查看及未确认时的读取。
+- **keywords**：找题、组卷
+- **category**：测试　**stage**：测试
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:20:40.845010+08:00　**modified**：2026-12-10T17:39:18.085668+08:00
+- **size_bytes**：8759
+
+### 勾选两题的桌面找题页 (`docs/screenshots/09-search-selection.png`)
+
+- **id**：`docs-screenshots-09-search-selection-png`
+- **description**：交付库副本中，桌面视口滚到第 11、12 题后的批量操作。
+- **keywords**：找题、组卷
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:47:11.496781+08:00　**modified**：2026-12-10T17:47:11.496781+08:00
+- **size_bytes**：156936
+
+### 加题待核对的手机找题页 (`docs/screenshots/10-search-check-paper.png`)
+
+- **id**：`docs-screenshots-10-search-check-paper-png`
+- **description**：手机视口保留勾选并提示查看目标卷。
+- **keywords**：找题、组卷
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:47:11.500283+08:00　**modified**：2026-12-10T17:47:11.501288+08:00
+- **size_bytes**：92825
+
+### 本机教师使用说明 (`outputs/webui/使用说明.md`)
+
+- **id**：`outputs-webui-使用说明-md`
+- **description**：本机启动、找题及收题卷核对，并保留早期交付记录。
+- **keywords**：找题、组卷
+- **category**：文档　**stage**：文档
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-10-07T13:05:51.781921+08:00　**modified**：2026-12-10T17:47:11.496781+08:00
+- **size_bytes**：7916
+
+### 选题反馈调查 (`outputs/handoff/R-选题反馈.md`)
+
+- **id**：`outputs-handoff-R-选题反馈-md`
+- **description**：旧入口深滚和跨学科加题的复现。
+- **keywords**：找题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:10:15.312982+08:00　**modified**：2026-12-10T17:10:15.314155+08:00
+- **size_bytes**：3677
+
+### 选题反馈需求 (`outputs/handoff/P-选题反馈.md`)
+
+- **id**：`outputs-handoff-P-选题反馈-md`
+- **description**：教师选题、查看与继续阅读的验收任务。
+- **keywords**：找题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:08:51.319251+08:00　**modified**：2026-12-10T17:08:51.319251+08:00
+- **size_bytes**：4592
+
+### 选题反馈契约 (`outputs/handoff/A-选题反馈.md`)
+
+- **id**：`outputs-handoff-A-选题反馈-md`
+- **description**：加题反馈、键盘焦点及结果未确认时的目标卷核对。
+- **keywords**：找题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:12:05.096595+08:00　**modified**：2026-12-10T17:30:54.337419+08:00
+- **size_bytes**：9642
+
+### 选题反馈开发交接 (`outputs/handoff/D-选题反馈.md`)
+
+- **id**：`outputs-handoff-D-选题反馈-md`
+- **description**：实现、自测与写入成功后回包丢失的验证。
+- **keywords**：找题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:26:43.680365+08:00　**modified**：2026-12-10T17:40:38.470494+08:00
+- **size_bytes**：7021
+
+### 选题反馈独立验收 (`outputs/handoff/T-选题反馈.md`)
+
+- **id**：`outputs-handoff-T-选题反馈-md`
+- **description**：两个视口的真实点击、收题卷归属及冷载复核。
+- **keywords**：找题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:43:23.720456+08:00　**modified**：2026-12-10T17:43:23.720456+08:00
+- **size_bytes**：7882
+
+### 选题反馈独立审查 (`outputs/handoff/V-选题反馈.md`)
+
+- **id**：`outputs-handoff-V-选题反馈-md`
+- **description**：异常回包、重复写入与主动查看的反证。
+- **keywords**：找题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:44:32.363616+08:00　**modified**：2026-12-10T17:44:32.363616+08:00
+- **size_bytes**：5784
+
+### 选题反馈交付说明 (`outputs/handoff/D-选题反馈交付.md`)
+
+- **id**：`outputs-handoff-D-选题反馈交付-md`
+- **description**：教师说明、正式入口、截图及清单的核对方法。
+- **keywords**：找题、组卷
+- **category**：交付报告　**stage**：交付报告
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:48:38.840427+08:00　**modified**：2026-12-10T17:48:38.840427+08:00
+- **size_bytes**：2254
+
 ### 前端生产入口 (`webui/static/index.html`)
 
 - **id**：`webui-static-index-html`
@@ -1836,26 +2732,76 @@
 - **keywords**：前端、构建
 - **category**：数据产物　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-07T11:35:17.501401+08:00　**modified**：2026-10-11T16:12:48.195075+08:00
-- **size_bytes**：419
+- **created**：2026-10-07T11:35:17.501401+08:00　**modified**：2026-12-10T17:38:42.860697+08:00
+- **size_bytes**：821
 
-### 前端生产资源 index-BOQOZ8LG.css (`webui/static/assets/index-BOQOZ8LG.css`)
+### 前端生产资源 app-common-CnSen0dh.js (`webui/static/assets/app-common-CnSen0dh.js`)
 
-- **id**：`webui-static-assets-index-BOQOZ8LG-css`
+- **id**：`webui-static-assets-app-common-CnSen0dh-js`
 - **description**：当前入口直接引用的构建资源，尺寸和时间取实际文件。
 - **keywords**：前端、构建
 - **category**：数据产物　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T10:45:14.263730+08:00　**modified**：2026-10-11T16:12:48.195075+08:00
-- **size_bytes**：35987
+- **created**：2026-12-10T17:38:42.857696+08:00　**modified**：2026-12-10T17:38:42.859704+08:00
+- **size_bytes**：17136
 
-### 前端生产资源 index-_3rSU5EJ.js (`webui/static/assets/index-_3rSU5EJ.js`)
+### 前端生产资源 index-DK3-Y_sJ.js (`webui/static/assets/index-DK3-Y_sJ.js`)
 
-- **id**：`webui-static-assets-index-3rSU5EJ-js`
+- **id**：`webui-static-assets-index-DK3-Y-sJ-js`
 - **description**：当前入口直接引用的构建资源，尺寸和时间取实际文件。
 - **keywords**：前端、构建
 - **category**：数据产物　**stage**：Web界面
 - **author**：待补充　**version**：0.1.0
-- **created**：2026-10-11T16:12:48.193078+08:00　**modified**：2026-10-11T16:12:48.199592+08:00
-- **size_bytes**：1110339
+- **created**：2026-12-10T17:38:42.857696+08:00　**modified**：2026-12-10T17:38:42.859704+08:00
+- **size_bytes**：23799
+
+### 前端生产资源 index-DYkaEGCD.css (`webui/static/assets/index-DYkaEGCD.css`)
+
+- **id**：`webui-static-assets-index-DYkaEGCD-css`
+- **description**：当前入口直接引用的构建资源，尺寸和时间取实际文件。
+- **keywords**：前端、构建
+- **category**：数据产物　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T14:12:32.239630+08:00　**modified**：2026-12-10T17:38:42.859704+08:00
+- **size_bytes**：32105
+
+### 前端生产资源 vendor-data-IwIFHBih.js (`webui/static/assets/vendor-data-IwIFHBih.js`)
+
+- **id**：`webui-static-assets-vendor-data-IwIFHBih-js`
+- **description**：当前入口直接引用的构建资源，尺寸和时间取实际文件。
+- **keywords**：前端、构建
+- **category**：数据产物　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:49:36.218135+08:00　**modified**：2026-12-10T17:38:42.859704+08:00
+- **size_bytes**：91807
+
+### 前端生产资源 vendor-misc-KexYCi8R.js (`webui/static/assets/vendor-misc-KexYCi8R.js`)
+
+- **id**：`webui-static-assets-vendor-misc-KexYCi8R-js`
+- **description**：当前入口直接引用的构建资源，尺寸和时间取实际文件。
+- **keywords**：前端、构建
+- **category**：数据产物　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:49:36.218135+08:00　**modified**：2026-12-10T17:38:42.859704+08:00
+- **size_bytes**：63575
+
+### 前端生产资源 vendor-mui-BHGS7I0Q.js (`webui/static/assets/vendor-mui-BHGS7I0Q.js`)
+
+- **id**：`webui-static-assets-vendor-mui-BHGS7I0Q-js`
+- **description**：当前入口直接引用的构建资源，尺寸和时间取实际文件。
+- **keywords**：前端、构建
+- **category**：数据产物　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-10T17:19:06.006518+08:00　**modified**：2026-12-10T17:38:42.859704+08:00
+- **size_bytes**：321560
+
+### 前端生产资源 vendor-react-fY3RqaNC.js (`webui/static/assets/vendor-react-fY3RqaNC.js`)
+
+- **id**：`webui-static-assets-vendor-react-fY3RqaNC-js`
+- **description**：当前入口直接引用的构建资源，尺寸和时间取实际文件。
+- **keywords**：前端、构建
+- **category**：数据产物　**stage**：Web界面
+- **author**：待补充　**version**：0.1.0
+- **created**：2026-12-09T21:49:36.218135+08:00　**modified**：2026-12-10T17:38:42.859704+08:00
+- **size_bytes**：204955
 

@@ -7,10 +7,9 @@
  *  - 保留「试卷管理」入口（新建 / 选择）。
  *
  * 仅承载 UI 选择，数据由父级（react-query）提供；**不缓存整卷内容**（沿用 paperStore 约定）。
- * 因宿主是深色 `primary.main` 顶栏，文本/描边统一用 `inherit`（白色）保证对比度。
+ * 选择器继承顶栏前景，描边随当前配色切换。
  */
 import { Box, Button, Chip, IconButton, MenuItem, Select, Stack } from '@mui/material'
-import { alpha } from '@mui/material/styles'
 import ListAltIcon from '@mui/icons-material/ListAlt'
 import type { Paper } from '../api/types'
 
@@ -32,16 +31,16 @@ export function PaperSwitcher({ papers, currentPaperId, onSwitch, onOpenList, co
       <Select
         size="small"
         value={currentPaperId ?? ''}
+        inputProps={{ 'aria-label': '当前试卷' }}
         displayEmpty
         onChange={(e) => onSwitch(Number(e.target.value))}
         sx={(theme) => ({
-          minWidth: compact ? 132 : 260,
-          maxWidth: compact ? 200 : 360,
+          minWidth: compact ? 90 : 185,
+          maxWidth: compact ? { xs: 125, sm: 200 } : 300,
           color: 'inherit',
-          // 深色顶栏上把描边/下拉箭头统一为白色系，保证可读与可点击感。
-          '& .MuiOutlinedInput-notchedOutline': { borderColor: alpha(theme.palette.common.white, 0.5) },
-          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: alpha(theme.palette.common.white, 0.85) },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.common.white },
+          bgcolor: 'background.paper',
+          '& .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.divider },
+          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.text.secondary },
           '& .MuiSelect-select': { color: 'inherit' },
           '& .MuiSvgIcon-root': { color: 'inherit' },
         })}
@@ -67,7 +66,7 @@ export function PaperSwitcher({ papers, currentPaperId, onSwitch, onOpenList, co
           <Chip size="small" variant="outlined" sx={{ color: 'inherit', borderColor: 'currentColor' }} label={`${current.item_count ?? 0} 题`} />
           <Chip size="small" variant="outlined" sx={{ color: 'inherit', borderColor: 'currentColor' }} label={`${current.total_score ?? 0} 分`} />
           {(current.unscored_count ?? 0) > 0 && (
-            <Chip size="small" color="warning" variant="outlined" label={`未设分 ${current.unscored_count}`} />
+            <Chip size="small" variant="outlined" sx={{ color: 'inherit', borderColor: 'currentColor' }} label={`未设分 ${current.unscored_count}`} />
           )}
         </Box>
       )}

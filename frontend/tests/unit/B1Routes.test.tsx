@@ -8,7 +8,7 @@ import { NAV_ITEMS } from '../../src/App'
 
 afterEach(cleanup)
 it('隐藏五个入口后辅助与维护业务路由仍在独立集合', () => {
-  expect(NAV_ITEMS.map(item => item.path)).toEqual(['builder', 'search', 'manage', 'settings'])
+  expect(NAV_ITEMS.map(item => item.path)).toEqual(['workbench', 'builder', 'search', 'manage', 'settings'])
   for (const path of ['export','manage/knowledge','manage/formula-review','manage/sources','manage/stats']) {
     expect(PAGES[path]).toBeDefined()
     expect(NAV_ITEMS.some(item => item.path === path)).toBe(false)
@@ -33,11 +33,11 @@ it.each(['knowledge','formula-review','sources','stats',''])('兼容路径 %s �
   expect(actual.action).toBe('REPLACE')
 })
 it.each([
-  ['/builder','builder'], ['/search','search'], ['/question/123','search'],
+  ['/workbench','workbench'], ['/blueprint','workbench'], ['/builder','builder'], ['/search','search'], ['/question/123','search'],
   ['/manage/formula-review','manage'], ['/settings','settings'], ['/export','builder'],
   ['/search-other',undefined], ['/question/123/other',undefined],
 ])('导航分段匹配 %s', (path, selected) => { expect(selectedNavPath(path)).toBe(selected) })
 it('具体维护标题不依赖仅四项的导航', () => {
-  expect(documentTitleForPath('/manage/formula-review')).toBe('公式复核 · 初中物理题库')
-  expect(documentTitleForPath('/export')).toBe('试卷预览 · 初中物理题库')
+  expect(documentTitleForPath('/manage/formula-review')).toBe('公式复核 · 校本题库')
+  expect(documentTitleForPath('/export')).toBe('试卷预览 · 校本题库')
 })

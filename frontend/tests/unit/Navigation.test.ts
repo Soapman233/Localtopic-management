@@ -9,7 +9,7 @@ import { NAV_GROUPS, NAV_ITEMS, SETTINGS_ITEM } from '../../src/App'
 import { DEFAULT_LANDING_PATH, LEGACY_REDIRECTS, ROUTE_PATHS } from '../../src/router'
 
 /** 期望的导航路径全集（含顺序）——改动导航结构时必须同步更新此清单。 */
-const EXPECTED_PATHS = ['builder', 'search', 'manage', 'settings']
+const EXPECTED_PATHS = ['workbench', 'builder', 'search', 'manage', 'settings']
 
 describe('导航配置不变量', () => {
   it('每个导航项的 path 唯一（无重复项）', () => {
@@ -33,10 +33,10 @@ describe('导航配置不变量', () => {
     }
   })
 
-  it('分组项数符合预期（日常 2 项 / 数据维护 1 项）', () => {
+  it('分组项数符合预期（日常 3 项 / 数据维护 1 项）', () => {
     expect(NAV_GROUPS).toHaveLength(2)
     expect(NAV_GROUPS[0].label).toBe('日常')
-    expect(NAV_GROUPS[0].items).toHaveLength(2)
+    expect(NAV_GROUPS[0].items).toHaveLength(3)
     expect(NAV_GROUPS[1].label).toBe('数据维护')
     expect(NAV_GROUPS[1].items).toHaveLength(1)
   })
@@ -48,8 +48,8 @@ describe('导航配置不变量', () => {
     expect(NAV_ITEMS[NAV_ITEMS.length - 1].path).toBe(SETTINGS_ITEM.path)
   })
 
-  it('默认落地页是组卷工作台 /builder', () => {
-    expect(DEFAULT_LANDING_PATH).toBe('/builder')
+  it('默认落地页是命题工作区 /workbench', () => {
+    expect(DEFAULT_LANDING_PATH).toBe('/workbench')
     // 落地页必须是一个真实存在的导航路由。
     expect(NAV_ITEMS.some((i) => `/${i.path}` === DEFAULT_LANDING_PATH)).toBe(true)
   })

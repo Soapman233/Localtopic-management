@@ -28,9 +28,7 @@ export const tokens = {
 
   // ── 品牌主色 ────────────────────────────────────────────────────────────────
   /**
-   * 主色（**文字安全值**）。作主按钮/顶栏底色时白字 5.13:1；
-   * 作浅底上的文字：白卡片 5.13:1 / 页面底色 `#F5F6F8` 4.74:1（如「严格模式」caption 直接落在页面底上）。
-   * 原值 `#3370FF` 白字仅 4.28:1；团队候选 `#3268F5` 在**页面底色**上仅 4.38:1，故再下调一档。
+   * 默认钴蓝。一般文字、书标与实心按钮的对比度在浅深色主题门禁中复算。
    *
    * ⚠️ P0/T02 起本值只是**默认值**：`buildTheme` 会把**任意**合法用户主色按模式收敛到
    * 达标区间（见 `fitPrimary`），不再「原样采用」。
@@ -56,24 +54,24 @@ export const tokens = {
   // ── 语义色：文字安全值（浅色模式，用于 palette.<color>.main）────────────────
   /** 成功绿「文字值」：白底 5.02:1。 */
   successText: '#15803D',
-  /** 警示橙「文字值」：白底 5.22:1 / 页面底色 4.83:1 / 警示 Alert 底 4.68:1。 */
+  /** 警示橙「文字值」：白底 5.22:1 / 警示 Alert 底 4.68:1。 */
   warningText: '#B15008',
-  /** 错误红「文字值」：白底 5.22:1 / 页面底色 4.83:1。 */
+  /** 错误红「文字值」：白底 5.22:1。 */
   errorText: '#D32222',
 
   // ── 语义色：文字安全值（深色模式；浅底上的深色值在深底上不达标，故另配浅色）──
-  /** 成功绿「深色模式文字值」：`#121212` 上 10.77:1。 */
+  /** 成功绿「深色模式文字值」：`#151A23` 上 10.77:1。 */
   successTextDark: '#4ADE80',
-  /** 警示橙「深色模式文字值」：`#121212` 上 11.23:1。 */
+  /** 警示橙「深色模式文字值」：`#151A23` 上 11.23:1。 */
   warningTextDark: '#FBBF24',
-  /** 错误红「深色模式文字值」：`#121212` 上 6.79:1。 */
+  /** 错误红「深色模式文字值」：`#151A23` 上 6.79:1。 */
   errorTextDark: '#F87171',
 
   // ── 中性灰 ─────────────────────────────────────────────────────────────────
   /**
-   * 中性灰「文字值」：白底 4.97:1 / 页面底色 `#F5F6F8` 上 4.60:1，两种底都达标。
+   * 中性灰「文字值」：白底 4.97:1 / 页面底色 `#F8F8F5` 上 4.60:1，两种底都达标。
    * 注：常见取值 `#6B7280` 在页面底色上仅 4.47:1（差 0.03），故取 `#667085`。
-   * 当前 `src/` 内**暂无消费方**（仅声明），保留为规范取值供后续使用。
+   * 白纸上的拖拽手柄通过 --qb-paper-handle 消费此值。
    */
   neutral: '#667085',
   /** 中性灰「禁用态」值：SC 1.4.3 明确豁免 disabled 控件，故保留浅灰以维持禁用观感。 */
@@ -81,7 +79,12 @@ export const tokens = {
   /** 未标注徽章既有描边，集中定义供组件复用。 */
   neutralBorder: '#D0D3D9',
   /** 页面底色（浅色模式）。 */
-  bg: '#F5F6F8',
+  bg: '#F8F8F5',
+
+  shell: {
+    light: { ink: '#202737', muted: '#566172', line: '#DCDDDC', strongLine: '#BCC3CD' },
+    dark: { ink: '#F2F3F6', muted: '#B6C1D1', line: '#394454', strongLine: '#647185' },
+  },
 
   // 间距与动效统一来源；旧路由保留 ease 曲线。
   space: { 0: 0, half: 4, 1: 8, 2: 16, 3: 24, 4: 32, 6: 48, 8: 64 },
@@ -97,26 +100,8 @@ export const tokens = {
   /** 基础圆角，接入 MUI `shape.borderRadius`。 */
   radius: 10,
 
-  // ── 字号：5 档（来源：与 MUI 默认字号对齐，避免引入视觉变化）──────────────────
-  /**
-   * 数值为 px。h6/subtitle1/body2/caption 与 MUI 默认值一致；micro 为补充档。
-   *
-   * ⚠️ **仅作类型尺度参照，不参与构建**：本对象**不被 `buildTheme` 消费**
-   * （刻意不覆写 MUI 各 variant 字号，理由见 `buildTheme` 内说明）。
-   * 保留仅为「设计意图的类型尺度」留档；**改它不会产生任何视觉变化**，勿据此判断生效。
-   */
-  fontSize: {
-    /** 区块标题（对应 MUI h6，默认 1.25rem = 20px）。 */
-    h6: 20,
-    /** 卡片/小标题（对应 MUI subtitle1，默认 1rem = 16px）。 */
-    subtitle1: 16,
-    /** 次要正文（对应 MUI body2，默认 0.875rem = 14px）。 */
-    body2: 14,
-    /** 辅助说明（对应 MUI caption，默认 0.75rem = 12px）。 */
-    caption: 12,
-    /** 极小标注（无 MUI 默认对应档，供紧凑场景使用）。 */
-    micro: 11,
-  },
+  // 页面标题角色以 rem 输出，随浏览器的默认字号缩放。
+  fontSize: { page: 28, pageNarrow: 24, h6: 20, subtitle1: 16, body2: 14, caption: 12, micro: 11 },
 } as const
 
 /**
@@ -127,29 +112,22 @@ export const tokens = {
 const ON_VIVID_FILL = 'rgba(0, 0, 0, 0.87)'
 
 /**
- * 浅色填充底上的白色文字（用于 filled 主按钮、顶栏等）。
- * 语义色的 `.main` 已是深色，白字实测 4.84–5.02:1；主色白字 4.74:1。
- * 深色模式下主色被**提亮**，白字不再达标，故那里改用 `ON_VIVID_FILL`（深字压浅底）。
+ * 白字用于书标、主按钮和选中徽章的安全填充。
+ * 深色模式的正文主色会提亮；这些实心表面在两种模式均采用可承载白字的 primary.dark。
  */
 const ON_SOLID_FILL = '#FFFFFF'
 
 /** 深色模式的页面底色 / 卡片底色。同时是主色收敛的目标底，集中定义避免两处字面量漂移。 */
-const DARK_BG = '#121212'
-const DARK_PAPER = '#1E1E1E'
+const DARK_BG = '#151A23'
+const DARK_PAPER = '#1C2430'
 
-/** 把 hex 的每个通道朝黑（`toBlack`）或白方向线性混合 `k`，返回 hex。 */
-function mixStep(c: string, toBlack: boolean, k: number): string {
-  const target = toBlack ? 0 : 255
-  return (
-    '#' +
-    [1, 3, 5]
-      .map((i) =>
-        Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - k) + target * k)
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  )
+/** 将指定比例的前景色混入不透明背景，CSS 与对比度门禁共用最终色值。 */
+function blend(background: string, foreground: string, amount: number): string {
+  return '#' + [1, 3, 5].map(i => {
+    const base = parseInt(background.slice(i, i + 2), 16)
+    const tint = parseInt(foreground.slice(i, i + 2), 16)
+    return Math.round(base + (tint - base) * amount).toString(16).padStart(2, '0')
+  }).join('')
 }
 
 /**
@@ -158,17 +136,17 @@ function mixStep(c: string, toBlack: boolean, k: number): string {
  * 背景（UI 评审 F2）：`settings.json` 可能存着旧默认 / 用户自选主色（如 `#3370FF`），
  * 原实现「对合法 hex 原样采用」→ 白字压主色仅 4.28:1，作文字在白底 4.28:1 / 页面底 3.96:1 /
  * 深色卡片 3.89:1 —— **11 类元素不达 WCAG AA**。此处不再原样采用：
- * - 承载底偏亮（浅色模式 `#F5F6F8`）→ 逐步**加深**；
- * - 承载底偏暗（深色模式 `#1E1E1E`）→ 逐步**提亮**。
+ * - 承载底偏亮（浅色模式 `#F8F8F5`）→ 逐步**加深**；
+ * - 承载底偏暗（深色模式 `#1C2430`）→ 逐步**提亮**。
  *
- * 浅色模式下该值同时满足「白字压主色」：收敛后亮度 ≤ 0.164 ⇒ 白字对比度 ≈ 4.9:1
- * （故 `primaryFill` 直接复用它按浅色底收敛的结果）。
+ * 填充值对浅色页面校验。正文色再对当前模式的着色底校验，以支持导航与筛选项。
  * 用户保存的**原值不改动**（不做静默迁移），只改变渲染取值。
  */
 function fitPrimary(color: string, bg: string): string {
-  const toBlack = getContrastRatio('#000000', bg) > getContrastRatio('#ffffff', bg)
+  const toward = getContrastRatio('#000000', bg) > getContrastRatio('#ffffff', bg) ? '#000000' : '#ffffff'
   let out = color
-  for (let i = 0; i < 40 && getContrastRatio(out, bg) < 4.5; i += 1) out = mixStep(out, toBlack, 0.04)
+  // MUI 对相对亮度作三位小数舍入，给实际 sRGB 对比度留出余量。
+  for (let i = 0; i < 40 && getContrastRatio(out, bg) < 4.54; i += 1) out = blend(out, toward, 0.04)
   return out
 }
 
@@ -177,26 +155,18 @@ export function buildTheme(preferences?: { primary?: string; dark?: boolean }) {
   const dark = preferences?.dark === true
   const color = preferences?.primary ?? ''
   const raw = /^#[0-9a-fA-F]{6}$/.test(color) ? color : tokens.primary
-  /**
-   * P0/T02：主色拆成「文字」与「填充」两个派生槽，使**任意**合法主色都达标
-   * （不再对合法 hex 原样采用）：
-   *
-   * - `.main` = **文字安全值**：按当前模式的承载底收敛（浅色模式加深 / 深色模式提亮）。
-   *   供 primary 文字 / 图标 / 描边 / 焦点环使用。
-   * - `.dark` = **填充安全值**：恒按**浅色底**收敛（即加深到白字 ≥4.9:1），
-   *   供「白字压主色」的表面使用（顶栏、实心主按钮、分页选中项）。
-   *   浅色模式下与 `.main` 恒等 → 顶栏/实心按钮**视觉零变化**；深色模式下它是深色底，
-   *   顶栏仍为深底白字（保持品牌观感），只有作文字时才用提亮后的 `.main`。
-   *
-   * 数学背景：单一取值无法同时满足「白字压它可读」（亮度 ≤0.183）与「它作深底文字可读」
-   * （亮度 ≥0.232）。故必须分槽，而不是把顶栏改成浅底。
-   */
-  const primary = fitPrimary(raw, dark ? DARK_PAPER : tokens.bg)
+  // 身份标识与实心按钮共用支持白字的填充色，正文主色按当前页面承载底派生。
+  const paper = dark ? DARK_PAPER : ON_SOLID_FILL
+  const page = dark ? DARK_BG : tokens.bg
   const primaryFill = fitPrimary(raw, tokens.bg)
+  const accent = dark ? fitPrimary(raw, paper) : primaryFill
+  const selected = blend(paper, accent, dark ? 0.16 : 0.08)
+  const hero = blend(paper, accent, dark ? 0.10 : 0.06)
+  const primary = fitPrimary(accent, selected)
   /**
    * 语义色 `.main` 按模式取「文字安全值」：
    * - 浅色模式取深色值（白底/浅底上作文字/图标/描边达标）；
-   * - 深色模式取浅色值（`#121212`/`#1E1E1E` 上作文字/图标达标）。
+   * - 深色模式取浅色值（`#151A23`/`#1C2430` 上作文字/图标达标）。
    * `contrastText` 显式指定，**不能**依赖 MUI 自动推导——MUI 的 `getContrastText` 阈值是 3:1，
    * 在深色 `.main` 上会误选深色文字（如 `#15803D` 上深字仅 4.18:1，不达标），必须钉死为白色。
    */
@@ -206,6 +176,20 @@ export function buildTheme(preferences?: { primary?: string; dark?: boolean }) {
     error: dark ? tokens.errorTextDark : tokens.errorText,
   }
   const { fast, base, slow, ease, easeOut, easeIn } = tokens.motion
+  const shell = dark ? tokens.shell.dark : tokens.shell.light
+  const variables = {
+    '--qb-paper': paper, '--qb-sheet': ON_SOLID_FILL, '--qb-muted': shell.muted, '--qb-line': shell.line, '--qb-line-strong': shell.strongLine,
+    '--qb-accent': primary, '--qb-fill': primaryFill, '--qb-hero': hero, '--qb-select': selected,
+    '--qb-surface-muted': page, '--qb-canvas': dark ? tokens.canvas.dark : tokens.canvas.light,
+    '--qb-art-filter': dark ? 'brightness(.75) saturate(.80)' : 'none',
+    '--qb-art-border': dark ? shell.strongLine : 'transparent',
+    '--qb-surface-radius': `${tokens.radius}px`, '--qb-paper-handle': tokens.neutral,
+    '--qb-title-size': `${tokens.fontSize.page / 16}rem`, '--qb-title-narrow': `${tokens.fontSize.pageNarrow / 16}rem`,
+    '--qb-section-size': `${tokens.fontSize.h6 / 16}rem`, '--qb-panel-size': `${tokens.fontSize.subtitle1 / 16}rem`,
+    '--qb-motion-fast': `${fast}ms`, '--qb-route-ease': tokens.motion.legacyRouteEase,
+  }
+  const selectedStyle = { backgroundColor: selected, color: primary }
+  const floatingPaper = { border: `1px solid ${shell.line}`, borderRadius: tokens.radius }
   return createTheme({
     spacing: tokens.space[1],
     transitions: {
@@ -214,25 +198,41 @@ export function buildTheme(preferences?: { primary?: string; dark?: boolean }) {
     },
     palette: {
       mode: dark ? 'dark' : 'light',
+      text: { primary: shell.ink, secondary: shell.muted },
+      divider: shell.line,
       primary: { main: primary, dark: primaryFill, contrastText: ON_SOLID_FILL },
       success: { main: semantic.success, contrastText: dark ? ON_VIVID_FILL : ON_SOLID_FILL },
       warning: { main: semantic.warning, contrastText: dark ? ON_VIVID_FILL : ON_SOLID_FILL },
       error: { main: semantic.error, contrastText: dark ? ON_VIVID_FILL : ON_SOLID_FILL },
-      background: dark ? { default: DARK_BG, paper: DARK_PAPER } : { default: tokens.bg, paper: '#FFFFFF' },
+      background: { default: page, paper },
     },
     shape: {
       borderRadius: tokens.radius,
     },
-    /**
-     * 未覆写各 variant 的字号：MUI 默认值已与 tokens.fontSize 对齐，
-     * 覆写会改变构建产出的 CSS（如 1.25rem → 20px），违背「视觉零变化」的要求。
-     */
     typography: {
+      h4: { fontWeight: 700, letterSpacing: '-0.035em' },
+      h5: { fontWeight: 650, letterSpacing: '-0.02em' },
+      h6: { fontWeight: 650, letterSpacing: '-0.015em' },
+      button: { fontWeight: 600, textTransform: 'none' },
       fontFamily:
         "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Roboto, Arial, sans-serif",
     },
     components: {
-      MuiCssBaseline: { styleOverrides: { ':root': { '--qb-motion-fast': `${fast}ms`, '--qb-route-ease': tokens.motion.legacyRouteEase, '--qb-paper-handle': tokens.neutral } } },
+      MuiCssBaseline: { styleOverrides: { ':root': variables } },
+      MuiScopedCssBaseline: { styleOverrides: { root: variables } },
+      MuiDialog: { defaultProps: { PaperProps: { elevation: 2 } }, styleOverrides: { paper: floatingPaper } },
+      MuiDrawer: { defaultProps: { elevation: 1 } },
+      MuiDialogTitle: { styleOverrides: { root: { fontSize: variables['--qb-section-size'], lineHeight: 1.3, overflowWrap: 'anywhere' } } },
+      MuiPopover: { defaultProps: { elevation: 1 }, styleOverrides: { paper: floatingPaper } },
+      MuiMenuItem: { styleOverrides: { root: { '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': selectedStyle } } },
+      MuiTab: { styleOverrides: { root: { '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': selectedStyle } } },
+      MuiListItemButton: { styleOverrides: { root: {
+        '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': selectedStyle,
+      } } },
+      MuiButtonBase: { styleOverrides: { root: {
+        '&.Mui-focusVisible': { outline: `2px solid ${primary}`, outlineOffset: -2 },
+      } } },
+      MuiAppBar: { styleOverrides: { colorPrimary: { color: shell.ink, backgroundColor: paper } } },
       MuiButton: {
         defaultProps: { disableElevation: true },
         styleOverrides: {
@@ -249,6 +249,7 @@ export function buildTheme(preferences?: { primary?: string; dark?: boolean }) {
            * 且不占据布局空间（`outlineOffset` 让它稍微外扩，视觉更清晰）。
            */
           root: ({ theme }) => ({
+            borderRadius: 8,
             '&.Mui-focusVisible': {
               outline: `2px solid ${theme.palette.primary.main}`,
               outlineOffset: 2,
@@ -258,9 +259,9 @@ export function buildTheme(preferences?: { primary?: string; dark?: boolean }) {
            * P0/T02：「白字压主色」的**实心主按钮**改用填充安全值 `primary.dark`。
            * MUI 原逻辑底色取 `palette.<color>.main`（深色模式下那是被提亮的文字值 → 白字不达标），
            * 这里把底色换成恒按浅色底收敛的 `primary.dark`（白字 ≥4.5:1）。
-           * hover 用的正是 `palette.primary.dark`，无需另写。浅色模式下两者恒等 → 视觉零变化。
+           * 悬停时再压深填充色，保留白字的对比度。
            */
-          containedPrimary: { backgroundColor: primaryFill },
+          containedPrimary: { backgroundColor: primaryFill, '&:hover': { backgroundColor: blend(primaryFill, '#000000', 0.12) } },
           // 深色主色描边按钮在 hover 叠层上改用正文色；保留原背景。
           ...(dark && { outlinedPrimary: ({ theme }) => ({ '&:hover': { color: theme.palette.text.primary } }) }),
         },

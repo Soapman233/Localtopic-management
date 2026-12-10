@@ -1,7 +1,7 @@
 # Stage 1 — 离线预处理管线
 
 把真实试卷 DOCX 转成**结构化题目 + LaTeX 公式 + 图片 + 来源定位**，供后续题库、组卷、导出阶段直接消费。
-**后续阶段不再需要解析 DOCX。**
+入库后按来源凭据读取原卷里的图片、公式预览并检查导出内容。
 
 ## 为什么需要它
 
@@ -25,6 +25,7 @@ pipeline/
 ├── docx_scan.py     # 扫描 DOCX：正文 + 公式 + 图片 + 锚点
 ├── segment.py       # 按题号切分题目
 ├── stage1.py        # 命令行入口
+├── source_batch.py  # 输入枚举、批次与原卷留存
 └── vendor/
     ├── mtef_py/             # 内置 MTEF 解析器（Apache-2.0）
     ├── mtef_py_LICENSE.txt
@@ -40,7 +41,7 @@ python -m pipeline.stage1 "试卷.docx" --out outputs/preprocess
 # 整个目录（限制数量）
 python -m pipeline.stage1 "D:/资料目录" --limit 40 --timeout 8
 
-# 安静模式（只输出汇总）
+# 安静模式（保留失败原因、汇总和本批目录）
 python -m pipeline.stage1 "D:/资料目录" --quiet
 ```
 
@@ -56,13 +57,16 @@ python -m pipeline.stage1 "D:/资料目录" --quiet
 
 ## 输出
 
-每个文件产出两个 JSON，加一份总汇总：
+原卷保存在 `<out>/store/<完整 SHA-256>/<原名>`，配对 JSON 在 `<out>/batches/<批次>/pairs/<序号>/`。每次运行生成新的批次，保留各自的原卷和摘要。同名不同内容的文件可在一批处理。
 
 | 文件 | 内容 |
 |---|---|
 | `<名>.scan.json` | 段落（公式位置替换为 `⟦Fn⟧` 占位符）、公式索引、图片、统计 |
 | `<名>.questions.json` | 切分后的题目，每题带自己的公式 ID、图片、来源段号 |
-| `_summary.json` | 全批次汇总与逐文件记录 |
+| `<out>/batches/<批次>/_summary.json` | 当批汇总、选项、原路径、留存路径及逐文件结果 |
+| `<out>/_summary.json` | 最近完成批次的汇总副本 |
+
+用 `python -m bank.cli import "<本批可导入目录>" --db "<私有库>"` 导入终端给出的当批配对目录。新发布的两份 JSON 各自保存 original_path（分类用的原输入路径）、path（留存件）和 source_sha256（原卷字节指纹）。旧入口同样核验这两份凭据和原卷媒体。无凭据旧 JSON 在原卷仍在时检查 DOCX 可读性，缺失时仅按 JSON 去重。新建题库优先使用 `python -m bank.ingest "<原卷目录>" --db "<私有库>" --work-dir "<持久工作目录>"`，它逐件检验指纹，重试时保留教师对已有题目的修订。工作目录需随题库保留。
 
 ### 公式索引示例
 

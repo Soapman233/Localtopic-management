@@ -8,7 +8,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: webui 请求/响应模型
-# description: 搜索、编辑、难度、试卷、预览/导出、复核、来源元数据、设置等接口的 Pydantic v1 模型。
+# description: 定义检索、试卷、预览、复核、来源学科与设置等 API 的 Pydantic 请求和响应模型。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -18,7 +18,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
+
+from . import errors
 
 
 # --------------------------------------------------------------------------- #
@@ -240,9 +242,16 @@ class LabelDecisionRequest(BaseModel):
 class SourceMetadataRequest(BaseModel):
     """``POST /api/sources/{id}/metadata`` 请求体。"""
 
+    subject: Optional[str] = None
     grade: Optional[str] = None
     textbook: Optional[str] = None
     confirm: bool = False
+
+    @validator("subject", pre=True)
+    def subject_is_text(cls, value):
+        if value is not None and not isinstance(value, str):
+            raise errors.bad_request(40000, "学科必须是文本")
+        return value
 
 
 # --------------------------------------------------------------------------- #

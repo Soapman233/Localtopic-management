@@ -17,17 +17,18 @@
 provenance 取值
 ---------------
 * grade    : ``filename``（文件名/路径直接含年级）/ ``chapter_map``（按章节号区间映射）/ ``unresolved``
+* subject  : ``manual``（教师确认的来源学科，包含明确清空）
 * textbook : ``filename`` / ``path`` / ``unresolved``
 * chapter  : ``filename`` / ``section`` / ``text`` / ``unresolved``
 * knowledge: ``chapter_title``（来自章节标题词）/ ``dictionary``（词典命中）
 
 章节号 → 年级 映射表（**需人工确认**，见 ``bank/README.md``）
 --------------------------------------------------------------
-仅当**教材已知**时才使用；教材未知时**不用**，避免张冠李戴。
+仅对有学科依据的物理原卷应用对应的教材章节表和物理术语词典。
 """
 # ---------------------------------------------------------------------------
 # title: 元数据补全
-# description: 保守推断 grade / textbook / chapter / 知识点并记录 provenance；含幂等迁移与备份校验；覆盖率统计统一为题目级口径（grade/textbook 与其它维度一致，修正文件级分母导致的高估）。
+# description: 按来源证据补全年级及知识点，记录人工与推断依据，统计按题覆盖率并核验备份。
 # author: 待补充
 # version: 0.1.0
 # category: 阶段2-题库
@@ -40,6 +41,8 @@ import shutil
 import sqlite3
 import time
 from pathlib import Path
+
+from .metadata import detect_subject, source_evidence_path
 
 # --------------------------------------------------------------------------- #
 # 常量
@@ -212,7 +215,7 @@ def infer_textbook(file_name: str | None, path: str | None) -> tuple[str, str]:
     for tb in TEXTBOOKS:
         if tb in name:
             return tb, "filename"
-    p = path or ""
+    p = source_evidence_path(path)
     for tb in TEXTBOOKS:
         if tb in p:
             return tb, "path"
@@ -275,21 +278,30 @@ def _grade_from_chapter_map(textbook: str, chapter: str | None) -> str | None:
     return None
 
 
-def infer_grade(file_name: str | None, path: str | None,
-                chapter: str | None) -> tuple[str, str]:
+def _physics_source(file_name: str | None, path: str | None,
+                    subject: str | None, subject_source: str | None) -> bool:
+    """尊重人工学科和其他已知学科；旧库默认物理须另有原卷依据。"""
+    stored = (subject or "").strip()
+    if subject_source == "manual" or (not _is_blank(stored) and stored != "物理"):
+        return stored == "物理"
+    return detect_subject(file_name or "", source_path=path or "") == "物理"
+
+
+def infer_grade(file_name: str | None, path: str | None, chapter: str | None, *,
+                subject: str | None = None, subject_source: str | None = None) -> tuple[str, str]:
     """推断年级。
 
-    两个来源，优先文件名/路径直接标注；否则在**教材已知**时按章节号区间映射。
+    年级直接标注适用于各科。物理章号映射还须同时有教材和来源学科依据。
     都推不出返回 ``(待补充, unresolved)``。
     """
     g = _grade_from_text(file_name)
     if g:
         return g, "filename"
-    g = _grade_from_text(path)
+    g = _grade_from_text(source_evidence_path(path))
     if g:
         return g, "filename"  # 路径直接含年级，按规格统一记 filename
     textbook, _ = infer_textbook(file_name, path)
-    if textbook in TEXTBOOK_GRADE_MAPS:
+    if textbook in TEXTBOOK_GRADE_MAPS and _physics_source(file_name, path, subject, subject_source):
         g = _grade_from_chapter_map(textbook, chapter)
         if g:
             return g, "chapter_map"
@@ -388,7 +400,7 @@ def infer_knowledge_points(chapter: str | None, section: str | None,
 # --------------------------------------------------------------------------- #
 #: 需要新增的 provenance 列：表 -> [(列名, 类型)]。
 PROVENANCE_COLUMNS: dict[str, tuple[tuple[str, str], ...]] = {
-    "source_files": (("grade_source", "TEXT"), ("textbook_source", "TEXT")),
+    "source_files": (("grade_source", "TEXT"), ("textbook_source", "TEXT"), ("subject_source", "TEXT")),
     "questions": (("chapter_source", "TEXT"),),
     "question_labels": (("source", "TEXT"),),
 }
@@ -673,32 +685,37 @@ def enrich(conn: sqlite3.Connection, *, dry_run: bool = False) -> dict:
     # provenance 列可能尚不存在（如 dry-run 于全新库）——用字面量 NULL 兜底，避免写库。
     g_src = "grade_source" if _has_column(conn, "source_files", "grade_source") else "NULL"
     t_src = "textbook_source" if _has_column(conn, "source_files", "textbook_source") else "NULL"
+    s_src = "subject_source" if _has_column(conn, "source_files", "subject_source") else "NULL"
     c_src = "chapter_source" if _has_column(conn, "questions", "chapter_source") else "NULL"
 
     # --- 文件级：grade / textbook ------------------------------------------
     sfs = conn.execute(
         f"SELECT id, file_name, path, grade, {g_src} AS grade_source,"
-        f" textbook, {t_src} AS textbook_source FROM source_files ORDER BY id"
+        f" textbook, {t_src} AS textbook_source, subject, {s_src} AS subject_source"
+        " FROM source_files ORDER BY id"
     ).fetchall()
+    physics_ids = set()
     for sf in sfs:
+        if _physics_source(sf["file_name"], sf["path"], sf["subject"], sf["subject_source"]):
+            physics_ids.add(sf["id"])
         chapter_ctx, _ = infer_chapter(sf["file_name"], None, None)
 
-        if sf["grade_source"] is None:
-            if _is_blank(sf["grade"]):
-                value, source = infer_grade(sf["file_name"], sf["path"], chapter_ctx)
+        if _is_blank(sf["grade"]) and sf["grade_source"] in (None, UNRESOLVED):
+            value, source = infer_grade(sf["file_name"], sf["path"], chapter_ctx,
+                                        subject=sf["subject"], subject_source=sf["subject_source"])
+            if sf["grade_source"] != source:
                 stats["grade"]["new"] += 1
                 _bump(stats["grade"]["sources"], source)
                 if not dry_run:
                     conn.execute(
                         "UPDATE source_files SET grade = ?, grade_source = ? WHERE id = ?",
                         (value, source, sf["id"]))
-            else:
-                # 已存在的值（阶段2 导入器写入）：只补记来源，不改值。
-                stats["grade"]["marked_preexisting"] += 1
-                if not dry_run:
-                    conn.execute(
-                        "UPDATE source_files SET grade_source = ? WHERE id = ?",
-                        (IMPORTER_SOURCE, sf["id"]))
+        elif sf["grade_source"] is None:
+            # 已存在的值只补记来源。
+            stats["grade"]["marked_preexisting"] += 1
+            if not dry_run:
+                conn.execute("UPDATE source_files SET grade_source = ? WHERE id = ?",
+                             (IMPORTER_SOURCE, sf["id"]))
 
         if sf["textbook_source"] is None:
             if _is_blank(sf["textbook"]):
@@ -719,7 +736,7 @@ def enrich(conn: sqlite3.Connection, *, dry_run: bool = False) -> dict:
     # --- 题目级：chapter / 知识点 ------------------------------------------
     qs = conn.execute(
         f"SELECT q.id, q.section, q.plain_text, q.chapter, {c_src} AS chapter_source,"
-        " q.difficulty, s.file_name AS file_name"
+        " q.difficulty, q.source_id, s.file_name AS file_name"
         " FROM questions q JOIN source_files s ON s.id = q.source_id ORDER BY q.id"
     ).fetchall()
 
@@ -751,7 +768,8 @@ def enrich(conn: sqlite3.Connection, *, dry_run: bool = False) -> dict:
                         (IMPORTER_SOURCE, q["id"]))
 
         # 知识点（来源：章节标题词 / 词典）
-        points = infer_knowledge_points(_stem(q["file_name"]), q["section"], q["plain_text"])
+        points = (infer_knowledge_points(_stem(q["file_name"]), q["section"], q["plain_text"])
+                  if q["source_id"] in physics_ids else [])
         if points:
             kp_questions.add(q["id"])
         for name, source in points:
@@ -773,7 +791,9 @@ def enrich(conn: sqlite3.Connection, *, dry_run: bool = False) -> dict:
             stats["difficulty_untouched"] += 1
 
     if dry_run:
-        stats["knowledge"]["new_labels"] = len(new_labels)
+        existing_labels = {row[0] for row in conn.execute(
+            "SELECT name FROM labels WHERE namespace = ?", (KNOWLEDGE_NAMESPACE,))}
+        stats["knowledge"]["new_labels"] = len(new_labels - existing_labels)
     stats["knowledge"]["questions"] = len(kp_questions)
 
     if not dry_run:

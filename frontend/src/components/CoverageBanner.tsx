@@ -51,20 +51,24 @@ export function CoverageBanner({ coverage, dismissed, onDismiss }: CoverageBanne
     { label: '解析', bucket: coverage.analysis, tip: '库中无解析的题不会被硬造解析' },
     { label: '难度', bucket: coverage.difficulty, tip: '难度需教研组人工标注，系统只负责留空（不做自动推断）' },
   ]
+  const gaps = items.slice(0, 3).filter(({ bucket }) => bucket && bucket.n < bucket.total)
+  const missingDifficulty = coverage.difficulty?.total > 0 && isUnannotated(coverage.difficulty)
 
   return (
     // T08：**不再是 Alert**。永久性说明用中性一行 caption（规范 §3.3 禁止橙色 Alert 常驻）。
     <Box
       data-testid="coverage-banner"
-      sx={{ mb: 2, p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}
+      sx={{ mb: 2, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}
     >
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
         {/* 默认一行：只说「按哪些维度筛会漏题」这一件事实，不铺开六维数值。 */}
         <Typography variant="body2" component="span" fontWeight={500}>
           数据完整度
         </Typography>
-        <Typography variant="body2" component="span" color="text.secondary" sx={{ flex: 1, minWidth: 0 }}>
-          年级、教材、章节尚未标全，按这些维度筛选会漏掉未标注的题；「难度」需教研组人工标注，暂不能按难度筛选。
+        <Typography variant="caption" component="span" color="text.secondary"
+          sx={{ flex: { xs: '1 0 100%', sm: 1 }, order: { xs: 1, sm: 0 }, minWidth: 0 }}>
+          {gaps.length > 0 && gaps.map(it => it.label).join('、') + '未标全，可用关键词找题。'}
+          {missingDifficulty && '难度尚未标注，暂不能按难度筛选。'}
         </Typography>
         <Button
           size="small"

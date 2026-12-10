@@ -118,6 +118,7 @@ _ADMIN_PATH_RE = re.compile(r"^/api/auth/users(?:/.*)?$")
 _SETTINGS_PATH_RE = re.compile(r"^/api/settings$")
 #: 「写方法但语义为读」的白名单（导出/预览不落库、仅产出文件；登出对任何已登录用户开放）。
 _READ_POST_RES: tuple[re.Pattern[str], ...] = (
+    re.compile(r"^/api/blueprints/preview\Z"),
     re.compile(r"^/api/papers/\d+/preview$"),
     re.compile(r"^/api/papers/\d+/export$"),
     re.compile(r"^/api/auth/logout$"),

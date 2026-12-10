@@ -16,7 +16,7 @@
 """
 # ---------------------------------------------------------------------------
 # title: webui 统一错误处理
-# description: ApiError 体系与异常处理器；把 bank 的 ValueError/冲突/桥接错误映射为统一响应。
+# description: API 统一异常信封，映射参数、资源、冲突、依赖与历史题库迁移错误。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -180,11 +180,18 @@ CODE_INTERNAL = 50001               # 含 editor_sdk 不可达、COM/PDF 失败
 #: 语义：不是「你没登录」（401），而是「服务没配好」——运维需去建号或去修库。
 CODE_AUTH_UNINITIALIZED = 50301     # 鉴权未初始化（线上版尚未创建首个管理员）
 CODE_AUTH_STORE_ERROR = 50302       # 鉴权数据库不可用（损坏 / 权限不足）
+CODE_SCHEMA_MIGRATION_REQUIRED = 50303
 
 
 # --------------------------------------------------------------------------- #
 # 构造辅助（供 service / router 抛出带正确 code+HTTP 状态的错误）
 # --------------------------------------------------------------------------- #
+def schema_migration_required() -> ApiError:
+    """历史题库需要在启动器的写连接上完成迁移。"""
+    return ApiError("题库结构需要升级，请运行 python -m webui 完成迁移后重试。",
+                    code=CODE_SCHEMA_MIGRATION_REQUIRED, http_status=503)
+
+
 def bad_request(code: int, message: str, data: Any = None) -> ApiError:
     """构造 400 类错误（``code`` 应为 400xx）。"""
     return ApiError(message, code=int(code), http_status=400, data=data)

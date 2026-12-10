@@ -1,7 +1,7 @@
 """来源文件路由。"""
 # ---------------------------------------------------------------------------
 # title: webui 来源文件路由
-# description: /api/sources* —— 列表、详情、影响题数预检、文件级元数据编辑。
+# description: 原卷列表、来源详情、影响预检、来源元数据编辑与本机单份 DOCX 导入。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -9,14 +9,27 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 
 from .. import db
 from ..errors import ok
 from ..schemas import SourceMetadataRequest
 from ..services import sources_svc as svc
+from ..services import source_import
 
 router = APIRouter(prefix="/api", tags=["sources"])
+
+
+@router.post("/sources/import", openapi_extra={"requestBody": {
+    "required": True, "content": {"multipart/form-data": {"schema": {
+        "type": "object", "required": ["file", "confirm", "expected_db"], "additionalProperties": False,
+        "properties": {"file": {"type": "string", "format": "binary"},
+                       "confirm": {"type": "string", "enum": ["true"]}, "expected_db": {"type": "string"}},
+    }}},
+}})
+async def api_import_source(request: Request) -> dict:
+    """在本机明确确认后，将一份 DOCX 加入当前题库。"""
+    return ok({"job_id": await source_import.submit(request)})
 
 
 @router.get("/sources")
@@ -42,7 +55,7 @@ def api_source_impact(source_id: int, field: str = Query("grade")) -> dict:
 
 @router.post("/sources/{source_id}/metadata")
 def api_source_metadata(source_id: int, body: SourceMetadataRequest) -> dict:
-    """编辑文件级年级/教材（需 ``confirm=true``）。"""
+    """更正文件级学科、年级或教材（需 ``confirm=true``）。"""
     with db.write_txn() as conn:
         return ok(svc.update_metadata(conn, source_id, body.dict(), confirm=body.confirm))
 

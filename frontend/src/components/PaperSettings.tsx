@@ -22,8 +22,8 @@ export interface PaperSettingsProps {
 
 export function PaperSettings({ paper, onUpdate, targetSectionId, onTargetSectionChange, onOpenLibrary, canEdit = true }: PaperSettingsProps) {
   const [titleDraft, setTitleDraft] = useState<string | null>(null)
-  return <Box component="details" sx={{ mb: 1 }} data-testid="paper-settings">
-    <summary style={{ cursor: 'pointer' }}>试卷设置</summary>
+  return <Box component="details" sx={{ mb: 1, pb: 1, borderBottom: '1px solid', borderColor: 'divider' }} data-testid="paper-settings">
+    <Typography component="summary" className="qb-panel-title" sx={{ display: 'list-item', cursor: 'pointer' }}>试卷设置</Typography>
     <Stack spacing={1} sx={{ mt: 1 }}>
       {/* 只读账号：元数据控件一律禁用，并在组上方给出「为什么不能改」（§4.2）。
           本地版 canEdit 恒为 true → 本分支不渲染，DOM 与改前逐字节一致。 */}

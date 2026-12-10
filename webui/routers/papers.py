@@ -1,7 +1,7 @@
 """试卷路由：CRUD / 组卷 / 分值 / 大题 / 快照 / 导出数据。"""
 # ---------------------------------------------------------------------------
 # title: webui 试卷路由
-# description: /api/papers* —— 试卷 CRUD、题目条目、分值、大题、快照刷新与导出数据。
+# description: 试卷 CRUD、分值、大题、导出数据及按卷显式采用题库当前版本的快照刷新。
 # author: 待补充
 # version: 0.1.0
 # category: Web界面-后端
@@ -133,10 +133,10 @@ def api_delete_section(paper_id: int, section_id: int, force: bool = False) -> d
 # 快照 / 导出数据
 # --------------------------------------------------------------------------- #
 @router.post("/papers/{paper_id}/refresh-snapshots")
-def api_refresh_snapshots(paper_id: int) -> dict:
-    """按卷刷新快照（仅版本未变的题）。"""
+def api_refresh_snapshots(paper_id: int, force: bool = False) -> dict:
+    """刷新单卷，显式 force=true 时采用当前题库版本。"""
     with db.write_txn() as conn:
-        return ok(svc.refresh_snapshots(conn, paper_id))
+        return ok(svc.refresh_snapshots(conn, paper_id, force=force))
 
 
 @router.get("/papers/{paper_id}/export-data")

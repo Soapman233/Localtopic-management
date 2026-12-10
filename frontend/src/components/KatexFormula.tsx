@@ -50,6 +50,8 @@ export interface KatexFormulaProps {
   latex: string | null | undefined
   displayMode?: boolean
   className?: string
+  /** 候选摘要在无法可靠渲染时用教师语言提示核对。 */
+  promptOnError?: boolean
 }
 
 /** 渲染单条公式；失败时降级为红色源码（含 tooltip 错误信息）。
@@ -58,30 +60,38 @@ export interface KatexFormulaProps {
  * 让设置页的「渲染失败抛错 / 严格模式」开关真正生效（此前硬编码、开关是假成功）。
  * 未加载设置时取默认值 `throwOnError:true, strict:false`，与历史行为一致。
  */
-export function KatexFormula({ latex, displayMode = false, className }: KatexFormulaProps) {
-  const throwOnError = useSettingsStore((s) => s.katex.throwOnError)
+export function KatexFormula({ latex, displayMode = false, className, promptOnError }: KatexFormulaProps) {
+  const configuredThrowOnError = useSettingsStore((s) => s.katex.throwOnError)
+  const throwOnError = promptOnError || configuredThrowOnError
   const strict = useSettingsStore((s) => s.katex.strict)
   const { html, error } = useMemo(() => {
     const src = latex ?? ''
     try {
       const display = formulaDisplay(src)
+      if (promptOnError && !src.trim()) return { html: '', error: '缺少公式，请核对原题' }
+      if (promptOnError && display.unknown.length) {
+        return { html: '', error: `未识别字形 ${display.unknown.join('、')}，请核对原题` }
+      }
       if (display.unknown.length) throw new Error(`含未识别字形 ${display.unknown.join('、')}，请对照原图核对`)
       return {
         html: katex.renderToString(display.latex, {
           throwOnError,
           displayMode,
           strict,
-          output: 'html',
+          output: promptOnError ? 'htmlAndMathml' : 'html',
         }),
         error: null as string | null,
       }
     } catch (err) {
+      if (promptOnError) return { html: '', error: '公式无法显示，请核对原题' }
       return {
         html: `<span class="qb-katex-fallback">${escapeHtml(src.replace(/[\uE000-\uF8FF]/g, c => `[未知字形 U+${c.charCodeAt(0).toString(16).toUpperCase()}]`) || '（空公式）')}</span>`,
         error: err instanceof Error ? err.message : String(err),
       }
     }
-  }, [latex, displayMode, throwOnError, strict])
+  }, [latex, displayMode, throwOnError, strict, promptOnError])
+
+  if (promptOnError && error) return <Box component="span" sx={{ color: 'warning.main' }}>〔{error}〕</Box>
 
   return (
     <span
@@ -100,6 +110,7 @@ export interface FormulaTextProps {
   formulas?: Formula[] | null
   displayMode?: boolean
   className?: string
+  promptOnError?: boolean
 }
 
 /** 渲染「文本 + 就地公式」：把 `⟦Fn⟧` 替换为对应 fid 的 KaTeX 公式。
@@ -112,6 +123,7 @@ export function FormulaText({
   formulas,
   displayMode = false,
   className,
+  promptOnError,
 }: FormulaTextProps) {
   const nodes = useMemo<ReactNode[]>(() => {
     const src = text ?? ''
@@ -136,8 +148,11 @@ export function FormulaText({
             latex={map.get(fid)}
             displayMode={displayMode}
             className="katex-inline"
+            promptOnError={promptOnError}
           />,
         )
+      } else if (promptOnError) {
+        out.push(<Box key={`m${key++}`} component="span" sx={{ color: 'warning.main' }}>〔缺少公式，请核对原题〕</Box>)
       } else {
         out.push(
           <Box
@@ -164,7 +179,7 @@ export function FormulaText({
       out.push(<span key={`t${key}`}>{src.slice(last)}</span>)
     }
     return out
-  }, [text, formulas, displayMode])
+  }, [text, formulas, displayMode, promptOnError])
 
   return (
     <Box component="span" className={className} sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.9 }}>

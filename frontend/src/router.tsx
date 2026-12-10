@@ -15,7 +15,7 @@ const LoginPage = page('LoginPage')
 // 至此 9 个页面全部接入真实实现（无占位页）。
 //
 // 阶段 1 信息架构重构（P0-4 / P1-6）：治理页统一迁到 /manage/* 子路径，
-// 默认落地页由 /search 改为 /builder（老师最高频动作是组卷）。
+// 默认落地页为命题工作区，保留原找题与手动编辑的书签。
 //
 // 阶段 5 性能优化（P5-1）——**路由级代码分割**
 // ------------------------------------------------
@@ -27,6 +27,8 @@ const LoginPage = page('LoginPage')
 // **仅在访问对应路由时才下载**（老师 90% 时间只在组卷 / 找题 / 导出之间切换，
 // 治理页代码不再进首屏）。加载态的呈现由 `App.tsx` 中包裹 `<Outlet/>` 的
 // `<Suspense>` 统一负责（fallback 复用全站统一的 `LoadingState`），此处无需重复处理。
+const WorkbenchPage = lazy(() => import('./pages/WorkbenchPage'))
+const BlueprintPage = page('BlueprintPage')
 const SearchPage = page('SearchPage')
 const QuestionDetailPage = page('QuestionDetailPage')
 const PaperBuilderPage = lazy(() => import('./pages/PaperBuilderPage'))
@@ -39,6 +41,8 @@ const DataMaintenancePage = page('DataMaintenancePage')
 const SettingsPage = page('SettingsPage')
 
 export const PAGES: Record<string, ReactElement> = {
+  workbench: <WorkbenchPage />,
+  blueprint: <BlueprintPage />,
   search: <SearchPage />,
   builder: <PaperBuilderPage />,
   export: <ExportPage />,
@@ -50,8 +54,8 @@ export const PAGES: Record<string, ReactElement> = {
   'question/:id': <QuestionDetailPage />,
 }
 
-/** 默认落地页：组卷工作台（`index` 与 `*` 通配都指向它）。 */
-export const DEFAULT_LANDING_PATH = '/builder'
+/** 默认命题入口，手动编辑器仍使用 /builder。 */
+export const DEFAULT_LANDING_PATH = '/workbench'
 
 /**
  * 旧路径 → 新路径重定向表（**HashRouter 旧书签兼容**）。

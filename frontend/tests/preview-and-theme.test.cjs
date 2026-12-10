@@ -147,7 +147,7 @@ test('门禁和请求版本不持久化，刷新后必须重新预览', () => {
 test('主题按保存值构建深色/主色，历史非法颜色安全回退', () => {
   const dark = buildTheme({ dark: true, primary: '#123abc' })
   assert.equal(dark.palette.mode, 'dark')
-  assert.equal(dark.palette.background.paper, '#1E1E1E')
+  assert.equal(dark.palette.background.paper, '#1C2430')
   // P0/T02：主色不再「原样采用」——按模式收敛到与承载底对比度 ≥4.5 的派生值
   // （深色模式提亮、浅色模式加深）。此处断言「已收敛」而非相等，避免把修复后的行为锁回旧契约；
   // 收敛后的达标性由 vitest `ThemeContrast.test.ts` 复算 WCAG 对比度来锁。
